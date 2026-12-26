@@ -1,5 +1,31 @@
 # Roadmap penyelesaian SDN 05 Tekarang
 
+## Bukti lokal PR #9 sampai cae3675
+
+- [x] Jalankan Worker dengan D1 simulasi, uji izin tiga tingkat, perpindahan pegawai dan Super Admin, pencabutan sesi, pengulangan simpan serta konflik.
+- [x] Bangun Belutmetik dan empat panel tambahan. Uji delapan menu Belutmetik, Pemantau Surat/BMD, formulir panel serta perpindahan bolak-balik dengan layanan simulasi.
+- [x] Uji terbit, riwayat dan pemulihan publikasi BOS/Mutu tanpa menimpa data kerja. Periksa invalidasi ETag, angka nihil, semester IKM, filter tahun serta batas agregat publik.
+- [x] Uji PDF dan XLSX sintetis di browser. Jalankan uji simpan Surat, cetak KIR dan stiker, ekspor KIB, pemulihan dan pengembalian BMD di basis data lokal.
+- [ ] Verifikasi privat dengan dokumen sekolah yang diizinkan dan disamarkan. Prioritaskan variasi kolom dan halaman ARKAS, Rapor Pendidikan, dasar hukum SKM serta maklumat. Jangan menaruh berkas asli di repositori.
+- [ ] Uji transaksi R2 dan Google, batas D1, pemulihan seluruh ekosistem, domain, tautan, autentikasi ulang kata sandi Super Admin dan Turnstile setelah izin pemilik dan verifikasi kuota. Pertahankan jalur lama sampai uji penerimaan selesai.
+
+## Roadmap aktif — baseline 26 Desember 2026
+- [x] Reproduksi dan perbaiki referensi tes simpan Surat ke direktori surat. Pratinjau Pages Surat lulus pada 6e176f3 dengan salinan esurat/ yang diuji. Pertahankan sampai root Pages bermigrasi.
+Arsitektur dan prioritas ini menggantikan urutan paket lama bila bertentangan. Checklist historis di bawah tetap dipertahankan sebagai bukti; jangan mengulang pekerjaan yang sudah teruji. Semua item target berikut belum dianggap selesai hanya karena spesifikasi disimpan.
+- [x] Dokumentasikan baseline: Belutmetik eksklusif Super Admin; enam aplikasi operasional; Humas/Layanan dipisah; matriks izin; Super Admin pindah semua aplikasi dan kembali; lima fitur kendali; backend bersama.
+- [ ] Fondasi bersama: audit CI branch, modularisasi bertahap Worker, izin Tidak Ada/Pemantau/Pengelola dan migrasi boolean, identitas Super Admin lintas aplikasi tanpa akun tambahan, kode pindah/verifikasi ulang kata sandi/revokasi (tanpa username wajib atau 2FA Super Admin), audit log terpusat, versi/idempotensi. Uji negatif pegawai menuju Belutmetik dan Pemantau menulis.
+- [ ] Belutmetik: pindah ke belutmetik/, dasbor dan menu SPEC-BELUTMETIK.md; data induk, akun/hak akses gabung; log/keamanan, notifikasi, evaluasi/tindak lanjut, backup/pemulihan, kesehatan sistem. Pertahankan panel lama sampai migrasi teruji.
+- [ ] Humas: pindahkan UI/aksi berita, pengumuman, kalender, slider, dokumentasi; jaga endpoint publik dan data; audit izin, publikasi dan media.
+- [ ] Pelayanan Publik: pindahkan tamu dan pengaduan, standar resmi, SKM/IKM, laporan, tindak lanjut dan QR; pertahankan layanan lama sampai pengganti siap.
+- [ ] Surat/BMD: tuntaskan regresi rename surat/, autentikasi dan cache, konflik penyimpanan, draf, audit, idempotensi nomor/unggah, cadangan, browser dan cetak. Jangan membuang kontrol revisi BMD yang sudah tersedia.
+- [ ] BOS: RKAS per Tahap, Buku Pembantu Rincian Objek Belanja bulanan termasuk nihil, penerimaan aktual dan versi RKAS; BKU/pajak opsional sesuai revisi SPEC-BOS.md. Lanjutkan parser dan tes yang sudah dibuat.
+- [ ] Mutu: importer XLSX sesuai SPEC-MUTU.md, rekomendasi internal, PBD, publikasi whitelist.
+- [ ] Transparansi: portal publik, agregat terverifikasi, cakupan, revisi, cache, audit dan uji kebocoran.
+- [ ] Integrasi: uji Node/SQLite, browser desktop/HP, semua scope/peran, perpindahan Super Admin dan pegawai, data/privasi, cetak, backup/rollback; catat bukti.
+- [ ] Deployment: cek kuota setelah 27 Des 07 WIB, paket gratis, konfigurasi root/build Pages dan Worker, domain, CORS/Turnstile, migrasi kompatibel dan rollback; jangan deploy atau merge tanpa verifikasi yang berlaku. Hapus/alihkan URL lama hanya setelah tujuan aktif. DASI tetap independen.
+
+## Checklist terdahulu (riwayat dan pekerjaan tersisa)
+
 Target pemilik: menuntaskan proyek dalam satu bulan masa langganan. Tanggal akhir persis belum dikonfirmasi. Fokus pada sistem stabil dan mudah dikelola, bukan menambah fitur tanpa kebutuhan. Baca AGENTS.md dan PROGRESS.md.
 
 ## P0 — Stabilitas, keamanan, biaya
@@ -60,3 +86,74 @@ Keputusan terbaru menggantikan rancangan lama yang melibatkan DASI SPJ atau pers
 - [ ] Infrastruktur: rencanakan Pages bos/mutu/layanan, domain dan CORS/Turnstile allowlist sesuai scope; cek kuota/paket gratis dan izin dahulu. Jangan mengubah DNS atau deploy jika akses tidak ada; dokumentasikan langkah minimum pemilik. Jangan mengalokasikan layanan berbayar. UI offline/mock dan tes integrasi lokal terlebih dahulu.
 - [ ] Dokumen resmi: pemilik/ChatGPT menyiapkan revisi SK, Maklumat, SOP; Codex siapkan tampilan data, kuesioner, laporan dan template QR. Jangan menandatangani atau menerbitkan draf sebagai resmi.
 - [ ] Launching: uji seluruh halaman, izin, login/pindah, privasi, akurasi data dan IKM, noindex/sitemap, link, HP/desktop, cetak, backup/rollback, kuota, subdomain aktif dan dokumen resmi. Catat bukti; jangan mengklaim selesai tanpa uji. Kerjakan batch independen bila ada blocker.
+
+- PR 9 • Fondasi izin 0/1/2 dan sesi terpisah diuji lokal. Lanjutkan uji browser Pemantau, pemulihan dan verifikasi lintas domain setelah konfigurasi disetujui.
+
+- PR 9 • Halaman Transparansi dan API ringkasan diuji lokal. Lanjutkan impor file, riwayat koreksi, kategori dan cakupan SKM.
+
+- PR 9 • Delapan menu pusat kendali diuji lokal. Perlu pemulihan teruji, ekspor, notifikasi lanjutan dan pemeriksaan infrastruktur setelah akses tersedia.
+
+- PR 9 • Panel empat aplikasi baru lulus simulasi lokal termasuk pratinjau XLSX. Lanjutkan kelengkapan impor PDF, penghapusan konten aman, layanan publik, ekspor dan pemeriksaan kesetaraan fitur sebelum penghentian jalur lama.
+
+- PR 9 • SKM baru diuji offline. Tersisa verifikasi dokumen resmi, pengecualian beralasan, tindak lanjut, ekspor dan QR setelah URL aktif.
+
+- PR 9 • Verifikasi bolak-balik Super Admin dan dua tampilan Pemantau lulus simulasi. Verifikasi CI salinan esurat, hapus salinan setelah root Pages migrasi ke surat dan lulus uji.
+
+- PR 9 • Impor teks PDF BOS dan publikasi berversi lulus fixture sintetis. Prioritas verifikasi privat format ARKAS, angka dan judul kolom, halaman tanda tangan serta bulan nihil. CI 6e176f3 lulus seluruhnya.
+
+- PR 9 • Simulasi 3.000 entri BMD, simpan ulang dan pembatalan transaksi agenda lulus. Lanjutkan verifikasi batas D1 serta rekonsiliasi unggahan eksternal saat aman.
+
+- PR 9 • Pemulihan dan rollback BMD lulus di dua basis data simulasi. Masih perlu rencana dan simulasi pemulihan D1 lengkap serta media R2.
+
+- PR 9 • Pembacaan rekomendasi internal secara lokal, tindak lanjut dan ekspor agregat IKM tersedia. Validasi pengisian pada workbook sekolah dan pedoman resmi SKM belum dilakukan.
+
+## Penyesuaian autentikasi prioritas sebelum rilis
+- [ ] Sesuaikan kode PR #9 dengan kebijakan password-only Super Admin (tetap Turnstile), identitas internal otomatis, tanpa ADMIN_USERNAME/ADMIN_TOTP_SECRET sebagai prasyarat. Hilangkan kebutuhan input username/kode autentikator dari login dan transfer admin, pertahankan akun dan alur pegawai. Uji seluruh jalur, isolasi aktor/scope, recovery, rate limit dan audit. Jangan mengaktifkan 2FA sebelum pemilik meminta. Tidak menyentuh konfigurasi produksi.
+
+## Tampilan global
+- [ ] Uji pengaturan Tampilan Belutmetik, publikasi dua tema independen Website/Aplikasi, cache/fallback, isolasi akses, kontrak stylesheet dan perubahan tema di portal serta tujuh panel dengan browser; uji cetak resmi dan kuota sebelum aktivasi.
+
+## Gerbang mutu bahasa sebelum rilis
+- [ ] Inventarisasi seluruh teks pengguna pada portal, tujuh panel, Worker, formulir publik, laporan, ekspor dan cetak; buat glosarium lintas aplikasi, koreksi EYD/KBBI tanpa mengubah kontrak data, periksa tampilan dan teks dinamis di browser, lalu lakukan tinjauan manual akhir. Target: nol kesalahan bahasa yang diketahui; jangan mengklaim kesempurnaan tanpa bukti.
+
+## Sentralisasi data portal dan pembagian kewenangan — keputusan pemilik 26 Desember 2026
+- [ ] Belutmetik/Data Induk: kelola identitas, legalitas, data Dapodik, personel, sarana prasarana, alamat, koordinat, kontak dan tautan/akun media sosial dari satu sumber data berversi. Perluas impor Excel Profil Sekolah sesuai format yang terverifikasi; jangan mengarang kolom atau mengunggah dokumen asli ke GitHub. Data yang tidak tersedia dari Excel dapat diubah manual sesuai kewenangan.
+- [ ] Kelola Mutu: visi dan misi sekolah dikelola kepala sekolah melalui akun pribadi dengan izin Pengelola Mutu, pratinjau, validasi, versi, audit dan publikasi langsung tanpa persetujuan Belutmetik. Pemantau hanya membaca. Pertahankan isi resmi yang ada sampai perubahan sah diterbitkan. Sinkronkan visi/misi pada Beranda dan Profil; motto yang berbeda tidak otomatis ditimpa.
+- [ ] Audit sumber portal: web/data-sekolah.js masih memuat data statis; profil.html menggabungkan data tersebut dengan personel_list dan statistik impor, tetapi keterangan rombel dapat tertinggal. Beranda, Berita, Kontak, header/footer memakai data bersama statis. Kembangkan kontrak publik whitelist, cache, fallback dan status pembaruan tanpa polling; jangan bocorkan data privat. Pertahankan Humas untuk berita/pengumuman/kalender/dokumentasi dan Pelayanan Publik untuk standar/jam pelayanan, buku tamu, pengaduan dan SKM. Selaraskan tautan layanan lama dan sitemap setelah pengganti teruji. Uji hak akses, konflik versi, publikasi, cache dan browser secara lokal sebelum rilis.
+
+
+## Gerbang regresi browser CI — 3eb8b34
+- [x] Tambahkan job browser pada workflow PR dengan dependensi build rilis dan riwayat pembanding cetak.
+- [ ] Verifikasi eksekusi job browser, perbaiki skenario yang gagal, dan ulangi sampai lulus tanpa melemahkan assertion.
+- [ ] Lengkapi audit keamanan, bahasa, dokumen privat, kuota dan cadangan sebelum merge.
+
+- [x] Identifikasi kegagalan instalasi Playwright pada Ubuntu 26.04 dan patok runner browser Ubuntu 24.04 (dfab61b).
+- [ ] Konfirmasi instalasi dan semua skenario browser pada runner baru; gerbang rilis tetap terbuka.
+
+- [x] Perbaiki tanggal berita default WIB dan validasi tanggal masukan (65e93cb); tambahkan regresi (39bcdde).
+- [ ] Verifikasi regresi baru dan audit revokasi saat mutasi Humas/Layanan serta transaksi R2.
+
+- [x] Jalankan suite Chromium pada CI; selaraskan tiga ekspektasi bahasa lama berdasarkan log 51974603709.
+- [ ] Investigasi perbedaan raster KIR/stiker terhadap 8698e06, pertahankan pembanding dan verifikasi ulang seluruh suite.
+
+- [x] Tambahkan diagnosis raster per jenis cetak dan artefak PDF sintetis pada kegagalan CI (e1ac302, f5afaa3).
+- [ ] Bandingkan artefak acuan/aktual; pulihkan format resmi bila berubah, tanpa mengganti baseline diam-diam.
+
+- [x] Tambahkan pemeriksaan sesi dan izin atomik pada mutasi redaksi serta tes pencabutan tepat sebelum batch (f70fd07, bdcac9d).
+- [ ] Verifikasi CI penguatan redaksi dan selesaikan audit R2 serta batas kedaluwarsa sesi.
+- [ ] Bandingkan bukti cetak sintetis artefak 17922890581 dari run 51975102920; empat raster berbeda.
+
+- [x] Diagnosis artefak cetak menunjukkan hanya latar kertas berubah; pertahankan latar acuan statis (74343bd).
+- [x] Verifikasi regresi Node penguatan otorisasi redaksi dan build lima aplikasi (51975375704, job syntax).
+- [ ] Verifikasi raster setelah perbaikan dan tuntaskan audit R2 serta gerbang rilis lainnya.
+
+- [x] Kompensasi unggahan R2 redaksi ketika transaksi pasti ditolak; tambah tes R2 tiruan (3818b8e, 27eb88a).
+- [ ] Verifikasi CI regresi R2; audit jalur admin/personel dan rekonsiliasi hasil transaksi tidak pasti tanpa penghapusan massal.
+
+- [x] Verifikasi seluruh regresi browser/cetak pada 51975620615.
+- [x] Tambahkan pemeriksaan sesi atomik, audit dan kompensasi R2 jalur unggahan admin lama (38b43b3, 4ddf0eb).
+- [ ] Verifikasi CI terbaru, audit konflik versi jalur lama dan susun rekonsiliasi R2 yang aman.
+
+- [x] Dokumentasikan prosedur rekonsiliasi R2 tanpa penghapusan otomatis (aac6cc6).
+- [x] Tolak edit konten admin lama yang ID-nya sudah hilang; tambah regresi (7a4ba4b, 75b3fb0).
+- [ ] Verifikasi CI terbaru dan konflik versi lintas jalur lama/baru; rekonsiliasi produksi hanya setelah gerbang kuota dan cadangan.
