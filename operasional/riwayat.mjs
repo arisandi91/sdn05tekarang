@@ -24,7 +24,7 @@ export function riwayat({ box, el, call, edit, versi, baca, tahun, sumber }) {
             (x.asal ? ' · Dari versi ' + x.asal : ''),
         );
         if (!edit || !x.terbit || x === aktif) continue;
-        const btn = el(p, 'button', 'Pulihkan publikasi');
+        const btn = el(p, 'button', 'Pulihkan publikasi', {className:'a'});
         const permintaan = crypto.randomUUID();
         btn.onclick = async () => {
           if (!confirm('Terbitkan kembali ringkasan versi ' + x.versi + ' untuk ' + tahun + '?')) return;
