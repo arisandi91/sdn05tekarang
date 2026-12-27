@@ -63,7 +63,7 @@ function buka(tabel, offset = 0) {
       if (tabel === 'ringkasan') {
         status.textContent = 'Jumlah entri menurut jenis konten';
         for (const [k, n] of Object.entries(r.data))
-          el(area, 'button', menu[k] + ' · ' + n, { onclick: () => buka(k) });
+          el(area, 'button', menu[k] + ' · ' + n, { className:'btn-ubah', onclick: () => buka(k) });
         return;
       }
       if (tabel === 'dokumentasi') {
@@ -98,7 +98,7 @@ function buka(tabel, offset = 0) {
         return;
       }
       if (!edit && scope === 'layanan') return;
-      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { onclick: () => form({}) });
+      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', onclick: () => form({}) });
       function form(row) {
         area.querySelector('form')?.remove();
         const f = el(area, 'form');
@@ -152,9 +152,9 @@ function buka(tabel, offset = 0) {
           'tanggapan',
         ])
           if (row[k]) el(box, 'p', row[k]);
-        if (edit) el(box, 'button', 'Kelola', { onclick: () => form(row) });
+        if (edit) el(box, 'button', 'Kelola', { className:'btn-ubah', onclick: () => form(row) });
         if (edit && scope === 'humas') {
-          const btn = el(box, 'button', 'Hapus');
+          const btn = el(box, 'button', 'Hapus', {className:'btn-hapus'});
           btn.onclick = async () => {
             if (!confirm('Hapus “' + row.judul + '” dari daftar? Salinan internal disimpan.')) return;
             btn.disabled = true;
@@ -173,8 +173,8 @@ function buka(tabel, offset = 0) {
           };
         }
       }
-      if (offset) el(area, 'button', 'Sebelumnya', { onclick: () => buka(tabel, offset - 20) });
-      if (offset + 20 < r.n) el(area, 'button', 'Berikutnya', { onclick: () => buka(tabel, offset + 20) });
+      if (offset) el(area, 'button', 'Sebelumnya', { className:'btn-ubah', onclick: () => buka(tabel, offset - 20) });
+      if (offset + 20 < r.n) el(area, 'button', 'Berikutnya', { className:'btn-ubah', onclick: () => buka(tabel, offset + 20) });
     }
     if (tabel === 'survei') {
       const y = field(area, 'Tahun survei lama', 'tahun', 'number', tahun);
