@@ -186,7 +186,7 @@
         $('tampil-tiket').textContent = kodeTiket;
         $('link-lacak').href = 'lacak.html?tiket=' + encodeURIComponent(kodeTiket);
 
-        if (kontakVal.includes('@')) {
+        if (res.email_terkirim === true) {
           $('ket-kontak').textContent = 'Bukti nomor tiket juga telah dikirim otomatis ke email Anda. Simpan kode ini untuk memantau balasan sekolah.';
         } else {
           $('ket-kontak').textContent = 'Simpan nomor tiket di atas untuk memantau perkembangan dan jawaban resmi sekolah di menu Lacak Pengaduan.';

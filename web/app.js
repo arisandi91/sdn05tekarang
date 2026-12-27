@@ -3,6 +3,7 @@ const WEB_APP_URL = 'https://sdn05-api.arisandi91.workers.dev/';
 async function kirimKeSheets(payload) {
   const respon = await fetch(WEB_APP_URL, {
     method: 'POST',
+    signal: AbortSignal.timeout(20000),
     body: JSON.stringify(payload)
   });
 
