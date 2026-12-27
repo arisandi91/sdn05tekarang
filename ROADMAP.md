@@ -21,9 +21,18 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 - [ ] Periksa sisa warna/font hardcode, dua tema independen, fallback/cache, katalog ikon, HP/desktop, navigasi dan keadaan kosong; pertahankan logo, warna status dan cetak.
 - [ ] Audit jumlah request dan penghematan kuota tanpa polling produksi. Tinjau tautan rusak dan performa lokal.
 
+## Audit menyeluruh CSS lokal — prioritas sebelum launching
+- [ ] Inventarisasi seluruh stylesheet, blok style HTML, atribut style inline, CSS yang disisipkan JavaScript, kelas utilitas Tailwind, selector ID, !important, aturan responsif, serta aset CSS hasil build pada portal dan tujuh aplikasi.
+- [ ] Petakan konflik cascade, specificity, urutan pemuatan, duplikasi, hardcode warna/font/ukuran/jarak, dan perbedaan computed style untuk komponen yang sama.
+- [ ] Pusatkan komponen layar umum pada web/panel-ui.css dan token pada web/tema-bersama.css; hapus override lokal yang tidak diperlukan, bukan menambah tambalan. Pertahankan CSS domain-spesifik dan format cetak resmi.
+- [ ] Audit login, header, menu profil, posisi peran, sidebar, navigasi, tombol, formulir, tabel, kartu, dialog, status, filter, paginasi, keadaan kosong, loading, disabled, hover dan fokus di semua menu termasuk elemen dinamis.
+- [ ] Uji desktop 1366 px, tablet 768 px, HP 390 px, zoom 125%, label panjang, serta kedua tema independen. Bandingkan komponen sejenis pada Belutmetik, Humas, Layanan, Surat, BMD, BOS dan Mutu; periksa portal serta formulir publik Layanan secara terpisah.
+- [ ] Buktikan satu perubahan komponen pusat berlaku pada seluruh panel setelah publikasi CSS pusat dan reload; uji fallback/cache dan tidak ada regresi cetak atau fungsi.
+- [ ] Catat inventaris, pengecualian beralasan, hasil uji browser dan status deployment dalam PROGRESS.md. Audit belum selesai selama masih ada konflik komponen umum yang diketahui.
+
 ## 4. Infrastruktur, kuota dan cadangan
-- [ ] Alihkan konfigurasi root/build tiga Pages lama pada rilis yang sesuai; pastikan versi Worker aktif dan kandidat rollback tetap kompatibel.
-- [ ] Aktifkan deployment Pages secara terkoordinasi saat rilis; CORS domain resmi telah lulus CI 51983431239.
+- [ ] Tinjau kompatibilitas Worker aktif dan kandidat rollback; konfigurasi root/build delapan Pages sudah diterapkan.
+- [ ] Terbitkan pembaruan UI secara terkoordinasi; deployment awal delapan Pages telah berhasil. CORS domain resmi telah lulus CI 51983431239.
 - [ ] Verifikasi kuota aktual dan status biaya; API subscriptions saat diperiksa menolak izin billing:read. Paket zona Free Website bukan bukti kuota Worker atau tagihan akun. Jangan menaikkan paket.
 - [ ] Pastikan titik pemulihan D1 masih berlaku, inventaris R2 dan dokumen Google asli tersedia sebelum rilis.
 - [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
@@ -31,7 +40,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 ## 5. Gerbang rilis
 - [ ] Selesaikan temuan konkret di atas dan catat bukti penerimaan yang masih kurang. Jangan mengulang CI yang sudah lulus pada kode tak berubah.
 - [ ] Jalankan CI final terhadap HEAD yang akan dirilis, tinjau PR dan diff, serta susun urutan migrasi/deployment dan rollback.
-- [ ] Akses Worker produksi hanya setelah 27 Desember 2026 pukul 07.00 WIB, kuota aktual aman, titik pemulihan tersedia dan izin terpenuhi. Uji produksi terbatas tanpa data palsu atau perubahan data nyata.
+- [ ] Uji produksi terbatas dengan memperhatikan kuota aktual, titik pemulihan dan izin; tanpa perubahan data nyata yang tidak disetujui.
 - [ ] Merge/deploy sesuai persetujuan dan gerbang rilis; validasi semua domain, login/pindah, hak akses dan data. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
 
 
