@@ -1200,17 +1200,16 @@
 
           if (adaTtd) {
             const td = el('td');
-            const urlTtd = String(r.tanda_tangan || '');
-            if (/^(https?:\/\/|data:image\/)/.test(urlTtd)) {
-              const a = el('a');
-              a.href = urlTtd;
-              a.target = '_blank';a.rel='noopener noreferrer';
-              a.title = 'Klik untuk memperbesar tanda tangan';
-              const im = el('img');
-              im.src = urlTtd;
-              im.alt = 'TTD';
-              a.append(im);
-              td.append(a);
+            if(r.tanda_tangan){
+              const tombol=el('button','Lihat tanda tangan');tombol.type='button';tombol.dataset.aksi='pendukung';
+              tombol.onclick=async()=>{
+                tombol.disabled=true;
+                try{
+                  const hasil=await adminApi('admin_tanda_tangan',{password:getPassword(),tabel:k,id:r.id});
+                  const im=el('img');im.src=hasil.data;im.alt='Tanda tangan tamu';im.style.maxWidth='160px';td.replaceChildren(im);
+                }catch(e){tombol.textContent=e.message;tombol.disabled=false;}
+              };
+              td.append(tombol);
             }
             tr.append(td);
           }

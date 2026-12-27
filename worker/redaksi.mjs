@@ -66,8 +66,9 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
       results.map(async (r) => {
         if (!edit) return { judul: r.judul, status: r.status, tanggal: r.tanggal || r.tanggal_mulai };
         const versi = await digest(r);
+        const adaTandaTangan=scope==='layanan'&&!!r.tanda_tangan;
         delete r.tanda_tangan;
-        return { ...r, versi };
+        return { ...r, versi, ...(adaTandaTangan?{adaTandaTangan}:{}) };
       }),
     );
     return { ok: true, n, rows };

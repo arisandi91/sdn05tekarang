@@ -146,6 +146,7 @@
     <div class="kotak-cari">
       <input id="tiket" type="text" placeholder="Contoh: ADU-20261202-481" autocomplete="off">
       <button type="button" class="btn" data-aksi="utama" id="btn-cari">Cek Status</button>
+      <div id="verifikasi-layanan" data-aksi-verifikasi="layanan_lacak" aria-label="Verifikasi keamanan"></div>
     </div>
 
     <p id="pesan"></p>
@@ -176,7 +177,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     const $ = id => document.getElementById(id);
 
@@ -232,7 +233,7 @@
     const tiketUrl = params.get('tiket');
     if (tiketUrl) {
       $('tiket').value = tiketUrl;
-      cekTiket();
+      // Pengunjung menyelesaikan verifikasi sebelum memeriksa tiket.
     }
   </script>
 </body>
