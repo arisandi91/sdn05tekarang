@@ -50,6 +50,8 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS personel_meta (id TEXT PRIMARY KEY, kelompok TEXT, foto TEXT, tugas TEXT, urutan INTEGER, publik INTEGER, sumber TEXT)',
     'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
+    'CREATE TABLE IF NOT EXISTS layanan_permintaan(permintaan TEXT PRIMARY KEY,sidik TEXT NOT NULL,tabel TEXT NOT NULL,id TEXT NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS pengaduan_tiket ON pengaduan(tiket COLLATE NOCASE)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS admin_reset_used (digest TEXT PRIMARY KEY)',
@@ -269,35 +271,102 @@ async function rencanaDapodik(data){
   return {plan,legacy:old.filter(o=>!o.kelompok&&!matched.has(o.id)),stats:{l:stats.l,p:stats.p,rombel:stats.rombel,periode:String(stats.periode||'').slice(0,10)}};
 }
 
-async function aksi(b, asal) {
-  const a = b.action || 'simpan';
-  if (a === 'simpan') {
-    const t = b.tabel;
-    if (!['buku_tamu','btk','btkp','pengaduan','survei'].includes(t)) return gagal('Tabel layanan tidak valid.');
-    const d = saring(t, b.data || {});
-    if (d.tanda_tangan !== undefined) d.tanda_tangan = await gambar(d.tanda_tangan, asal);
-    if (JSON.stringify(d).length > 20000) return gagal('Isian terlalu panjang.');
-    const w = waktu();
-    if (t === 'survei') {
-      d.tahun = w.slice(6, 10);
-      d.triwulan = 'Triwulan ' + ['I', 'II', 'III', 'IV'][Math.floor((w.slice(3, 5) - 1) / 3)];
-    }
-    if (t === 'pengaduan') {
-      d.tiket = 'ADU-' + w.slice(6, 10) + w.slice(3, 5) + w.slice(0, 2) + '-' + crypto.randomUUID().slice(0, 6).toUpperCase();
-      const anonim = ['1', 'true'].includes(d.anonim);
-      Object.assign(d, { anonim: anonim ? 'Ya' : 'Tidak', status: 'Diterima', tanggapan: '', updated_at: w });
-      if (anonim) d.nama = 'Anonim';
-    }
-    const r = { id: crypto.randomUUID(), created_at: w, ...d };
-    await tulis(t, r);
-    if (t === 'pengaduan') await email(r.kontak, r.tiket, r.status, '');
-    return { ok: true, id: r.id, tiket: r.tiket || '' };
+const tabelTamu=['buku_tamu','btk','btkp'];
+const uuidValid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+function citraAman(v){
+  const m=typeof v==='string'&&v.length<=900000&&/^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+  if(!m)return null;
+  try{
+    const b=atob(m[2]);
+    const valid=m[1]==='png'?b.startsWith('\x89PNG\r\n\x1a\n'):m[1]==='webp'?b.startsWith('RIFF')&&b.slice(8,12)==='WEBP':b.startsWith('\xff\xd8\xff');
+    return valid?{mime:'image/'+(m[1]==='jpg'?'jpeg':m[1]),bytes:Uint8Array.from(b,c=>c.charCodeAt(0))}:null;
+  }catch{return null;}
+}
+function idGambar(v){try{const id=new URL(v).searchParams.get('gambar');return uuidValid(id)?id:null;}catch{return null;}}
+async function bacaTandaTangan(t,id){
+  if(!tabelTamu.includes(t)||typeof id!=='string'||!id||id.length>150)return gagal('Data tidak valid.');
+  const row=(await semua('SELECT tanda_tangan FROM '+t+' WHERE id=?',id))[0];
+  if(!row)return gagal('Data tidak ditemukan.');
+  let data=row.tanda_tangan;
+  if(!citraAman(data)){
+    const key=idGambar(data);
+    if(!key)return gagal('Tanda tangan lama perlu diperiksa admin.');
+    data=(await semua('SELECT isi FROM gambar WHERE id=?',key))[0]?.isi;
   }
-  if (a === 'lacak') {
-    const kode = String(b.tiket || '').trim().toUpperCase();
-    const r = kode && (await baris('pengaduan')).find(x => x.tiket.toUpperCase() === kode);
-    if (!r) return gagal('Nomor tiket tidak ditemukan.');
-    return { ok: true, data: { tiket: r.tiket, tanggal: r.created_at, kategori: r.kategori, status: r.status, tanggapan: r.tanggapan, updated_at: r.updated_at } };
+  return citraAman(data)?{ok:true,data}:gagal('Tanda tangan tidak tersedia.');
+}
+async function gambarPublik(id){
+  if(!uuidValid(id))return null;
+  const suffix='?gambar='+id;
+  for(const t of tabelTamu){
+    if((await semua('SELECT id FROM '+t+' WHERE substr(tanda_tangan,-length(?))=? LIMIT 1',suffix,suffix)).length)return null;
+  }
+  const refs=await semua("SELECT id FROM berita WHERE substr(gambar,-length(?))=? AND lower(COALESCE(NULLIF(status,''),'Terbit'))='terbit' UNION ALL SELECT id FROM slider WHERE substr(gambar,-length(?))=? AND aktif=1 UNION ALL SELECT id FROM personel_meta WHERE substr(foto,-length(?))=? AND publik=1 LIMIT 1",suffix,suffix,suffix,suffix,suffix,suffix);
+  if(!refs.length)return null;
+  return citraAman((await semua('SELECT isi FROM gambar WHERE id=?',id))[0]?.isi);
+}
+async function verifikasiLayanan(b,action,ip){
+  if(!env.TURNSTILE_SECRET||typeof b.turnstile!=='string'||!b.turnstile||b.turnstile.length>2048)return false;
+  const check=await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:b.turnstile,remoteip:ip||''})})).json();
+  return check.success===true&&check.action===action&&['sdn05tekarang.sch.id','www.sdn05tekarang.sch.id','sdn05tekarang-site.pages.dev','sdn05tekarang.pages.dev'].includes(check.hostname);
+}
+async function aksi(b, asal) {
+  const a = b.action;
+  if (a === 'simpan') {
+    const t=b.tabel;
+    if(![...tabelTamu,'pengaduan','survei'].includes(t)||!uuidValid(b.permintaan)||!b.data||typeof b.data!=='object'||Array.isArray(b.data))return gagal('Permintaan layanan tidak valid. Muat ulang formulir.');
+    if(Object.values(b.data).some(v=>v!=null&&!['string','number','boolean'].includes(typeof v)))return gagal('Isian tidak valid.');
+    const d=saring(t,b.data);
+    const tanda=d.tanda_tangan;
+    delete d.tanda_tangan;
+    for(const k of Object.keys(d))d[k]=d[k].trim();
+    if(JSON.stringify(d).length>20000)return gagal('Isian terlalu panjang.');
+    const wajib=t==='buku_tamu'?['nama','jabatan','permasalahan']:t==='btk'?['nama','jabatan','asal','maksud']:t==='btkp'?['nama','nip','jabatan','asal','maksud']:t==='pengaduan'?['kategori','kontak','isi']:['jenis_kelamin','pendidikan','pekerjaan','jenis_layanan'];
+    if(wajib.some(k=>!d[k]))return gagal('Lengkapi isian wajib.');
+    if(tabelTamu.includes(t)){
+      if(!citraAman(tanda))return gagal('Tanda tangan tidak valid.');
+      d.keterangan='';
+    }
+    if(t==='survei'){
+      if(Array.from({length:9},(_,i)=>d['u'+(i+1)]).some(x=>!['1','2','3','4'].includes(x)))return gagal('Nilai survei tidak valid.');
+      delete d.tahun;delete d.triwulan;
+    }
+    if(t==='pengaduan'){
+      const anonim=['1','true','Ya'].includes(d.anonim);
+      if(!anonim&&!d.nama)return gagal('Lengkapi nama.');
+      if(d.kontak.length>160||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.kontak)||/^\+?[\d ()-]{8,25}$/.test(d.kontak)))return gagal('Kontak tidak valid.');
+      d.anonim=anonim?'Ya':'Tidak';if(anonim)d.nama='Anonim';
+      delete d.tiket;delete d.status;delete d.tanggapan;delete d.updated_at;
+    }
+    const sidik=await sha(JSON.stringify([t,d,tanda??null]));
+    const prior=async()=>{
+      const p=(await semua('SELECT * FROM layanan_permintaan WHERE permintaan=?',b.permintaan))[0];
+      if(!p)return null;
+      if(p.sidik!==sidik||p.tabel!==t)return gagal('Permintaan sudah digunakan untuk isian lain.');
+      const row=(await semua('SELECT * FROM '+t+' WHERE id=?',p.id))[0];
+      return row?{ok:true,id:row.id,tiket:row.tiket||'',email_terkirim:false}:gagal('Permintaan lama tidak ditemukan.');
+    };
+    const before=await prior();if(before)return before;
+    const w=waktu(),id=crypto.randomUUID(),key=tanda?crypto.randomUUID():null;
+    if(key)d.tanda_tangan=asal+'/?gambar='+key;
+    if(t==='survei'){d.tahun=w.slice(6,10);d.triwulan='Triwulan '+['I','II','III','IV'][Math.floor((w.slice(3,5)-1)/3)];}
+    if(t==='pengaduan'){d.tiket='ADU-'+w.slice(6,10)+w.slice(3,5)+w.slice(0,2)+'-'+crypto.randomUUID().replace(/-/g,'').slice(0,16).toUpperCase();Object.assign(d,{status:'Diterima',tanggapan:'',updated_at:w});}
+    const r={id,created_at:w,...d},guard='EXISTS(SELECT 1 FROM layanan_permintaan WHERE permintaan=? AND id=?)',args=[b.permintaan,id];
+    const hasil=await db.batch([
+      db.prepare('INSERT OR IGNORE INTO layanan_permintaan VALUES(?,?,?,?)').bind(b.permintaan,sidik,t,id),
+      ...(key?[db.prepare('INSERT INTO gambar(id,isi) SELECT ?,? WHERE '+guard).bind(key,tanda,...args)]:[]),
+      sisipBaris(t,r,'',guard,args)
+    ]);
+    if(!hasil[0].meta.changes)return await prior()||gagal('Permintaan tidak tersimpan.');
+    const terkirim=t==='pengaduan'?await email(r.kontak,r.tiket,r.status,''):false;
+    return {ok:true,id,tiket:r.tiket||'',email_terkirim:terkirim===true};
+  }
+  if(a==='lacak'){
+    const kode=String(b.tiket||'').trim().toUpperCase();
+    if(!kode||kode.length>100)return gagal('Nomor tiket tidak valid.');
+    const rows=await semua('SELECT tiket,created_at,kategori,status,tanggapan,updated_at FROM pengaduan WHERE tiket=? COLLATE NOCASE LIMIT 2',kode);
+    if(rows.length!==1)return gagal('Nomor tiket tidak ditemukan.');
+    const {created_at,...r}=rows[0];return {ok:true,data:{...r,tanggal:created_at}};
   }
   const koreksi = Number(await setelan('hijriah') || 0);
   const urutTanggal = l => l.sort((x, y) => x.tanggal_mulai.localeCompare(y.tanggal_mulai));
@@ -476,6 +545,7 @@ async function aksi(b, asal) {
   }
 
 
+  if(a==='admin_tanda_tangan')return bacaTandaTangan(b.tabel,b.id);
   if (a === 'admin_list') {
     if (!Object.hasOwn(K,b.tabel)) return gagal('Tabel tidak valid.');
     const l = await Promise.all((await semua('SELECT * FROM '+b.tabel+' ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; }));
@@ -856,6 +926,8 @@ return {
         const a = String(b.action || '');
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
+        if(['simpan','lacak'].includes(a)&&!await verifikasiLayanan(b,a==='simpan'?'layanan_simpan':'layanan_lacak',req.headers.get('CF-Connecting-IP')))return out(gagal('Verifikasi keamanan diperlukan.'));
+        if(a==='operasi_tanda_tangan'){const actor=b.scope==='layanan'?await akunPribadi(b.pin,'layanan'):null;return out(actor?.layanan===1?await bacaTandaTangan(b.tabel,b.id):gagal('Akses ditolak.'));}
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
@@ -1040,12 +1112,11 @@ return {
         return out(gagal('Gunakan menu Aplikasi Sekolah terbaru untuk menyimpan daftar.'),409);
       }
       if (q.gambar) {
-        const g = (await semua('SELECT isi FROM gambar WHERE id = ?', q.gambar))[0];
-        if (!g) return new Response('Tidak ada', { status: 404 });
-        const [kepala, isi] = g.isi.split(',');
-        return new Response(Uint8Array.from(atob(isi), c => c.charCodeAt(0)), { headers: { 'Content-Type': kepala.slice(5, -7), 'X-Content-Type-Options': 'nosniff' } });
+        const g=await gambarPublik(q.gambar);
+        return g?new Response(g.bytes,{headers:{'Content-Type':g.mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}):new Response('Tidak ada',{status:404,headers:{'Cache-Control':'no-store'}});
       }
-      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list', 'personel_list'].includes(q.action)) return out(await aksi(q, u.origin));
+      if(q.action==='lacak')return out(gagal('Gunakan formulir verifikasi pelacakan.'),405);
+      if (['berita_list','kalender_list','pengumuman_list','slider_list','personel_list'].includes(q.action)) return out(await aksi(q,u.origin));
       return out(await semua('SELECT nama, url FROM link WHERE publik=1 ORDER BY id'));
     } catch (err) {
       return out(gagal('Terjadi kesalahan pada server.'), 500);
