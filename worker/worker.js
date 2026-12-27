@@ -647,8 +647,8 @@ async function gas(body) {
   return r;
 }
 // id unik mencegah dua surat mendapat nomor yang sama
-const pesan = async (t, id, r) => {
-  try { await sisipBaris(t, { ...r, id }).run(); }
+const pesan = async (t, id, r, izin) => {
+  try { const hasil=await sisipBaris(t,{...r,id},'',izin.sql,izin.args).run();if(!hasil.meta?.changes)throw Error('Sesi berubah.'); }
   catch { throw Error('Nomor tersebut sudah dipakai. Segarkan lalu coba lagi.'); }
 };
 const BLN = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
@@ -689,7 +689,7 @@ async function kelolaSurat(p, a, asal) {
   cfg.PANGKAT_KEPSEK=kepsek?.Pangkat_Golongan||'';
   const kini = waktu(), tahunIni = Number(cfg.TAHUN_AGENDA) || Number(kini.slice(6, 10));
   if (a === 'es_muat') {
-    const keluar = (await baris('es_keluar')).filter(r => r.Link_PDF)
+    const keluar = (await baris('es_keluar'))
       .sort((x, y) => angkaTgl(y.Tanggal_Surat) - angkaTgl(x.Tanggal_Surat) || y.No_Urut.localeCompare(x.No_Urut, 'id', { numeric: true }));
     const eksternal=new Set((await semua("SELECT id FROM personel_meta WHERE kelompok IN ('komite','ekstra')")).map(x=>x.id));
     const aktif = async (t, k) => (await baris(t)).reverse().filter(r => (r[k] || 'YA').toUpperCase() === 'YA');
@@ -728,14 +728,14 @@ async function kelolaSurat(p, a, asal) {
       Tujuan_Penerima: p.tujuanPenerima || '-', Perihal: p.ringkasanPerihal || '-', Penandatangan: tag.NAMA_KEPSEK,
       Status_Kode: `${p.statusKode || 'Baku'} · ${qr ? 'TTE-QR' : 'Tanda Tangan Basah'}`, Timestamp: kini, cek
     };
-    await pesan('es_keluar', id, r);
+    await pesan('es_keluar', id, r, izinSurat());
     try {
       const h = await gas({ aksi: 'surat', templateId, folderId: cfg.ID_FOLDER_SURAT_KELUAR, nama: `${urut}_${r.Jenis_Surat}_${r.Perihal}`, tag, url });
       await tulisAgenda(sisipBaris('es_keluar', { id, ...r, Link_PDF: h.linkPdf, Link_Docs: h.linkDocs },'timpa'),id);
       return { sukses: true, nomorSurat: nomor, tanggalSurat: tglIndo, modeTte: qr ? 'TTE-QR' : 'BASAH', urlVerifikasi: url, linkDocs: h.linkDocs, linkPdf: h.linkPdf };
     } catch (err) {
-      await hapusBaris('es_keluar', id);
-      throw err;
+      // Hasil Google mungkin sudah dibuat meski respons tidak diterima. Pertahankan nomor.
+      throw Error('Status penerbitan belum pasti. Nomor surat dipertahankan; periksa agenda dan Google Drive sebelum mencoba lagi.');
     }
   }
   const unggah = async (folderId, awal) => p.fileBase64 ? (await gas({ aksi: 'unggah', folderId, nama: `${awal}_${p.fileName}`, mimeType: p.mimeType, base64: p.fileBase64 })).link : '';
@@ -771,6 +771,7 @@ async function kelolaSurat(p, a, asal) {
     if(!Object.hasOwn(BOLEH,p.tabel))throw Error('Tabel tidak dikenali.');
     const lama=await ambil(p.tabel,p.id);
     if(!lama||p.versiData!==await versiAgenda(p.tabel,lama))return konflikAgenda();
+    if(p.tabel==='es_keluar'&&!lama.Link_PDF)return gagal('Nomor ini menunggu rekonsiliasi penerbitan. Jangan ubah atau hapus sebelum diperiksa.');
     const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel),izin=izinSurat();
     let hasil;
     if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql} AND ${izin.sql}`).bind(...nilai,...izin.args),p.id);
@@ -806,7 +807,7 @@ async function kelolaSurat(p, a, asal) {
       Tanggal_Surat: tgl(p.tanggalSurat), Jenis_Surat: p.kelompok || 'Surat Manual', Tujuan_Penerima: nama[i], Perihal: p.perihal,
       Penandatangan: cfg.NAMA_KEPSEK || '-', Status_Kode: 'Manual', Link_PDF: '-', Link_Docs: '-', Timestamp: kini, cek: ''
     }));
-    try { await db.batch([...rows.map(r => sisipBaris('es_keluar', r)),catat(a,rows[0].id)]); }
+    try { const izin=izinSurat(),hasil=await db.batch([...rows.map(r=>sisipBaris('es_keluar',r,'',izin.sql,izin.args)),catat(a,rows[0].id)]);if(hasil.slice(0,rows.length).some(x=>!x.meta?.changes))return konflikAgenda(); }
     catch { throw Error('Nomor sudah dipakai. Segarkan lalu coba lagi.'); }
     return { ok: true, nomor: rows.map(r => r.Nomor_Surat) };
   }

@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lacak Pengaduan — SDN 05 Tekarang</title>
   <link rel="icon" href="img/logo.webp">
@@ -146,8 +147,8 @@
     <div class="kotak-cari">
       <input id="tiket" type="text" placeholder="Contoh: ADU-20261202-481" autocomplete="off">
       <button type="button" class="btn" data-aksi="utama" id="btn-cari">Cek Status</button>
-      <div id="verifikasi-layanan" data-aksi-verifikasi="layanan_lacak" aria-label="Verifikasi keamanan"></div>
     </div>
+    <div id="verifikasi-layanan" data-aksi-verifikasi="layanan_lacak" aria-label="Verifikasi keamanan"></div>
 
     <p id="pesan"></p>
 
@@ -182,6 +183,7 @@
     const $ = id => document.getElementById(id);
 
     async function cekTiket() {
+      if($('btn-cari').disabled)return;
       const kode = $('tiket').value.trim().toUpperCase();
       $('hasil').hidden = true;
 
@@ -233,6 +235,7 @@
     const tiketUrl = params.get('tiket');
     if (tiketUrl) {
       $('tiket').value = tiketUrl;
+      history.replaceState(null,'',location.pathname+location.hash);
       // Pengunjung menyelesaikan verifikasi sebelum memeriksa tiket.
     }
   </script>
