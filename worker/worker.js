@@ -6,7 +6,7 @@ import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
 import {bacaProfil,simpanProfil} from './profil-sekolah.mjs';
-import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
+import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin,penjagaMutasi} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
 function aplikasi(env){
@@ -604,6 +604,8 @@ async function kelolaSurat(p, a, asal) {
   }
   if(actor.surat===2)return {sukses:true,wajibPin:true,pemantau:true,ringkasan:await ringkasanBaca('esurat')};
   const catat=(aksi,ref)=>audit(db,actor,'esurat',aksi,ref,'berhasil',true);
+  const digest=await sha('pegawai:esurat:'+p.pin);
+  const izinSurat=()=>penjagaMutasi(actor,'esurat',digest);
   async function tulisAgenda(q,ref){
     const [result]=await db.batch([q,catat(a,ref)]);
     return result;
@@ -698,13 +700,13 @@ async function kelolaSurat(p, a, asal) {
     if(!Object.hasOwn(BOLEH,p.tabel))throw Error('Tabel tidak dikenali.');
     const lama=await ambil(p.tabel,p.id);
     if(!lama||p.versiData!==await versiAgenda(p.tabel,lama))return konflikAgenda();
-    const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel);
+    const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel),izin=izinSurat();
     let hasil;
-    if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql}`).bind(...nilai),p.id);
+    if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql} AND ${izin.sql}`).bind(...nilai,...izin.args),p.id);
     else{
       const k=BOLEH[p.tabel].filter(k=>p.data?.[k]!==undefined);
       if(!k.length)return {ok:true};
-      hasil=await tulisAgenda(db.prepare(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql}`).bind(...k.map(x=>String(p.data[x])),...nilai),p.id);
+      hasil=await tulisAgenda(db.prepare(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql} AND ${izin.sql}`).bind(...k.map(x=>String(p.data[x])),...nilai,...izin.args),p.id);
     }
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
@@ -742,10 +744,11 @@ async function kelolaSurat(p, a, asal) {
     if (!r || !p.fileBase64) throw Error('Pilih surat dan file scan.');
     if(r.Status_Kode!=='Manual'||r.Link_PDF!=='-')return konflikAgenda();
     const link=await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL,r.No_Urut);
-    const hasil=await tulisAgenda(db.prepare('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?').bind(link,r.id,'Manual','-'),r.id);
+    const izin=izinSurat();
+    const hasil=await tulisAgenda(db.prepare('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?'+' AND '+izin.sql).bind(link,r.id,'Manual','-',...izin.args),r.id);
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
-  if(a==='es_masuk'||a==='es_arsip')return catatAgenda(db,actor,p,{tahunIni,tgl,kini,unggah,cfg,sha});
+  if(a==='es_masuk'||a==='es_arsip')return catatAgenda(db,actor,p,{tahunIni,tgl,kini,unggah,cfg,sha,izinSurat});
   throw Error('Perintah tidak dikenali.');
 }
 
@@ -789,19 +792,20 @@ async function bmd(b) {
   if (Number(b.rev) !== rev) return { kode:'KONFLIK_VERSI', error: 'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.' };
   if (!b.barang.length && barang.length > 1) return { error: 'Penyimpanan ditolak karena akan mengosongkan semua barang.' };
   if (b.barang.length > 3000) return { error: 'Terlalu banyak barang.' };
-  const guard = "COALESCE((SELECT v FROM setelan WHERE k='bmd_rev'),'0')=?";
+  const izin=penjagaMutasi(actor,'bmd',await sha('pegawai:bmd:'+b.pin));
+  const guard = "COALESCE((SELECT v FROM setelan WHERE k='bmd_rev'),'0')=? AND "+izin.sql;
   const expected = String(rev);
   const hasil = await db.batch([
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected),
-    db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected,...izin.args),
+    db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected,...izin.args),
     db.prepare(`INSERT INTO bmd_barang (kib,kode,nama,jumlah,harga,tanggal,isi)
       SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),
              json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]'),json_extract(value,'$[6]')
       FROM json_each(?) WHERE `+guard+' ORDER BY key')
-      .bind(JSON.stringify(b.barang.map(x=>[...[x.j,x.aset,x.nama,x.jumlah,x.harga,x.tgl].map(v=>String(v??'')),JSON.stringify(x)])),expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify({tempat:String(b.ttd?.tempat||'').slice(0,200),bendaharaId:String(b.ttd?.bendaharaId||'').slice(0,100)}),expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_permintaan',? WHERE "+guard).bind(fingerprint,expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected),
+      .bind(JSON.stringify(b.barang.map(x=>[...[x.j,x.aset,x.nama,x.jumlah,x.harga,x.tgl].map(v=>String(v??'')),JSON.stringify(x)])),expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify({tempat:String(b.ttd?.tempat||'').slice(0,200),bendaharaId:String(b.ttd?.bendaharaId||'').slice(0,100)}),expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_permintaan',? WHERE "+guard).bind(fingerprint,expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected,...izin.args),
     audit(db,actor,'bmd','simpan',String(rev+1),'berhasil',true)
   ]);
   if(!hasil[hasil.length-1]?.meta?.changes)return {kode:'KONFLIK_VERSI',error:'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.'};
@@ -853,7 +857,7 @@ return {
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
-        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
+        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
           const baru=[];
           const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:async(data,t)=>{
@@ -869,7 +873,7 @@ return {
           return out(hasil);
         }
         if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b,await sha('pegawai:mutu:'+b.pin)));
-        if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
+        if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:'+b.scope+':'+b.pin)));
         if(a==='super_tukar'){
           const scope=b.scope;
           if((!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));

@@ -120,3 +120,11 @@ export async function ambilAdmin(db, scope, kode, digest) {
   ]);
   return result[0].meta.changes === 1;
 }
+
+// Guard atomik untuk mutasi pegawai: tidak cukup memeriksa sesi sebelum parsing/unggah.
+export function penjagaMutasi(actor,scope,digest,now=Date.now()) {
+  const role=scope==='esurat'?'surat':scope;
+  if(!['surat','bmd','humas','layanan','bos','mutu'].includes(role)||!actor?.id||actor[role]!==MANAGE)return {sql:'0=1',args:[]};
+  if(actor.superAdmin)return {sql:'EXISTS(SELECT 1 FROM super_sesi WHERE token=? AND scope=? AND expires>?)',args:[digest,scope,now]};
+  return {sql:"EXISTS(SELECT 1 FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi JOIN master_pegawai p ON p.id=a.id JOIN personel_meta m ON m.id=a.id WHERE s.token=? AND s.scope=? AND s.expires>? AND a.id=? AND a."+role+"=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' AND m.kelompok IN ('pimpinan','guru','tendik'))",args:[digest,scope,now,actor.id]};
+}

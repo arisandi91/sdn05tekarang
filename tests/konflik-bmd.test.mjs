@@ -8,7 +8,7 @@ const source=readFileSync(new URL('../worker/worker.js',import.meta.url),'utf8')
 const start=source.indexOf('const guard =',source.indexOf('async function bmd(b)'));
 const end=source.indexOf('if(!hasil[hasil.length-1]',start);
 assert.ok(start>=0&&end>start);
-const execute=vm.runInNewContext('(async (db,rev,barang,b)=>{'+source.slice(start,end)+'return hasil;})',{audit,actor:{id:'uji',jenis:'pegawai'},fingerprint:'uji'});
+const execute=vm.runInNewContext('(async (db,rev,barang,b)=>{'+source.slice(start,end)+'return hasil;})',{audit,actor:{id:'uji',jenis:'pegawai'},fingerprint:'uji',izin:{sql:'1=1',args:[]}});
 test('BMD atomic revision guard rejects an entire stale write',async()=>{
  const d=new DatabaseSync(':memory:');
  try{

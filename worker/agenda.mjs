@@ -1,5 +1,5 @@
 import { audit } from './kendali.mjs';
-export async function catatAgenda(db, actor, p, { tahunIni, tgl, kini, unggah, cfg, sha }) {
+export async function catatAgenda(db, actor, p, { tahunIni, tgl, kini, unggah, cfg, sha, izinSurat }) {
   const masuk = p.action === 'es_masuk';
   const tahun = String(masuk ? tahunIni : p.tahun || tahunIni);
   if (!/^\d{4}$/.test(tahun)) throw Error('Tahun agenda tidak valid.');
@@ -83,12 +83,13 @@ export async function catatAgenda(db, actor, p, { tahunIni, tgl, kini, unggah, c
         Waktu_Input: kini,
       };
   const cols = Object.keys(data);
+  const izin=izinSurat();
   const [r] = await db.batch([
     db
       .prepare(
-        `INSERT INTO ${tabel} (${cols.join(',')}) SELECT ${cols.map(() => '?').join(',')} WHERE NOT EXISTS(SELECT 1 FROM ${tabel} WHERE ${kolom}=?) AND NOT EXISTS(SELECT 1 FROM agenda_permintaan WHERE permintaan=?)`,
+        `INSERT INTO ${tabel} (${cols.join(',')}) SELECT ${cols.map(() => '?').join(',')} WHERE NOT EXISTS(SELECT 1 FROM ${tabel} WHERE ${kolom}=?) AND NOT EXISTS(SELECT 1 FROM agenda_permintaan WHERE permintaan=?) AND ${izin.sql}`,
       )
-      .bind(...Object.values(data).map((v) => String(v ?? '')), nomor, permintaan),
+      .bind(...Object.values(data).map((v) => String(v ?? '')), nomor, permintaan,...izin.args),
     db.prepare('INSERT INTO agenda_permintaan SELECT ?,?,? WHERE changes()=1').bind(permintaan, sidik, id),
     audit(db, actor, 'esurat', p.action, id, 'berhasil', true),
   ]);
