@@ -790,6 +790,7 @@
   .pn-admin[data-tugas] .pn-isi button {
     margin: 4px 6px 4px 0;
   }
+  .layanan-publik :is(input[type="checkbox"], input[type="radio"]),
   .pn-admin .pn-isi :is(input[type="checkbox"], input[type="radio"]) {
     accent-color: var(--warna-utama);
     width: 18px;
