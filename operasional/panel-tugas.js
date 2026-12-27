@@ -6,7 +6,9 @@ const q = (id) => document.getElementById(id),
   main = document.querySelector('main'),
   nav = document.querySelector('nav');
 const el = (parent, tag, text = '', props = {}) => {
-  const n = Object.assign(document.createElement(tag), { textContent: text }, props);
+  const { aksi, ...atribut } = props;
+  const n = Object.assign(document.createElement(tag), { textContent: text }, atribut);
+  if (aksi) n.dataset.aksi = aksi;
   parent.append(n);
   return n;
 };
@@ -104,12 +106,12 @@ function buka(tabel, offset = 0) {
         return;
       }
       if (!edit && scope === 'layanan') return;
-      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', onclick: () => form({}) });
+      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', aksi:'utama', onclick: () => form({}) });
       function form(row) {
         area.querySelector('form')?.remove();
         const f = el(area, 'form');
         const inputs = render({ ...ui, f, row });
-        const save = el(f, 'button', 'Simpan', { type: 'submit' });
+        const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });
         const id = row.id || crypto.randomUUID();
         f.onsubmit = async (e) => {
@@ -158,9 +160,9 @@ function buka(tabel, offset = 0) {
           'tanggapan',
         ])
           if (row[k]) el(box, 'p', row[k]);
-        if (edit) el(box, 'button', 'Kelola', { className:'btn-ubah', onclick: () => form(row) });
+        if (edit) el(box, 'button', 'Kelola', { className:'btn-ubah', aksi:'sekunder', onclick: () => form(row) });
         if (edit && scope === 'humas') {
-          const btn = el(box, 'button', 'Hapus', {className:'btn-hapus'});
+          const btn = el(box, 'button', 'Hapus', {className:'btn-hapus', aksi:'hapus'});
           btn.onclick = async () => {
             if (!confirm('Hapus “' + row.judul + '” dari daftar? Salinan internal disimpan.')) return;
             btn.disabled = true;
