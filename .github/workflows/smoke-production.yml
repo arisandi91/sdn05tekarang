@@ -1,18 +1,16 @@
-name: Smoke production 3720aa3 (GET only)
+name: Diagnose production read-only 3720aa3
 on:
   push:
     branches: [release/verify-3720aa3]
 permissions:
   contents: read
 jobs:
-  smoke:
+  diagnose:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: 3720aa30d295c6f77fc355d795287e45eae23f69
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node operasional/smoke-produksi.mjs --baca-produksi 3720aa30d295c6f77fc355d795287e45eae23f69
+      - run: node operasional/diagnostik-rilis-3720aa3.mjs
