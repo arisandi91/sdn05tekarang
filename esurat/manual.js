@@ -122,6 +122,7 @@
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = ikon;
+          b.dataset.aksi = judulTombol === 'Hapus' ? 'hapus' : 'sekunder';
           b.title = judulTombol;
           b.setAttribute('aria-label', judulTombol);
           b.className = 'px-2 py-1 rounded bg-slate-100 cursor-pointer';

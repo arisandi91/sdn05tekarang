@@ -22,6 +22,11 @@
   --panel-latar: #f8fafc;
   --panel-permukaan: #ffffff;
   --panel-teks: #1e293b;
+  --panel-bahaya:#991b1b;
+  --panel-muted:#475569;
+  --panel-border-control:#94a3b8;
+  --t:var(--panel-teks);
+  --g:var(--panel-garis);
   --panel-garis: #e2e8f0;
   --panel-lebar-sidebar: 238px;
   --panel-radius: 10px;
@@ -38,11 +43,9 @@
 }
 @media screen {
   body { font-family: var(--font-tema) !important; background-color: var(--tema-latar) !important; }
-  .bg-tema, .pita { background-color: var(--tema) !important; }
-  .hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
+  .bg-tema:not(.tab-btn), .pita { background-color: var(--tema); }
+  .bg-tema-gelap,.hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
   .text-tema { color: var(--tema) !important; }
   .border-tema { border-color: var(--tema) !important; }
   .bg-tema-lembut { background-color: var(--tema-lembut) !important; }
-  nav button.on { background: var(--tema) !important; }
-  .a { background: var(--tema) !important; }
 }

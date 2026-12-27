@@ -20,6 +20,8 @@ build() (
   test -s "$tmp/$1.css"
 )
 check Sintaks node tests/syntax.mjs
+check CSS node tests/audit-css.mjs
+check Cache-UI python3 -B tests/cache-ui.py
 check Belutmetik node belutmetik/bangun.mjs
 check Pusat python3 -B tests/pusat.py
 check Panel node operasional/bangun.mjs "$jszip" "${2:-}"

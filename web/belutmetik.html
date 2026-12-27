@@ -9,70 +9,6 @@
   <link rel="icon" href="img/logo.webp">
   <link rel="stylesheet" href="style.css?v=7">
   <style>
-    .tab-menu-admin {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--garis);
-    }
-
-    .tab-btn {
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--garis);
-      background: #f8fafc;
-      color: #334155;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--merah-garis);
-      background: var(--merah-lembut);
-      color: var(--merah);
-    }
-
-    .tab-btn.aktif {
-      background: var(--merah);
-      border-color: var(--merah);
-      color: var(--putih);
-    }
-
-    .tab-btn.keluar-tab {
-      margin-left: auto;
-      background: #fee2e2;
-      border-color: #fecaca;
-      color: #991b1b;
-    }
-
-    .panel-tab[hidden] {
-      display: none;
-    }
-
-    .box-form-berita {
-      background: #f8fafc;
-      border: 1px solid var(--garis);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin-bottom: 22px;
-    }
-
-    .box-form-berita h2 {
-      margin: 0 0 6px;
-      font-size: 1.1rem;
-      color: var(--teks-judul);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
 
     .pratinjau-foto {
       margin-top: 10px;
@@ -126,47 +62,7 @@
       background: var(--putih);
     }
 
-    .toolbar-admin {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 8px;
-      padding: 14px 16px;
-      background: #f8fafc;
-      border: 1px solid var(--garis);
-      border-radius: 14px;
-    }
-
-    .toolbar-admin select {
-      flex: 1 1 260px;
-      background: var(--putih);
-      font-weight: 700;
-    }
-
-    .grup-aksi {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .grup-aksi .btn.kecil {
-      margin-top: 0;
-      padding: 10px 16px;
-      font-size: 0.85rem;
-    }
-
-    .btn-csv {
-      background: var(--emas-muda) !important;
-      color: #92400e !important;
-      border-color: var(--emas-garis) !important;
-    }
-
-    .btn-csv:hover {
-      background: #fde68a !important;
-    }
-
+    @media print {
     .sc {
       width: 100%;
       overflow-x: auto;
@@ -203,6 +99,7 @@
     table.tabel-admin tr:hover td {
       background: #fffbeb;
     }
+    }
 
     table.tabel-admin td img {
       max-width: 130px;
@@ -214,14 +111,6 @@
       object-fit: cover;
     }
 
-    .lencana-status {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
 
     .st-diterima { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .st-diproses { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
@@ -235,30 +124,8 @@
       margin-top: 6px;
     }
 
-    .btn-ubah, .btn-wa, .btn-hapus {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.16s ease;
-    }
-
-    .btn-ubah {
-      border: 1px solid var(--merah-garis);
-      background: var(--merah-lembut);
-      color: var(--merah);
-    }
-
-    .btn-ubah:hover {
-      background: var(--merah);
-      color: var(--putih);
-    }
-
     .btn-wa {
+      display:inline-block;padding:7px 11px;border-radius:var(--panel-radius);font-weight:700;
       border: 1px solid #86efac;
       background: #dcfce7;
       color: #166534;
@@ -267,67 +134,6 @@
     .btn-wa:hover {
       background: #16a34a;
       color: var(--putih);
-    }
-
-    .btn-hapus {
-      border: 1px solid #fecaca;
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .btn-hapus:hover {
-      background: #dc2626;
-      color: var(--putih);
-    }
-
-    .pesan-info:not(:empty) {
-      margin: 14px 0 0;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--merah-lembut);
-      border: 1px solid var(--merah-garis);
-      color: var(--merah);
-      font-size: 0.88rem;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .pesan-sukses {
-      background: #dcfce7 !important;
-      border-color: #86efac !important;
-      color: #166534 !important;
-    }
-
-    /* Modal Tindak Lanjut */
-    .modal-latar {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
-    }
-
-    .modal-latar[hidden] {
-      display: none;
-    }
-
-    .modal-isi {
-      width: 100%;
-      max-width: 500px;
-      background: var(--putih);
-      border-radius: 18px;
-      border-top: 5px solid var(--merah);
-      padding: 22px 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
-    }
-
-    .modal-isi h2 {
-      margin: 0 0 10px;
-      font-size: 1.15rem;
-      color: var(--teks-judul);
     }
 
     .info-tiket-box {
@@ -349,19 +155,6 @@
       cursor: pointer;
     }
 
-    .modal-tombol {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 18px;
-    }
-
-    .modal-tombol .btn {
-      margin-top: 0;
-      flex: 1 1 140px;
-      padding: 11px 14px;
-      font-size: 0.88rem;
-    }
     .data-sekolah-admin .data-heading{margin:0 0 18px}
     .data-sekolah-admin .data-heading h2{font-size:1.35rem;margin:0 0 4px}
     .data-sekolah-admin .data-heading p,.data-hint{color:#64748b;font-size:.86rem;margin:6px 0 12px}
@@ -369,7 +162,6 @@
     .data-sekolah-admin [hidden]{display:none!important}
     .data-sekolah-admin .data-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
     .data-sekolah-admin .data-actions .btn{margin:0;width:auto}
-    .data-sekolah-admin .data-actions .btn-ubah{padding:10px 14px;font-size:.85rem}
     .data-sekolah-admin .data-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.85rem}
     .data-sekolah-admin .data-check input{width:auto;margin:0;accent-color:var(--merah)}
     .data-sekolah-admin .data-name-grid{display:grid;grid-template-columns:minmax(100px,1fr) minmax(180px,2fr) minmax(100px,1fr);gap:12px}
@@ -381,35 +173,8 @@
     .data-sekolah-admin .tabel-admin td:first-child{font-weight:700;min-width:160px}
     @media(max-width:640px){.data-sekolah-admin .data-name-grid{grid-template-columns:1fr}.data-sekolah-admin .grid-2{grid-template-columns:1fr}.data-sekolah-admin .toolbar-admin{padding:10px}}
   
-    #dash .pn-sisi{width:var(--panel-lebar-sidebar,238px);background:var(--panel-sidebar,var(--warna-gelap,#991b1b));border-right:3px solid var(--panel-aksen,#d4a72c);padding:14px 10px;box-sizing:border-box;color:#fff}
-    #dash .pn-menu{position:sticky;top:78px;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--panel-scrollbar,var(--warna-garis,#fecaca)) transparent;gap:3px}
-    #dash .pn-menu .pn-kategori{font-size:.72rem;font-weight:700;color:var(--panel-aksen-teks,#f6dca3);letter-spacing:.035em;padding:16px 12px 5px;line-height:1.3}
-    #dash .pn-menu .pn-kategori:first-child{padding-top:4px}
-    #dash .pn-menu button[data-tab]{display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;border:0;background:transparent;color:#fff;font-weight:600;font-size:.85rem;line-height:1.35}
-    #dash .pn-menu button[data-tab] svg{width:19px;height:19px;flex:none}
-    #dash .pn-menu button[data-tab]:hover{background:#ffffff15;color:#fff}
-    #dash .pn-menu button[data-tab].aktif{background:#ffffff22!important;color:#fff!important;box-shadow:inset 3px 0 var(--panel-aksen-aktif,#f0c766)}
-    #dash .pn-isi{background:var(--panel-latar,#f8fafc);min-height:calc(100vh - 104px);box-sizing:border-box}
-    @media(max-width:900px){#dash .pn-badan.buka .pn-sisi{width:100%}#dash .pn-badan.buka .pn-menu{max-height:none;position:static}#dash .pn-isi{width:100%;padding:16px}}
   </style>
 <style>
-  .btn, .btn.kecil { box-sizing: border-box; min-height: 44px; margin: 8px 8px 0 0; padding: 10px 18px; font-size: .9rem; border-radius: 10px; align-self: center; }
-  .btn[hidden] { display: none !important; }
-  #dash .panel-tab .btn, #dash .panel-tab .btn.kecil,
-  #dash .panel-tab .data-actions .btn-ubah, #dash .panel-tab .pn-bulan {
-    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-    min-height:44px;padding:10px 16px;font-size:.875rem;font-weight:700;line-height:1.35;
-    border-radius:10px;vertical-align:middle;box-shadow:none;
-  }
-  #dash .panel-tab .btn[hidden]{display:none!important}
-  #dash .panel-tab .grup-aksi,#dash .panel-tab .data-actions{align-items:center;gap:8px}
-  #dash .panel-tab .grup-aksi .btn,#dash .panel-tab .data-actions .btn,#dash .panel-tab .kontrol-hijriah .btn{margin:0}
-  #dash .panel-tab :is(.tabel-admin,#s-list) :is(.btn-ubah,.btn-hapus,.btn-wa,.btn.kecil){
-    display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-    min-height:36px;padding:7px 11px;font-size:.8rem;line-height:1.25;font-weight:700;
-    border-radius:8px;margin:0 4px 0 0;vertical-align:middle;
-  }
-  #dash .panel-tab button:disabled{opacity:.55;cursor:not-allowed}
   #tab-kalender .grid-agenda{grid-template-columns:repeat(4,minmax(0,1fr))}
   #tab-kalender .grid-agenda :is(input,select){width:100%}
   #tab-kalender .grid-agenda>div{min-width:0}
@@ -419,24 +184,18 @@
 </style>
 <style>
 @media screen{
-#dash .panel-tab .grid-2{gap:16px}
-#dash .panel-tab .grid-2>div,#dash .panel-tab .grid-2>label{min-width:0}
 #dash #app-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 #dash #daftar-link td:nth-child(2){overflow-wrap:anywhere}
 @media(max-width:640px){#dash #app-form .grid-2{grid-template-columns:minmax(0,1fr)}}
-#dash .panel-tab label{line-height:1.45}
-#dash .panel-tab :is(input[type=date],select){padding-right:12px}
 #dash .panel-tab .filter-bulan{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#fff;border:1px solid var(--garis);border-radius:12px;padding:12px 16px;margin-top:16px}
 #dash .panel-tab .filter-bulan label{margin:0}
 #dash .panel-tab .pn-pilih-bulan{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;width:min(340px,100%)}
 #dash .panel-tab .pn-pilih-bulan select{width:100%;min-width:0;margin:0;height:44px}
-#dash .panel-tab .pn-pilih-bulan .pn-bulan{width:44px;height:44px;margin:0;padding:0;font-size:1.2rem;color:var(--warna-gelap,#991b1b)}
-#dash .panel-tab .pn-pilih-bulan .pn-bulan:disabled{opacity:.4}
 #dash .panel-tab .filter-bulan+.sc{margin-top:10px}
 #dash .panel-tab .box-koreksi-hijriah .pesan-info:empty{display:none}
 #dash .panel-tab #form-umum{background:#fff;padding:18px;border:1px solid var(--garis);border-radius:12px}
 #dash .panel-tab #form-umum .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:600px){#dash .panel-tab .grid-2{grid-template-columns:1fr}#dash .panel-tab #form-umum .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}#dash .panel-tab .filter-bulan{padding:12px}}
+@media(max-width:600px){#dash .panel-tab .grid-2{grid-template-columns:1fr}#dash .panel-tab .filter-bulan{padding:12px}}
 }
 </style>
 <style media="print">
@@ -448,12 +207,6 @@
   @page { size: A4 landscape; margin: 10mm; }
 </style>
   <link rel="stylesheet" href="panel-ui.css">
-  <style>
-    #login [hidden]{display:none!important}
-    #login .pn-form label:not([hidden]){display:block;margin:10px 0 4px!important}
-    #login.pn-masuk{overflow:auto}
-    @media(max-height:690px){#login .pn-form{align-self:start}}
-  </style>
 </head>
 <body class="admin">
 
@@ -472,17 +225,17 @@
   </div>
 
   <!-- DASHBOARD UTAMA ADMIN -->
-  <div id="admin-reset" hidden style="position:fixed;inset:0;z-index:10000;background:#fff;overflow:auto;padding:24px;box-sizing:border-box">
-    <form id="admin-reset-form" style="max-width:440px;margin:8vh auto 24px;text-align:left;border:2px solid #b91c1c;border-radius:12px;padding:24px">
-      <h2 style="color:#991b1b;font-size:22px;margin:0 0 16px">Peringatan keamanan</h2>
-      <p role="alert" style="background:#fef2f2;color:#991b1b;padding:14px;border-radius:8px;font-weight:700">Anda menggunakan kata sandi sementara. Segera ganti kata sandi sebelum melanjutkan. Seluruh akses pengelolaan dikunci.</p>
+  <div id="admin-reset" hidden>
+    <form id="admin-reset-form">
+      <h2>Peringatan keamanan</h2>
+      <p role="alert">Anda menggunakan kata sandi sementara. Segera ganti kata sandi sebelum melanjutkan. Seluruh akses pengelolaan dikunci.</p>
       <label for="admin-reset-new">Kata sandi baru</label>
       <input id="admin-reset-new" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required>
       <label for="admin-reset-confirm">Konfirmasi kata sandi baru</label>
       <input id="admin-reset-confirm" type="password" autocomplete="new-password" minlength="8" maxlength="1024" required>
       <button class="btn" type="submit">Ganti kata sandi</button>
       <p id="admin-reset-message" role="status"></p>
-      <p style="font-size:13px">Sesi pemulihan berlaku 15 menit. Setelah berhasil, masuk kembali dengan kata sandi baru. Jika sesi berakhir, buat nilai ADMIN_RESET_KEY baru melalui Cloudflare.</p>
+      <p>Sesi pemulihan berlaku 15 menit. Setelah berhasil, masuk kembali dengan kata sandi baru. Jika sesi berakhir, buat nilai ADMIN_RESET_KEY baru melalui Cloudflare.</p>
     </form>
   </div>
   <div class="kartu lebar" id="dash" hidden>
@@ -542,7 +295,7 @@
     <div class="panel-tab" id="tab-berita">
       <div class="box-form-berita">
         <h2 id="judul-form-berita">Tulis Berita Baru</h2>
-        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Berita yang diterbitkan akan langsung muncul di halaman Beranda dan Berita website sekolah.</p>
+        <p class="pn-petunjuk">Berita yang diterbitkan akan langsung muncul di halaman Beranda dan Berita website sekolah.</p>
 
         <input type="hidden" id="b-id">
 
@@ -588,7 +341,7 @@
         <label for="b-isi">Isi Lengkap Berita *</label>
         <textarea id="b-isi" rows="6" placeholder="Tuliskan isi berita, waktu kegiatan, peserta, dan informasi lengkap lainnya di sini..."></textarea>
 
-        <div class="grup-aksi" style="margin-top:14px;">
+        <div class="grup-aksi">
           <button type="button" class="btn" id="btn-terbit-berita">Simpan &amp; Terbitkan Berita</button>
           <button type="button" class="btn kecil btn-csv" id="btn-reset-berita" hidden>Batal mengubah</button>
         </div>
@@ -598,7 +351,7 @@
       <div class="toolbar-admin">
         <strong>Daftar Artikel Berita Sekolah</strong>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-berita">Muat Ulang Berita</button>
+          <button type="button" class="btn kecil" id="muat-berita">Muat ulang Berita</button>
         </div>
       </div>
 
@@ -614,7 +367,7 @@
         <div class="info-hijriah">
           <strong>Penyesuaian Kalender Hijriah:</strong>
           <span id="pratinjau-hijriah-admin">Memuat tanggal Hijriah...</span><br>
-          <span style="font-size:0.78rem;">Gunakan koreksi ±1 hari jika awal Ramadan, Idulfitri, atau Iduladha berbeda dari hitungan otomatis.</span>
+          <span>Gunakan koreksi ±1 hari jika awal Ramadan, Idulfitri, atau Iduladha berbeda dari hitungan otomatis.</span>
         </div>
         <div class="kontrol-hijriah">
           <select id="k-koreksi" aria-label="Koreksi Hari Hijriah">
@@ -624,13 +377,13 @@
           </select>
           <button type="button" class="btn" id="btn-simpan-koreksi">Simpan Koreksi</button>
         </div>
-        <p class="pesan-info" id="pesan-koreksi" style="width:100%;margin-top:4px;"></p>
+        <p class="pesan-info" id="pesan-koreksi"></p>
       </div>
 
       <!-- Form Tambah / Edit Agenda -->
       <div class="box-form-berita">
         <h2 id="judul-form-kalender">Tambah Agenda Kalender Pendidikan</h2>
-        <p style="font-size:0.84rem;color:#64748b;margin:0 0 12px;">Agenda tampil di beranda dan kalender pendidikan. Untuk agenda satu hari, tanggal selesai otomatis mengikuti tanggal mulai.</p>
+        <p class="pn-petunjuk">Agenda tampil di beranda dan kalender pendidikan. Untuk agenda satu hari, tanggal selesai otomatis mengikuti tanggal mulai.</p>
 
         <input type="hidden" id="k-id">
 
@@ -661,7 +414,7 @@
           </div>
         </div>
 
-        <div class="grup-aksi" style="margin-top:14px;">
+        <div class="grup-aksi">
           <button type="button" class="btn" id="btn-simpan-kalender">Simpan Agenda Kalender</button>
           <button type="button" class="btn kecil btn-csv" id="btn-reset-kalender" hidden>Batal mengubah</button>
         </div>
@@ -671,7 +424,7 @@
       <div class="toolbar-admin">
         <strong>Daftar Agenda Kalender Pendidikan</strong>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-kalender">Muat Ulang Kalender</button>
+          <button type="button" class="btn kecil" id="muat-kalender">Muat ulang Kalender</button>
         </div>
       </div>
 
@@ -684,7 +437,7 @@
       <div class="toolbar-admin">
         <select id="pilih" aria-label="Pilih kategori data layanan"></select>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-ulang">Muat Ulang</button>
+          <button type="button" class="btn kecil" id="muat-ulang">Muat ulang</button>
           <button type="button" class="btn kecil btn-csv" id="csv">Unduh CSV</button>
           <button type="button" class="btn kecil" id="cetak">Cetak / PDF</button>
         </div>
@@ -729,7 +482,7 @@
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-personel" hidden>
       <header class="data-heading"><h2>Personel Sekolah</h2><p>Data induk personel untuk portal sekolah dan Kelola Surat.</p></header>
-      <div class="data-actions"><button type="button" class="btn kecil" id="p-baru">+ Tambah personel</button><button type="button" class="btn-ubah" id="p-terbit">Aktifkan data portal</button></div>
+      <div class="data-actions"><button type="button" class="btn kecil" id="p-baru">+ Tambah personel</button><button type="button" class="btn" id="p-terbit">Aktifkan data portal</button></div>
       <p id="p-pesan" class="pesan-info" aria-live="polite"></p>
       <form id="p-form" class="box-form-berita" hidden>
         <h2 id="p-form-title">Tambah personel</h2><input type="hidden" id="p-id">
@@ -772,8 +525,8 @@
       <p id="akun-pesan" role="status"></p>
     </div>
     <div class="panel-tab" id="tab-sandi" hidden>
-      <section id="pengaturan-tampilan" class="box-form-berita" style="max-width:680px;margin:0 auto 16px"><h2>Tampilan</h2><p>Atur dua tema terpisah dari satu tempat.</p><label for="tema-cakupan">Cakupan tema</label><select id="tema-cakupan"><option value="website">Tema Website</option><option value="aplikasi">Tema Aplikasi</option></select><button class="btn kecil" type="button" id="tema-muat">Muat pengaturan tema</button><div id="tema-editor" hidden></div><p id="tema-pesan" role="status"></p></section>
-      <div class="box-form-berita" style="max-width:480px;margin:0 auto 16px;">
+      <section id="pengaturan-tampilan" class="box-form-berita"><h2>Tampilan</h2><p>Atur dua tema terpisah dari satu tempat.</p><label for="tema-cakupan">Cakupan tema</label><select id="tema-cakupan"><option value="website">Tema Website</option><option value="aplikasi">Tema Aplikasi</option></select><button class="btn kecil" type="button" id="tema-muat">Muat pengaturan tema</button><div id="tema-editor" hidden></div><p id="tema-pesan" role="status"></p></section>
+      <div class="box-form-berita">
         <h2>Akses e-Rapor</h2>
         <label for="erapor-mode">Status layanan</label>
         <select id="erapor-mode" disabled><option value="buka">Dibuka</option><option value="tutup">Ditutup</option><option value="maintenance">Pemeliharaan</option></select>
@@ -803,12 +556,12 @@
 
       <label class="cek-email" id="grup-email" hidden>
         <input type="checkbox" id="m-kirim-email" checked>
-        <span>Kirim jawaban otomatis ke Email pelapor</span>
+        <span>Kirim jawaban otomatis ke surel pelapor</span>
       </label>
 
       <div class="modal-tombol">
         <button type="button" class="btn" id="m-simpan">Simpan</button>
-        <button type="button" class="btn" id="m-simpan-wa" style="background:#16a34a;" hidden>Simpan &amp; Kirim WA</button>
+        <button type="button" class="btn" id="m-simpan-wa" hidden>Simpan dan kirim melalui WhatsApp</button>
         <button type="button" class="btn kecil" id="m-batal">Batal</button>
       </div>
     </div>
@@ -974,7 +727,7 @@
 
     async function muatBerita() {
       const tb = $('tb-berita');
-      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat daftar berita...</td></tr>';
+      tb.innerHTML = '<tr><td class="pn-kosong">Memuat daftar berita...</td></tr>';
 
       try {
         const res = await adminApi('admin_list', {
@@ -994,8 +747,7 @@
           const tr = el('tr');
           const td = el('td', 'Belum ada berita yang ditulis. Silakan tulis berita pertama di formulir atas.');
           td.colSpan = 7;
-          td.style.textAlign = 'center';
-          td.style.padding = '20px';
+          td.className = 'pn-kosong';
           tr.append(td);
           tb.append(tr);
           return;
@@ -1020,11 +772,9 @@
 
           const tdJudul = el('td');
           const judulEl = el('div', b.judul || '');
-          judulEl.style.fontWeight = '700';
-          judulEl.style.marginBottom = '4px';
+          judulEl.className = 'pn-judul-sel';
           const ringkasEl = el('div', b.ringkasan || '');
-          ringkasEl.style.fontSize = '0.8rem';
-          ringkasEl.style.color = '#64748b';
+          ringkasEl.className = 'pn-petunjuk';
           tdJudul.append(judulEl, ringkasEl);
           tr.append(tdJudul);
 
@@ -1090,7 +840,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
       }
     }
 
@@ -1260,7 +1010,7 @@
 
     async function muatKalender() {
       const tb = $('tb-kalender');
-      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat agenda kalender...</td></tr>';
+      tb.innerHTML = '<tr><td class="pn-kosong">Memuat agenda kalender...</td></tr>';
 
       try {
         const res = await adminApi('admin_list', {
@@ -1285,8 +1035,7 @@
           const tr = el('tr');
           const td = el('td', 'Belum ada agenda kalender pendidikan. Silakan tambahkan jadwal kegiatan, ulangan, atau libur di formulir atas.');
           td.colSpan = 6;
-          td.style.textAlign = 'center';
-          td.style.padding = '20px';
+          td.className = 'pn-kosong';
           tr.append(td);
           tb.append(tr);
           return;
@@ -1299,12 +1048,11 @@
           tr.append(el('td', idx + 1));
 
           const tdTgl = el('td', hitungRentangHari(item.tanggal_mulai, item.tanggal_selesai));
-          tdTgl.style.fontWeight = '600';
-          tdTgl.style.whiteSpace = 'nowrap';
+          tdTgl.className = 'pn-tanggal';
           tr.append(tdTgl);
 
           const tdJudul = el('td', item.judul || '-');
-          tdJudul.style.fontWeight = '700';
+          tdJudul.className = 'pn-judul-sel';
           tr.append(tdJudul);
 
           const tdKat = el('td');
@@ -1367,7 +1115,7 @@
         });
         saringKalender();
       } catch (err) {
-        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
       }
     }
 
@@ -1407,7 +1155,7 @@
       const k = $('pilih').value;
       const [, kol, ket, adaTtd] = T[k];
       const tb = $('tb');
-      tb.innerHTML = '<tr><td style="padding:18px;text-align:center;">Memuat data dari Google Sheets...</td></tr>';
+      tb.innerHTML = '<tr><td class="pn-kosong">Memuat data dari Google Sheets...</td></tr>';
 
       try {
         const res = await adminApi('admin_list', {
@@ -1427,8 +1175,7 @@
           const trKosong = el('tr');
           const tdKosong = el('td', 'Belum ada data masuk pada kategori ini.');
           tdKosong.colSpan = 2 + kol.length + (adaTtd ? 1 : 0) + (ket ? 1 : 0);
-          tdKosong.style.textAlign = 'center';
-          tdKosong.style.padding = '20px';
+          tdKosong.className = 'pn-kosong';
           trKosong.append(tdKosong);
           tb.append(trKosong);
           return;
@@ -1500,7 +1247,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td style="padding:18px;color:#b91c1c;font-weight:700;">' + err.message + '</td></tr>';
+        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
       }
     }
 
@@ -1913,8 +1660,8 @@ function olahDapodik(sheets){
   document.querySelector('[data-tab="tab-umum"]').addEventListener('click',muat);
 })();
 </script>
-<script src="panel.js?v=32"></script>
-<script src="tema-admin.js?v=2"></script>
+<script src="panel.js?v=33"></script>
+<script src="tema-admin.js?v=3"></script>
 <script src="profil-admin.js?v=1"></script>
 </body>
 </html>

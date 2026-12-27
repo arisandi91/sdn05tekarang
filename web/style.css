@@ -303,26 +303,20 @@ input[type="checkbox"] {
   }
 }
 
-body { --tema:#881c28; --tema-gelap:#65141e; --tema-latar:#f5f3ee; background-image:none; }
-.kartu { border-radius:5px; border-top-width:4px; box-shadow:none; }
+body { background-image:none; }
+.kartu { border-top-width:4px; }
 .kartu > p:first-child a { border-radius:4px; }
 .kop-sekolah .lencana-gold { border-radius:3px; }
-h1 { font-family:Georgia,serif; font-weight:400; }
-h1::after { background:var(--merah);border-radius:0; }
-input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea { border-radius:4px;background:#fff; }
-.opsi-survei label,.grup-radio label,#ttd,#pesan { border-radius:4px; }
-.btn { border-radius:4px;background:var(--merah);box-shadow:none; }
+.btn { background:var(--merah);box-shadow:none; }
 .btn:hover { background:var(--merah-gelap);box-shadow:none;transform:none; }
-.btn.kecil { border-radius:4px; }
 a:focus-visible,button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
-@media(max-width:600px){body{--tema-latar:#fff;}.kartu{border-radius:0;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
 
 body{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);--tema-latar:var(--panel-latar,#f8fafc);--latar:var(--panel-latar,#f8fafc)}
 .kartu{border-radius:12px;box-shadow:0 4px 20px #0f172a08}
 h1{font-family:inherit;font-weight:750;letter-spacing:-.025em}h1::after{display:none}
-input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea{border-radius:8px;min-height:44px;font-size:16px}
-.btn{border-radius:8px;min-height:44px}.btn.kecil{border-radius:6px;min-height:36px}
+input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea{border-radius:var(--panel-radius);min-height:var(--panel-tinggi-kontrol);font-size:16px}
+.btn{border-radius:var(--panel-radius);min-height:var(--panel-tinggi-kontrol)}.btn.kecil{border-radius:6px;min-height:36px}
 .opsi-survei label,.grup-radio label{border-radius:8px}
 a:focus-visible,button:focus-visible{outline-color:var(--warna-utama,#b91c1c)}
 @media(max-width:600px){.kartu{border-radius:0;box-shadow:none}}

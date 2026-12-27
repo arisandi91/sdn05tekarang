@@ -5,7 +5,7 @@
  return turnstile.render(target,{sitekey:config.sitekey,size:'flexible', language:'id', action:scope+'_login'});
 }
 async function aksesMasuk(scope,pin,widget,api){
- if(!sessionStorage.getItem('pn_kode_pindah')&&!document.getElementById('login-nip')?.value.trim())throw Error('Masukkan Username/NIP/NUPTK akun pribadi.');
+ if(!sessionStorage.getItem('pn_kode_pindah')&&!document.getElementById('login-nip')?.value.trim())throw Error('Masukkan nama pengguna, NIP, atau NUPTK akun pribadi.');
  if(!pin)throw Error('Masukkan kata sandi.');
  if(widget===undefined||!window.turnstile||!turnstile.getResponse(widget))throw Error('Verifikasi keamanan belum selesai. Coba kembali setelah verifikasi berhasil.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
@@ -160,7 +160,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
           if (res.pemantau) return window.tampilPemantau(res.ringkasan);
           STATE = res;
 
-          document.getElementById('badge-nomor-berikutnya').textContent = `Urutan: #${STATE.nomorUrutBerikutnya}`;
+          document.getElementById('badge-nomor-berikutnya').textContent = STATE.nomorUrutBerikutnya == null ? 'Urutan belum tersedia' : `Urutan: #${STATE.nomorUrutBerikutnya}`;
           document.getElementById('info-kepsek').textContent = STATE.pengaturan?.NAMA_KEPSEK || 'Belum ditetapkan di Belutmetik';
 
           isiDropdownKamus();

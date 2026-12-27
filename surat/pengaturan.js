@@ -9,7 +9,7 @@
     es_atur: ['Pengaturan sistem', [['Value', 'Isi']]]
   };
   const buat = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-  const btn = (label, fn) => buat('button', {type:'button', className:'px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer',textContent:label,onclick:fn});
+  const btn = (label, fn) => buat('button', {type:'button', className:label==='Hapus'?'btn-hapus':label==='Tambah'?'a':'btn-ubah',textContent:label,onclick:fn});
   let isi = {};
   const views = {};
   async function kirim(data) {

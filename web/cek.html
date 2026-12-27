@@ -7,13 +7,15 @@
 <link rel="stylesheet" href="tema-bersama.css">
 <style>
 body{margin:0;color:#0f172a}
-header{background:var(--tema);color:#fff;border-bottom:3px solid #fbbf24;padding:14px 16px;text-align:center}
+header{background:var(--tema);color:#fff;border-bottom:3px solid var(--panel-aksen-terang);padding:14px 16px;text-align:center}
 header a{color:#fff;font-weight:800;text-decoration:none}
 main{max-width:460px;margin:20px auto;padding:0 16px}
-.kartu{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 14px #0f172a14}
+.kartu{background:#fff;border-radius:var(--panel-radius-kartu);padding:20px;margin-bottom:16px;box-shadow:0 4px 14px #0f172a14}
 h1{font-size:20px;margin:0 0 12px}
-input,button,label.tombol{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;font:inherit;margin-top:8px}
-input{border:1px solid #cbd5e1}
+input,button,label.tombol{box-sizing:border-box;width:100%;padding:12px;border-radius:var(--panel-radius);font:inherit;margin-top:8px}
+input{border:1px solid var(--panel-border-control)}
+video{width:100%;margin-top:8px;border-radius:var(--panel-radius)}
+:focus-visible{outline:3px solid var(--warna-utama);outline-offset:3px}
 button,label.tombol{display:block;border:0;background:var(--tema);color:#fff;font-weight:700;text-align:center;cursor:pointer}
 dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 </style>
@@ -26,7 +28,7 @@ dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;over
     <input id="nomor" placeholder="Nomor surat, contoh 400.3.5/001/SDN.05/2026" aria-label="Nomor surat">
     <button id="periksa">Periksa Nomor</button>
     <button id="kamera">Pindai dengan kamera</button>
-    <video id="video" playsinline muted hidden style="width:100%;margin-top:8px;border-radius:10px"></video>
+    <video id="video" playsinline muted hidden></video>
     <label class="tombol">Pilih foto QR<input id="foto" type="file" accept="image/*" hidden></label>
   </div>
   <div class="kartu" id="hasil" role="status" hidden></div>

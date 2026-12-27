@@ -368,7 +368,7 @@
       }
 
       const ekstra=d.personil.filter(p=>p.kelompok==='ekstra');
-      if(ekstra.length){const el=document.createElement('div');el.style.cssText='padding:16px';const judul=document.createElement('h3');judul.textContent='Pengajar dan pembina ekstrakurikuler';el.append(judul);for(const x of ekstra){const baris=document.createElement('p');baris.textContent=x.nama+' · '+(x.tugas||x.jabatan);el.append(baris);}document.getElementById('daftar-ekstrakurikuler').after(el);}
+      if(ekstra.length){const el=document.createElement('div');el.className='p-4';const judul=document.createElement('h3');judul.textContent='Pengajar dan pembina ekstrakurikuler';el.append(judul);for(const x of ekstra){const baris=document.createElement('p');baris.textContent=x.nama+' · '+(x.tugas||x.jabatan);el.append(baris);}document.getElementById('daftar-ekstrakurikuler').after(el);}
       const wadahEkskul = document.getElementById('daftar-ekstrakurikuler');
       if (wadahEkskul && Array.isArray(d.ekstrakurikuler)) {
         isi('dapodik-ekskul', `${d.ekstrakurikuler.length} Kegiatan`);

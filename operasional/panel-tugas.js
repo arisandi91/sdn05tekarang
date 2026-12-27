@@ -61,9 +61,15 @@ function buka(tabel, offset = 0) {
     async function muat(y) {
       const r = await call('operasi_baca', { tabel, offset, tahun: y });
       if (tabel === 'ringkasan') {
-        status.textContent = 'Jumlah entri menurut jenis konten';
-        for (const [k, n] of Object.entries(r.data))
-          el(area, 'button', menu[k] + ' · ' + n, { className:'btn-ubah', onclick: () => buka(k) });
+        const counts = Object.entries(r.data);
+        status.textContent = counts.length ? 'Jumlah entri menurut jenis konten' : 'Ringkasan belum tersedia.';
+        const grid = el(area, 'div', '', { className: 'pusat-metrik' });
+        for (const [k, n] of counts) {
+          const card = el(grid, 'button', '', { className: 'pusat-metrik-kartu', onclick: () => buka(k) });
+          el(card, 'span', menu[k]);
+          el(card, 'strong', String(n));
+          el(card, 'small', 'Lihat daftar →');
+        }
         return;
       }
       if (tabel === 'dokumentasi') {

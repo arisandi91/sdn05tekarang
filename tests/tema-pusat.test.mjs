@@ -18,7 +18,8 @@ test('token sidebar, warna dan ukuran berada di satu sumber',()=>{
  for(const token of ['warna-utama','warna-gelap','font-tema','panel-sidebar','panel-aksen','panel-latar','panel-radius','panel-tinggi-kontrol','panel-lebar-sidebar'])
   assert.ok(source.includes('--'+token+':'),token);
  for(const p of ['web/panel.js','web/belutmetik.html','web/panel-ui.css']){
-  assert.match(read(p),/var\(--panel-sidebar/);
+  if(p.endsWith('.css')) assert.match(read(p),/var\(--panel-sidebar/);
+  else assert.doesNotMatch(read(p),/\.pn-(?:sisi|menu|masuk)[^{;]*\{|buat\('style'/);
   assert.doesNotMatch(read(p),/background:\s*#8f171b/);
  }
 });
