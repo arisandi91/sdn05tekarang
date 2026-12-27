@@ -109,7 +109,10 @@ function buka(tabel, offset = 0) {
       if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', aksi:'utama', onclick: () => form({}) });
       function form(row) {
         area.querySelector('form')?.remove();
-        const f = el(area, 'form');
+        const f = el(area, 'form', '', { className:'pn-form-compact' });
+        const first = area.querySelector('article');
+        if (first) area.insertBefore(f, first);
+        el(f, 'h2', row.id ? 'Kelola entri' : 'Tambah entri');
         const inputs = render({ ...ui, f, row });
         const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });
@@ -140,15 +143,22 @@ function buka(tabel, offset = 0) {
             save.disabled = false;
           }
         };
-        f.scrollIntoView();
+        f.scrollIntoView({block:'start'});
       }
       for (const row of r.rows) {
-        const box = el(area, 'article');
-        el(box, 'strong', row.judul || row.tiket || row.nama || 'Entri');
+        const box = el(area, 'article', '', {className:'pn-entri'});
+        const isi = el(box, 'div', '', {className:'pn-entri-isi'});
+        el(isi, 'strong', row.judul || row.tiket || row.nama || 'Entri');
+        if (row.created_at || row.tanggal || row.status) {
+          const meta = el(isi, 'div', '', {className:'pn-entri-meta'});
+          for (const k of ['created_at','tanggal']) if(row[k]) el(meta,'span',row[k]);
+          if (row.status) {
+            const badge = el(meta,'span',row.status,{className:'pn-status'});
+            badge.dataset.status = ['Terbit','Selesai'].includes(row.status) ? 'baik' :
+              ['Diproses','Penting','Segera'].includes(row.status) ? 'proses' : 'netral';
+          }
+        }
         for (const k of [
-          'created_at',
-          'tanggal',
-          'status',
           'isi',
           'asal',
           'maksud',
@@ -159,10 +169,11 @@ function buka(tabel, offset = 0) {
           'keterangan',
           'tanggapan',
         ])
-          if (row[k]) el(box, 'p', row[k]);
-        if (edit) el(box, 'button', 'Kelola', { className:'btn-ubah', aksi:'sekunder', onclick: () => form(row) });
+          if (row[k]) el(isi, 'p', row[k]);
+        const actions = edit ? el(box, 'div', '', {className:'pn-entri-aksi'}) : null;
+        if (edit) el(actions, 'button', 'Kelola', { className:'btn-ubah', aksi:'sekunder', onclick: () => form(row) });
         if (edit && scope === 'humas') {
-          const btn = el(box, 'button', 'Hapus', {className:'btn-hapus', aksi:'hapus'});
+          const btn = el(actions, 'button', 'Hapus', {className:'btn-hapus', aksi:'hapus'});
           btn.onclick = async () => {
             if (!confirm('Hapus “' + row.judul + '” dari daftar? Salinan internal disimpan.')) return;
             btn.disabled = true;

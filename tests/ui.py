@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 from shutil import which
@@ -46,6 +47,20 @@ console.log(Object.entries(state).map(([scope,{tema}])=>cssTema(tema,scope)).joi
 
 theme = render_theme()
 errors = []
+preview = Path(os.environ['SDN_PREVIEW_DIR']) if os.environ.get('SDN_PREVIEW_DIR') else None
+
+
+def screenshot(app, name, width, scale):
+    if not preview or scale != 1 or width not in (390, 1366):
+        return
+    preview.mkdir(parents=True, exist_ok=True)
+    page.evaluate('window.scrollTo(0,0)')
+    page.mouse.move(0, 0)
+    node = page.add_style_tag(content=theme.replace('#164e63','#b91c1c').replace('#083344','#991b1b').replace('--panel-radius:16px','--panel-radius:10px').replace('--panel-radius-kartu:18px','--panel-radius-kartu:12px'))
+    try:
+        page.screenshot(path=str(preview / f'{app}-{name}-{width}.png'), animations='disabled', full_page=False)
+    finally:
+        node.evaluate('(e)=>e.remove()')
 
 
 def route(r):
@@ -75,6 +90,13 @@ def route(r):
                     theme = render_theme()
                     theme_saves.append((scope, state["versi"], state["tema"].copy()))
                 return r.fulfill(headers=headers, json={"ok": True, "scope": scope, **state})
+            if preview and payload.get("scope") == "humas" and payload.get("tabel") == "berita" and payload.get("action") == "operasi_baca":
+                rows = [
+                    {"id": "uji-1", "judul": "Kegiatan literasi pagi", "status": "Terbit", "tanggal": "2026-12-20", "isi": "Siswa mengikuti kegiatan membaca bersama sebelum pembelajaran.", "versi": "uji"},
+                    {"id": "uji-2", "judul": "Persiapan semester baru", "status": "Draf", "tanggal": "2026-12-22", "isi": "Koordinasi guru untuk kegiatan awal semester.", "versi": "uji"},
+                    {"id": "uji-3", "judul": "Gotong royong lingkungan sekolah", "status": "Terbit", "tanggal": "2026-12-24", "isi": "Warga sekolah menjaga kebersihan lingkungan.", "versi": "uji"},
+                ]
+                return r.fulfill(headers=headers, json={"ok": True, "rows": rows, "n": len(rows)})
             if payload.get("tabel") == "ringkasan" and payload.get("scope") == "humas":
                 return r.fulfill(
                     headers=headers,
@@ -96,7 +118,7 @@ def route(r):
                 },
                 "akun": 3,
                 "aduan": 2,
-                "aplikasi": [{"scope": "mutu", "versi": 0, "sesi": 1}],
+                "aplikasi": ([{"scope": "esurat" if k == "surat" else k, "versi": 0, "sesi": i % 3, "ms": 1798354800000} for i,k in enumerate(apps[1:])] if preview else [{"scope": "mutu", "versi": 0, "sesi": 1}]),
                 "barang": [],
                 "rev": 0,
                 "ttd": {"pegawai": []},
@@ -347,8 +369,23 @@ with sync_playwright() as p:
                     page.mouse.move(0, 0)
                     assert_actions(label, "rgb(22, 78, 99)")
                     check(label)
+                    if app in ("belutmetik", "humas") and i == 0:
+                        page.locator(".pusat-metrik-kartu").first.wait_for()
+                        assert page.locator(".pusat-metrik").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width == 390 else (4 if width == 1366 and scale == 1 else 2))
+                    if i == 0:
+                        screenshot(app, "ringkasan", width, scale)
+                    if app == "humas" and b.inner_text().strip() == "Berita" and preview:
+                        page.locator(".pn-entri").first.wait_for()
+                        assert page.locator(".pn-entri").count() == 3
+                        assert page.locator(".pn-entri").first.evaluate("e=>e.getBoundingClientRect().height") < (120 if width == 1366 and scale == 1 else 210)
+                        screenshot(app, "daftar-berita", width, scale)
                     if app == "humas" and page.get_by_text("Tambah", exact=True).count():
                         page.get_by_text("Tambah", exact=True).first.click()
+                        if b.inner_text().strip() == "Berita":
+                            if preview:
+                                assert page.locator(".pn-isi form").evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('.pn-entri'))&4)")
+                                assert page.locator(".pn-isi form").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (1 if width == 390 else 2)
+                            screenshot(app, "form-berita", width, scale)
                         page.locator(".pn-isi form label").first.evaluate(
                             "e=>e.prepend('Keterangan panjang '.repeat(16))"
                         )
@@ -381,10 +418,14 @@ with sync_playwright() as p:
                 assert all(x == sizes[0] for x in sizes), (app, sizes)
                 assert sizes[0][:3] == ["44px", "14px", "16px"], (app, sizes)
                 assert style("#uji-komponen input")[0] == "44px", style("#uji-komponen input")
+                assert page.locator("#uji-komponen tbody td").first.evaluate("e=>getComputedStyle(e).paddingBlockStart") == "6px"
+                assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--ui-section-gap').trim()") == "16px"
                 page.locator("#uji-komponen .pn-page-nav button").last.click()
                 assert page.locator("#uji-komponen tbody tr:visible").count() == 2, "paginasi"
                 check(app + " aksi")
                 page.locator("#uji-komponen").evaluate("e=>e.remove()")
+                if app == "surat":
+                    assert "undefined" not in page.locator("#pratinjau-nomor-surat").text_content()
                 if app in ("bmd", "surat"):
                     page.evaluate("tampilPemantau({Barang: 17})")
                     assert page.locator("#pn-laporan").is_visible()

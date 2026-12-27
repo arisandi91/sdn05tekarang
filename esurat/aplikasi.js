@@ -357,7 +357,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       const noUrut = document.getElementById('input-no-urut-sisipan').value.trim() || STATE.nomorUrutBerikutnya;
 
       document.getElementById('pratinjau-nomor-surat').textContent =
-        `${kode}/${noUrut}/${STATE.kodeUnit}/${tahun}`;
+        noUrut && STATE.kodeUnit && Number.isInteger(tahun) ? `${kode}/${noUrut}/${STATE.kodeUnit}/${tahun}` : 'Nomor belum tersedia';
     }
 
     function prosesBuatSurat(e) {
