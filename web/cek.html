@@ -26,10 +26,10 @@ dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;over
   <div class="kartu">
     <h1>Cek Keaslian Surat Sekolah</h1>
     <input id="nomor" placeholder="Nomor surat, contoh 400.3.5/001/SDN.05/2026" aria-label="Nomor surat">
-    <button id="periksa">Periksa Nomor</button>
-    <button id="kamera">Pindai dengan kamera</button>
+    <button id="periksa" data-aksi="utama">Periksa Nomor</button>
+    <button id="kamera" data-aksi="pendukung">Pindai dengan kamera</button>
     <video id="video" playsinline muted hidden></video>
-    <label class="tombol">Pilih foto QR<input id="foto" type="file" accept="image/*" hidden></label>
+    <label class="tombol" data-aksi="pendukung">Pilih foto QR<input id="foto" type="file" accept="image/*" hidden></label>
   </div>
   <div class="kartu" id="hasil" role="status" hidden></div>
 </main>

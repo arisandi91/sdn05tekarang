@@ -52,7 +52,7 @@
 
 /* Tombol aksi publik: peran eksplisit, geometri sama. Panel memakai modul panel-ui. */
 @media screen {
-  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi] {
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi]:not([hidden],.hidden) {
     --aksi-latar:var(--warna-utama);--aksi-teks:white;--aksi-batas:var(--warna-gelap);--aksi-sorot:var(--warna-gelap);
     display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
     max-width:100%;min-height:var(--panel-tinggi-kontrol);padding:10px 16px;border-radius:var(--panel-radius);
@@ -65,6 +65,6 @@
   body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi=hapus] {
     --aksi-latar:white;--aksi-teks:var(--panel-bahaya);--aksi-batas:#dc2626;--aksi-sorot:#fee2e2;
   }
-  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi]:hover:not(:disabled) {background:var(--aksi-sorot);color:var(--aksi-teks);box-shadow:none;transform:none}
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi]:not([hidden],.hidden):hover:not(:disabled) {background:var(--aksi-sorot);color:var(--aksi-teks);box-shadow:none;transform:none}
   body:not(.pn-admin):not(.layanan-publik) button[data-aksi]:disabled {opacity:.6;cursor:not-allowed}
 }
