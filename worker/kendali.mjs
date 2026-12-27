@@ -25,6 +25,8 @@ export const schema = [
   'CREATE TABLE IF NOT EXISTS versi_data(scope TEXT NOT NULL, objek TEXT NOT NULL, versi INTEGER NOT NULL, ms INTEGER NOT NULL, aktor TEXT NOT NULL, isi TEXT NOT NULL, permintaan TEXT NOT NULL, PRIMARY KEY(scope,objek,versi), UNIQUE(scope,permintaan))',
   'CREATE TABLE IF NOT EXISTS respons_skm(id TEXT PRIMARY KEY, ms INTEGER NOT NULL, periode TEXT NOT NULL, layanan INTEGER NOT NULL, nilai TEXT NOT NULL, saran TEXT NOT NULL, perangkat TEXT NOT NULL)',
   'CREATE INDEX IF NOT EXISTS skm_periode ON respons_skm(periode)',
+  'CREATE TABLE IF NOT EXISTS skm_pengecualian(id TEXT PRIMARY KEY, periode TEXT NOT NULL, alasan TEXT NOT NULL, aktor TEXT NOT NULL, ms INTEGER NOT NULL, permintaan TEXT NOT NULL UNIQUE)',
+  'CREATE INDEX IF NOT EXISTS skm_pengecualian_periode ON skm_pengecualian(periode)',
   'CREATE INDEX IF NOT EXISTS skm_ulang ON respons_skm(perangkat,ms)',
   ...['INSERT', 'UPDATE', 'DELETE'].map(
     (op) => `CREATE TRIGGER IF NOT EXISTS audit_akun_${op} AFTER ${op} ON akun_pegawai BEGIN
