@@ -105,6 +105,7 @@ export async function laporan(db, actor, b, digest) {
     return gagal('Periksa izin dan versi.');
   let ringkasan, pemulihan;
   try {
+    if (!['laporan_simpan','laporan_pulihkan'].includes(b.action))return gagal('Tindakan laporan tidak dikenali.');
     if (b.action === 'laporan_pulihkan') {
       if (!b.terbit || !Number.isSafeInteger(b.asal) || b.asal >= versi || b.asal < 1)
         return gagal('Pilih publikasi sebelumnya.');
@@ -137,7 +138,7 @@ export async function laporan(db, actor, b, digest) {
         if (lama.penerimaan && JSON.stringify(lama.penerimaan) !== JSON.stringify(ringkasan.penerimaan))
           return gagal('Koreksi penerimaan melalui formulir penerimaan.');
         const raw = new TextEncoder().encode(
-          JSON.stringify(
+          JSON.stringify([b.data.rkas.totalPenerimaan,b.data.rkas.totalBelanja,
             b.data.rkas.baris.map(({ kode, jenis, rekening, total, tahap1, tahap2 }) => [
               kode,
               jenis,
@@ -146,11 +147,17 @@ export async function laporan(db, actor, b, digest) {
               tahap1,
               tahap2,
             ]),
-          ),
+          ]),
         );
         const sidik = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', raw))).join('.');
         ringkasan.versiRkas = (lama.versiRkas || 0) + (lama.sidik === sidik ? 0 : 1);
         ringkasan.sidik = sidik;
+        const revisi=b.data.revisi;
+        if(revisi){
+          if(!['Awal','Pergeseran','Perubahan'].includes(revisi.jenis)||typeof revisi.tanggal!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(revisi.tanggal)||!Number.isFinite(Date.parse(revisi.tanggal))||new Date(revisi.tanggal).toISOString().slice(0,10)!==revisi.tanggal||Number(revisi.tanggal.slice(0,4))!==tahun)return gagal('Periksa jenis dan tanggal pengesahan RKAS.');
+          if(lama.revisi?.tanggal&&revisi.tanggal<lama.revisi.tanggal)return gagal('RKAS lebih lama dari versi aktif. Gunakan riwayat untuk pemeriksaan.');
+          ringkasan.revisi={jenis:revisi.jenis,tanggal:revisi.tanggal};
+        }else if(lama.revisi)return gagal('Informasi revisi RKAS wajib dipertahankan.');
       } else {
         if (b.terbit && lama.pagu == null) return gagal('Lengkapi RKAS sebelum publikasi.');
         ringkasan = { ...lama, penerimaan: penerimaanAktual(b.data.penerimaan, tahun) };

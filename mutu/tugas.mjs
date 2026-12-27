@@ -95,10 +95,10 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
           }
         };
 
-        // Kirim hanya judul, enam label header dan skor untuk validasi ulang server.
+        // Kirim judul/header dan enam skor saja; jangan kirim rekomendasi atau metadata internal.
         baris = rows.map((row, i) =>
           i < 6
-            ? row
+            ? (i===0?[row[0]]:[])
             : i === 6
               ? [row[0], row[1], row[2], row[3], '', row[5], row[6]]
               : [row[0], '', '', row[3], '', '', row[6]],
@@ -109,6 +109,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
         preview.textContent = err.message;
       }
     };
+    terbit.onchange=()=>{permintaan=crypto.randomUUID();};
     f.onsubmit = async (e) => {
       e.preventDefault();
       if (!konfirmasi.checked || !baris || btn.disabled) {

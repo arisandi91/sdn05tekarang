@@ -11,6 +11,9 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
   const bulanan = field(f, 'Buku Pembantu Rincian Objek Belanja bulanan (PDF)', 'bulanan', 'file');
   rkas.accept = bulanan.accept = '.pdf';
   bulanan.multiple = true;
+  const jenis=field(f,'Jenis RKAS','jenisRevisi',['Awal','Pergeseran','Perubahan'],r?.revisi?.jenis||'Awal');
+  const pengesahan=field(f,'Tanggal pengesahan RKAS','tanggalPengesahan','date',r?.revisi?.tanggal||'');
+  pengesahan.required=true;
   const cek = el(f, 'button', 'Periksa dokumen', { type: 'button', aksi:'pendukung' });
   const pesan = el(f, 'div', '', { role: 'status' });
   const konfirmasi = field(
@@ -32,6 +35,8 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
     pesan.textContent = '';
   };
   rkas.onchange = bulanan.onchange = reset;
+  jenis.onchange=pengesahan.onchange=()=>{permintaan=crypto.randomUUID();};
+  terbit.onchange=()=>{permintaan=crypto.randomUUID();};
   cek.onclick = async () => {
     reset();
     const id = seq;
@@ -76,13 +81,13 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
   };
   f.onsubmit = async (e) => {
     e.preventDefault();
-    if (!data || save.disabled || !konfirmasi.checked) {
+    if (!data || save.disabled || !konfirmasi.checked || !pengesahan.value || Number(pengesahan.value.slice(0,4))!==tahun) {
       alert('Periksa dan konfirmasi laporan terlebih dahulu.');
       return;
     }
     save.disabled = true;
     try {
-      await call('laporan_simpan', { tahun, sumber, versi, permintaan, data, terbit: terbit.checked });
+      await call('laporan_simpan', { tahun, sumber, versi, permintaan, data:{...data,revisi:{jenis:jenis.value,tanggal:pengesahan.value}}, terbit: terbit.checked });
       await baca();
     } catch (err) {
       save.disabled = false;

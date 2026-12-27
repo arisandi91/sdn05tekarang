@@ -129,7 +129,7 @@ export async function pusat(db, b, digest) {
   const m=metrik.results[0],p=periode.results[0];
   const periodeData=p?{versi:p.versi,...JSON.parse(p.isi)}:{versi:0};
   const latest=scope=>laporan.results.filter(x=>x.scope===scope).map(x=>{
-    const d=JSON.parse(x.isi);
+    const item=JSON.parse(x.isi),d=item.ringkasan||{};
     return scope==='bos'?{periode:x.objek,ms:x.ms,pagu:d.pagu??null,penerimaan:d.penerimaan?.total??null,realisasi:d.realisasi??null,lengkap:d.lengkap??null}:{periode:x.objek,ms:x.ms,indikator:d.indikator?.length??null};
   });
   const notifikasi=[];
