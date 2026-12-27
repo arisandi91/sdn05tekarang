@@ -18,17 +18,13 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 
 ## 3. Desain, bahasa dan performa
 - [ ] Audit manual EYD V/KBBI pada seluruh halaman aktual, tujuh panel, pesan Worker, dialog, formulir, aksesibilitas, ekspor dan cetak; koreksi hanya teks tampilan yang salah, bukan kontrak data.
-- [ ] Periksa sisa warna/font hardcode, dua tema independen, fallback/cache, katalog ikon, HP/desktop, navigasi dan keadaan kosong; pertahankan logo, warna status dan cetak.
 - [ ] Audit jumlah request dan penghematan kuota tanpa polling produksi. Tinjau tautan rusak dan performa lokal.
 
-## Audit menyeluruh CSS lokal — prioritas sebelum launching
-- [ ] Inventarisasi seluruh stylesheet, blok style HTML, atribut style inline, CSS yang disisipkan JavaScript, kelas utilitas Tailwind, selector ID, !important, aturan responsif, serta aset CSS hasil build pada portal dan tujuh aplikasi.
-- [ ] Petakan konflik cascade, specificity, urutan pemuatan, duplikasi, hardcode warna/font/ukuran/jarak, dan perbedaan computed style untuk komponen yang sama.
-- [ ] Pusatkan komponen layar umum pada web/panel-ui.css dan token pada web/tema-bersama.css; hapus override lokal yang tidak diperlukan, bukan menambah tambalan. Pertahankan CSS domain-spesifik dan format cetak resmi.
-- [ ] Audit login, header, menu profil, posisi peran, sidebar, navigasi, tombol, formulir, tabel, kartu, dialog, status, filter, paginasi, keadaan kosong, loading, disabled, hover dan fokus di semua menu termasuk elemen dinamis.
-- [ ] Uji desktop 1366 px, tablet 768 px, HP 390 px, zoom 125%, label panjang, serta kedua tema independen. Bandingkan komponen sejenis pada Belutmetik, Humas, Layanan, Surat, BMD, BOS dan Mutu; periksa portal serta formulir publik Layanan secara terpisah.
-- [ ] Buktikan satu perubahan komponen pusat berlaku pada seluruh panel setelah publikasi CSS pusat dan reload; uji fallback/cache dan tidak ada regresi cetak atau fungsi.
-- [ ] Catat inventaris, pengecualian beralasan, hasil uji browser dan status deployment dalam PROGRESS.md. Audit belum selesai selama masih ada konflik komponen umum yang diketahui.
+## Penerimaan antarmuka sebelum peluncuran
+- [ ] Tinjau pengecualian gaya lokal ketika menguji data representatif, terutama warna tetap, ikon, fokus, status kosong dan aksi yang hanya muncul pada baris berisi data. Jalankan ulang inventaris dan bandingkan gaya terhitung setelah koreksi.
+- [ ] Ulangi pemeriksaan visual dengan akun uji tiap peran pada perangkat nyata. Periksa pula Turnstile, pemuatan Inter, pesan panjang, papan ketik HP serta pratinjau dan cetak resmi Surat. Gunakan matriks di PROGRESS.md sebagai pembanding.
+- [ ] Setelah kuota dan izin rilis dipastikan, periksa urutan publikasi CSS, kerangka dan templat pada delapan Pages. Uji transisi klien lama, pemuatan ulang dan cache lintas domain. Surat dan BMD memerlukan CSS portal. Lima aplikasi lainnya menyertakan salinan lokal.
+- [ ] Verifikasi kedua cakupan tema melalui Belutmetik pada lingkungan penerimaan, termasuk perubahan sementara, pengembalian nilai awal dan pemeriksaan bahwa dokumen cetak tetap identik.
 
 ## 4. Infrastruktur, kuota dan cadangan
 - [ ] Tinjau kompatibilitas Worker aktif dan kandidat rollback; konfigurasi root/build delapan Pages sudah diterapkan.

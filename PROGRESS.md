@@ -9,28 +9,43 @@ Pembaruan: 27 Desember 2026 (WIB).
 - CI kandidat rilis 51984852411 berhasil. Pengujian pengguna membuktikan login Super Admin dan pembacaan ringkasan Belutmetik; fungsi lainnya belum dinyatakan lulus produksi.
 - Target: siap launching sebelum 1 Januari 2027; pengisian data resmi mulai 1 Januari. Pertahankan data BMD, akun dan konfigurasi. Jangan reset data.
 
-## Pekerjaan terkini
-- Pembenahan ringkasan Belutmetik: kartu statistik, daftar aktivitas, navigasi tunggal, formulir login terpusat.
-- Konsolidasi gaya layar Belutmetik ke web/panel-ui.css; tema tetap melalui web/tema-bersama.css dengan cakupan Website dan Aplikasi terpisah.
-- Kontrak tombol utama, sekunder, hapus dan nonaktif lintas panel, termasuk adaptor kelas lama Surat/BMD serta kelas aksi dinamis Humas, Layanan, BOS dan Mutu.
-- Perubahan CSS/JS terakhir sampai 63c5486 belum diverifikasi melalui CI dan browser produksi. Jangan menganggap seluruh override lokal telah dihapus.
-- Integrasi Penjaga e-Rapor perlu pemeriksaan terpisah. Jangan mengubah status e-Rapor dalam audit visual.
+## Standardisasi antarmuka
 
-## Tugas prioritas baru
-- Audit menyeluruh CSS lokal pada seluruh portal dan tujuh panel, termasuk CSS inline/JavaScript/Tailwind, cascade, specificity, komponen dinamis dan hasil computed style. Pindahkan aturan umum ke sumber pusat dan pertahankan pengecualian domain/cetak. Kriteria penerimaan lengkap di ROADMAP.md.
-- Status peran telah dipindahkan ke menu akun melalui panel.js bersama; perubahan belum diterbitkan dan diuji visual.
+Basis `main` di `3dd2a99`. Perubahan di `codex/audit-css-ekosistem` tetap lokal. Tidak ada penerbitan, permintaan ke produksi, perubahan Worker, data, autentikasi, atau konfigurasi Cloudflare.
 
-## Berikutnya
-1. Uji build dan terbitkan aset CSS pusat serta frontend yang mengalami perubahan struktur/kelas.
-2. Audit visual seluruh menu tujuh panel pada desktop, HP dan zoom 125%; hapus override komponen umum yang tersisa.
-3. Uji fungsi inti, perpindahan aplikasi, hak akses, konflik data, integrasi dan validasi dokumen.
-4. Koreksi temuan kritis sebelum launching; pertahankan paket gratis Cloudflare.
-5. Cadangan independen D1/R2/Google dan uji pemulihan terisolasi setelah rilis sesuai keputusan pemilik.
+- `2dcbc7f` dan `04285cc` memusatkan komponen layar di `web/panel-ui.css`, token di `web/tema-bersama.css`, serta kerangka dan ikon di `web/panel.js`. CSS yang disisipkan setelah pemuatan halaman sebelumnya mengalahkan aturan pusat. Aturan sidebar BMD dan Belutmetik, warna portal lama, tombol khusus tiap panel dan pemuatan tema ganda di Surat telah dirapikan.
+- `b5908f0` menyatukan kartu Humas dan Belutmetik, menghapus impor tema ganda dari hasil build Belutmetik, dan memperbaiki label serta tampilan nomor urut Surat ketika data belum tersedia.
+- `71661a1` dan `a4b37e8` menambahkan inventaris PostCSS dan pengujian Chromium. Pemindaian 74 berkas sumber, termasuk salinan `esurat`, menunjukkan atribut gaya langsung turun dari 24 menjadi 0, aturan dengan selektor ID dari 255 menjadi 183, dan deklarasi `!important` dari 177 menjadi 66. Pencarian pola JavaScript turun dari 54 menjadi 26 kecocokan. Angka ini mencakup pembacaan gaya, pengaturan visibilitas, pengukuran serta pratinjau tema.
+- CSS lokal yang dipertahankan meliputi media dan kalender portal, tata letak tiket dan data sekolah, navigasi publik Layanan, utilitas Tailwind dan kisi Surat, kartu inventaris BMD, serta aturan cetak dokumen. Warna semantik untuk bahaya dan status tetap terpisah dari dua tema yang dapat disunting.
+
+## Verifikasi lokal
+
+Jalankan `bash tests/semua.sh <jszip.min.js> <direktori-pdfjs>`, lalu `bash operasional/build-rilis.sh`. Setelah build selesai, jalankan `python3 tests/ui.py` dan `python3 tests/ui.py --migrasi`. Jangan membangun ulang direktori `dist` yang sedang dibaca Chromium.
+
+Regresi lokal lulus dengan 71 skrip diperiksa dan 88 pengujian Node berhasil. Raster KIR dan stiker untuk 1 dan 60 aset identik dengan acuan Git `8698e06`. Ketiga ekspor KIB sintetis lulus. Build menghasilkan delapan Pages serta memverifikasi paket 16 modul Worker tanpa penerbitan.
+
+Matriks Chromium lulus untuk 46 menu panel dan 11 menu lama pada setiap setelan. Pengujian memakai lebar 1366, 768, dan 390 piksel serta 1366 piksel dengan zum peramban 125%. Semua respons eksternal diganti data sintetis atau diblokir.
+
+| Aplikasi | Pemeriksaan lokal |
+| --- | --- |
+| Website | 17 halaman HTML, lebar dokumen dan pemisahan tema. Beranda, kalender serta transparansi memiliki uji terpisah. |
+| Belutmetik | 14 menu mandiri dan 11 menu versi lama, kartu jumlah akun, profil dan navigasi. |
+| Humas | 6 menu, kartu jumlah termasuk nol, formulir dinamis dan label panjang. |
+| Surat | 7 menu, ringkasan Pemantau, pencarian dan simulasi respons penerbitan. |
+| BMD | 8 menu, ringkasan Pemantau, cetak KIR dan stiker, ekspor KIB. |
+| BOS | 3 menu, pemuatan impor PDF dan penerimaan aktual. |
+| Mutu | 2 menu, Rapor Pendidikan serta visi dan misi. |
+| Layanan | 6 menu petugas, halaman publik dan SKM aktif dengan 9 unsur. |
+
+Pada tujuh panel, tinggi kontrol masuk 44 piksel dan header 65 piksel pada desktop dan tablet, 112 piksel pada HP. Uji membandingkan gaya terhitung, mengganti tema Aplikasi menggunakan CSS dari modul tema lokal, memeriksa tombol utama, sekunder dan hapus, serta berpindah halaman pada tabel sintetis 12 baris. Pada 768 piksel, salinan CSS lokal berfungsi saat sumber pusat diblokir di Belutmetik, Humas, BOS, Mutu dan Layanan.
+
+## Batas bukti dan langkah berikutnya
+
+- Belum ada CI jarak jauh atau uji produksi untuk cabang ini. Uji lokal tidak memvalidasi Turnstile langsung, unduhan fon eksternal, dokumen asli Surat, atau perilaku cache pada domain aktif.
+- Sebelum peluncuran, verifikasi akses tiap peran, konflik data, cetak Surat, Penjaga e-Rapor, serta rencana pemulihan sesuai ROADMAP.md. Pertahankan data dan paket gratis.
 
 ## Dokumentasi rujukan
 - DESIGN.md: kontrak visual dan bahasa.
 - ARCHITECTURE.md dan SPEC-*.md: arsitektur, fungsi, keamanan.
 - ROADMAP.md: daftar pekerjaan.
 - PANDUAN.md, PANDUAN-CADANGAN.md dan operasional/PANDUAN-RILIS.md: prosedur operasional.
-
-Catatan ini merangkum kondisi terkini, bukan riwayat PR. Riwayat teknis tetap tersedia melalui Git.
