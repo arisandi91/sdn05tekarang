@@ -33,7 +33,7 @@ Berlaku untuk Belutmetik dan keenam aplikasi operasional. Sumber CSS utama: `web
 | Padding kartu | 20 px desktop, 16 px HP |
 | Input, select, tanggal, file | minimal 44 px |
 | Tombol utama/sekunder | minimal 44 px |
-| Tombol aksi tabel | minimal 36 px |
+| Tombol aksi tabel | minimal 44 px |
 | Textarea | minimal 88 px, dapat diperbesar vertikal |
 | Radius kontrol | 10 px |
 | Radius kartu | 12 px |
@@ -119,3 +119,6 @@ Rujukan: EYD Edisi V (https://ejaan.kemendikdasmen.go.id/) dan KBBI Daring (http
 
 ## Kontrak komponen tunggal
 Semua panel internal memakai `web/panel-ui.css` untuk gaya komponen layar dan `web/tema-bersama.css` untuk token tema. Aksi utama memakai warna utama dan teks putih; aksi sekunder putih dengan garis kontras; aksi hapus bergaris merah. Atribut `data-aksi` atau adaptor kelas yang sudah didukung hanya menentukan peran, bukan warna lokal. Jangan menyisipkan CSS komponen umum di JavaScript atau membuat override per aplikasi. Perbaikan temuan visual di satu panel harus diuji di tujuh panel. CSS khusus hanya untuk kebutuhan domain dan cetak.
+
+## Peran tombol aksi (ketentuan final)
+Semua tombol aksi formulir dan tabel mengikuti modul pusat web/panel-ui.css, tinggi minimum 44 px, font 14 px, radius dan padding yang sama; lebar mengikuti isi. Gunakan data-aksi="utama" untuk simpan/tambah/terbitkan, "sekunder" untuk batal/kembali/muat ulang, "pendukung" untuk unduh/cetak/pratinjau, dan "hapus" untuk tindakan destruktif. Ukuran, teks label, dan posisi tidak menentukan peran. Navigasi, pagination dan pemilih data bukan tombol aksi formulir. Warna utama mengikuti tema cakupan yang aktif; warna bahaya tidak mengikuti tema. Jangan ubah cetak.
