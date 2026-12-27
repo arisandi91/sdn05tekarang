@@ -1,0 +1,8 @@
+@media screen {
+    .text-emas { color: #b45309; }
+    .bg-emas-lembut { background-color: #fffbeb; }
+    .border-emas { border-color: #f59e0b; }
+    .input-baku {width:100%}
+main .grid>*{min-width:0}
+@media(max-width:640px){main form .grid.grid-cols-2{grid-template-columns:minmax(0,1fr)}main .input-baku{font-size:16px}}
+}
