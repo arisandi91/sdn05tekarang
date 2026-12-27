@@ -1073,12 +1073,12 @@
 @media screen {
     #dash .pusat-panel{max-width:1200px;margin:0 auto}
     #dash .pusat-intro{color:#64748b;font-size:14px;margin:0 0 24px}
-    #dash .pusat-metrik{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
-    #dash button.pusat-metrik-kartu{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;width:100%;margin:0;padding:20px;border:1px solid var(--panel-garis,#e2e8f0);border-top:3px solid var(--warna-utama,#b91c1c);border-radius:12px;background:var(--panel-permukaan,#fff);color:var(--panel-teks,#1e293b);text-align:left;box-shadow:0 2px 6px #0f172a08}
-    #dash button.pusat-metrik-kartu:hover{border-color:var(--warna-utama,#b91c1c)}
-    #dash .pusat-metrik-kartu span{font-size:14px;font-weight:600;color:#475569}
-    #dash .pusat-metrik-kartu strong{font-size:32px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}
-    #dash .pusat-metrik-kartu small{font-size:12px;color:#64748b;line-height:1.5}
+    .pn-admin .pusat-metrik{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ui-field-gap);margin-block:16px 24px}
+    .pn-admin .pn-isi button.pusat-metrik-kartu{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;width:100%;margin:0;padding:20px;border:1px solid var(--panel-garis,#e2e8f0);border-top:3px solid var(--warna-utama,#b91c1c);border-radius:12px;background:var(--panel-permukaan,#fff);color:var(--panel-teks,#1e293b);text-align:left;box-shadow:0 2px 6px #0f172a08}
+    .pn-admin .pn-isi button.pusat-metrik-kartu:hover{border-color:var(--warna-utama,#b91c1c)}
+    .pn-admin .pusat-metrik-kartu span{font-size:14px;font-weight:600;color:#475569}
+    .pn-admin .pusat-metrik-kartu strong{font-size:32px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}
+    .pn-admin .pusat-metrik-kartu small{font-size:12px;color:#64748b;line-height:1.5}
     #dash .pusat-aktivitas{padding:20px;border:1px solid var(--panel-garis,#e2e8f0);border-radius:12px;background:var(--panel-permukaan,#fff)}
     #dash .pusat-aktivitas h3{font-size:17px;margin:0 0 16px}
     .pn-isi :is(.tb,.sc,.pusat-tabel,.overflow-x-auto):has(>table) {
@@ -1126,8 +1126,8 @@
     @media(max-width:640px){#dash #akun-pilihan,#dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:390px){#dash #akun-pilihan{grid-template-columns:1fr}}
 
-    @media(max-width:1200px){#dash .pusat-metrik{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:540px){#dash .pusat-metrik{grid-template-columns:1fr}#dash .pusat-aktivitas{padding:16px}}
+    @media(max-width:1200px){.pn-admin .pusat-metrik{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){.pn-admin .pusat-metrik{grid-template-columns:1fr}#dash .pusat-aktivitas{padding:16px}}
   
 }
 
