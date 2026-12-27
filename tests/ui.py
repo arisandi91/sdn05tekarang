@@ -208,7 +208,7 @@ def test_theme_editor():
     tema_editor("website", {"utama": "#1e40af"})
     page.goto("https://web.test/btu.html")
     assert style("#btn-kirim")[4] == "rgb(30, 64, 175)", "tema website"
-    assert style("#hapus-ttd")[5] == "rgb(153, 27, 27)", "bahaya independen"
+    assert style("#hapus-ttd")[4:] == ["rgb(255, 255, 255)", "rgb(153, 27, 27)"], style("#hapus-ttd")
     page.goto("https://bmd.test/")
     page.locator(".pn-form button").wait_for()
     assert style(".pn-form button")[4] == "rgb(185, 28, 28)", "cakupan independen"
