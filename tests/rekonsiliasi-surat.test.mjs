@@ -24,8 +24,30 @@ test('impor Dapodik tidak dapat mereset pegawai lama',async t=>{
  assert.ok(password);
  sql.prepare('INSERT INTO master_pegawai(id,Nama_Lengkap,Status_Aktif) VALUES(?,?,?)').run('lama','Pegawai lama','YA');
  const data={people:[{nama:'Uji',kelompok:'guru',jabatan:'Guru'}],stats:{l:1,p:1,rombel:1}};
- const b={action:'admin_dapodik_simpan',password,data};
+ const preview=await call({action:'admin_dapodik_preview',password,data});assert.ok(preview.sidikPreview);
+ const b={action:'admin_dapodik_simpan',password,data,preview:preview.sidikPreview,permintaan:crypto.randomUUID()};
  assert.equal((await call({...b,reset:true})).ok,false);
  assert.equal((await call(b)).ok,true);
+ assert.equal((await call(b)).ok,true);
  assert.equal(sql.prepare("SELECT count(*) n FROM master_pegawai WHERE id='lama'").get().n,1);
+});
+
+test('Impor Dapodik menolak perubahan setelah pratinjau, identitas ganda dan revokasi sebelum batch',async t=>{
+ const {call,sql,env,verify}=await sekolah(t);
+ env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+ const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+ const data={people:[{nama:'Uji',kelompok:'guru',jabatan:'Guru'}],stats:{l:1,p:1,rombel:1}};
+ const preview=async d=>(await call({action:'admin_dapodik_preview',password,data:d})).sidikPreview;
+ const b={action:'admin_dapodik_simpan',password,data,preview:await preview(data),permintaan:crypto.randomUUID()};
+ assert.ok(b.preview);
+ sql.exec("UPDATE master_pegawai SET Jabatan='Perubahan sah' WHERE id='p'");
+ assert.equal((await call(b)).ok,false);
+ assert.equal(sql.prepare("SELECT Jabatan FROM master_pegawai WHERE id='p'").get().Jabatan,'Perubahan sah');
+ assert.equal(await preview({...data,people:[{nama:'A',kelompok:'guru',nip:'1000000000'},{nama:'B',kelompok:'guru',nip:'1000000000'}]}),undefined);
+ b.preview=await preview(data);
+ const batch=env.DB.batch.bind(env.DB);
+ env.DB.batch=async stmts=>{env.DB.batch=batch;sql.exec('DELETE FROM admin_sessions');return batch(stmts)};
+ assert.equal((await call(b)).ok,false);
+ assert.equal(sql.prepare("SELECT count(*) n FROM versi_data WHERE scope='dapodik_import'").get().n,0);
+ assert.equal(sql.prepare("SELECT count(*) n FROM setelan WHERE k='dapodik_stat'").get().n,0);
 });

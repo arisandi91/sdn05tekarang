@@ -256,15 +256,17 @@ async function rencanaDapodik(data){
   const old=await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan,n.belakang,d.nip,d.nuptk FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id LEFT JOIN personel_dapodik d ON p.id=d.id");
   const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toUpperCase();
   const idval=v=>/^\d{10,18}$/.test(v||'')?v:'';
-  const seen=new Set(),matched=new Set(),plan=[];
+  const seen=new Set(),identitas=new Set(),matched=new Set(),plan=[];
   for(const x of people){
     const nama=String(x.nama||'').trim(),nip=idval(x.nip),nuptk=idval(x.nuptk);
     if(!nama||nama.length>160||!['pimpinan','guru','tendik'].includes(x.kelompok)||seen.has(norm(nama)))throw Error('Nama atau kelompok personel tidak valid/ganda.');
     seen.add(norm(nama));
+    for(const id of new Set([nip,nuptk].filter(Boolean))){if(identitas.has(id))throw Error('Identitas personel ganda.');identitas.add(id);}
     const hits=old.filter(o=>!['komite','ekstra'].includes(o.kelompok)&&((nip&&(o.nip===nip||o.NIP_NUPTK===nip))||(nuptk&&(o.nuptk===nuptk||o.NIP_NUPTK===nuptk))||norm(o.nama_asli||o.Nama_Lengkap)===norm(nama)));
     if(hits.length>1||(hits[0]&&matched.has(hits[0].id)))throw Error('Pencocokan ganda: '+nama);
     const o=hits[0];
     if(o&&((nip&&o.nip&&nip!==o.nip)||(nuptk&&o.nuptk&&nuptk!==o.nuptk)))throw Error('Identitas berbeda: '+nama);
+    if(o&&/^\d{10,18}$/.test(o.NIP_NUPTK||'')&&!o.nip&&!o.nuptk&&(nip||nuptk)&&![nip,nuptk].includes(o.NIP_NUPTK))throw Error('Identitas master lama berbeda: '+nama);
     if(o)matched.add(o.id);
     plan.push({x:{nama,nip,nuptk,kelompok:x.kelompok,jabatan:String(x.jabatan||'').slice(0,160),pangkat:String(x.pangkat||'').slice(0,80),status:String(x.status||'').slice(0,80),tugas:String(x.tugas||'').slice(0,160)},o});
   }
@@ -295,15 +297,47 @@ async function bacaTandaTangan(t,id){
   }
   return citraAman(data)?{ok:true,data}:gagal('Tanda tangan tidak tersedia.');
 }
-async function gambarPublik(id){
+const polaMedia=/^(slider|berita|personel)\/[a-f0-9-]{36}\.(webp|jpeg|png)$/;
+async function referensiMedia(suffix,publik=true,jenis='semua'){
+  const kini=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+  const query=[],args=[];
+  if(jenis==='semua'||jenis==='humas'){
+    query.push("SELECT id FROM berita WHERE substr(gambar,-length(?))=?"+(publik?" AND lower(COALESCE(NULLIF(status,''),'Terbit'))='terbit' AND (tanggal NOT GLOB '????-??-??' OR tanggal<=? OR tanggal IS NULL)":""));
+    args.push(suffix,suffix,...(publik?[kini]:[]));
+    query.push("SELECT id FROM slider WHERE substr(gambar,-length(?))=?"+(publik?" AND aktif=1":""));args.push(suffix,suffix);
+  }
+  if(jenis==='semua'){
+    query.push("SELECT m.id FROM personel_meta m JOIN master_pegawai p ON p.id=m.id WHERE substr(m.foto,-length(?))=?"+(publik?" AND m.publik=1 AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA'":""));args.push(suffix,suffix);
+  }
+  return !!(await semua(query.join(' UNION ALL ')+' LIMIT 1',...args)).length;
+}
+async function gambarAman(id,publik=true,jenis='semua'){
   if(!uuidValid(id))return null;
   const suffix='?gambar='+id;
-  for(const t of tabelTamu){
-    if((await semua('SELECT id FROM '+t+' WHERE substr(tanda_tangan,-length(?))=? LIMIT 1',suffix,suffix)).length)return null;
-  }
-  const refs=await semua("SELECT id FROM berita WHERE substr(gambar,-length(?))=? AND lower(COALESCE(NULLIF(status,''),'Terbit'))='terbit' UNION ALL SELECT id FROM slider WHERE substr(gambar,-length(?))=? AND aktif=1 UNION ALL SELECT id FROM personel_meta WHERE substr(foto,-length(?))=? AND publik=1 LIMIT 1",suffix,suffix,suffix,suffix,suffix,suffix);
-  if(!refs.length)return null;
+  for(const t of tabelTamu)if((await semua('SELECT id FROM '+t+' WHERE substr(tanda_tangan,-length(?))=? LIMIT 1',suffix,suffix)).length)return null;
+  if(!await referensiMedia(suffix,publik,jenis))return null;
   return citraAman((await semua('SELECT isi FROM gambar WHERE id=?',id))[0]?.isi);
+}
+async function gambarPublik(id){return gambarAman(id);}
+async function r2Media(key,publik=true,jenis='semua'){
+  if(typeof key!=='string'||!polaMedia.test(key)||(jenis==='humas'&&key.startsWith('personel/')))return null;
+  if(!await referensiMedia('?media='+encodeURIComponent(key),publik,jenis))return null;
+  return await env.MEDIA?.get(key)||null;
+}
+async function mediaPrivat(url,jenis){
+  let u;try{u=new URL(url);}catch{return gagal('Alamat media tidak valid.');}
+  const key=u.searchParams.get('media'),id=u.searchParams.get('gambar');
+  let g;
+  if(key){
+    const obj=await r2Media(key,false,jenis);
+    if(obj){
+      const bytes=new Uint8Array(await obj.arrayBuffer()),mime=obj.httpMetadata?.contentType;
+      if(bytes.length<=1000000&&['image/png','image/jpeg','image/webp'].includes(mime))g={bytes,mime};
+    }
+  }else if(id)g=await gambarAman(id,false,jenis);
+  if(!g)return gagal('Media tidak tersedia.');
+  let raw='';for(let i=0;i<g.bytes.length;i+=8192)raw+=String.fromCharCode(...g.bytes.subarray(i,i+8192));
+  return {ok:true,data:'data:'+g.mime+';base64,'+btoa(raw)};
 }
 async function verifikasiLayanan(b,action,ip){
   if(!env.TURNSTILE_SECRET||typeof b.turnstile!=='string'||!b.turnstile||b.turnstile.length>2048)return false;
@@ -388,6 +422,7 @@ async function aksi(b, asal) {
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
   if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi','admin_periode','admin_notifikasi_baca'].includes(a))return pusat(db,b,await sha(b.password));
+  if(a==='admin_media')return mediaPrivat(b.url,'semua');
   if(a==='admin_profil_baca')return bacaProfil(db);
   if(a==='admin_profil_simpan')return simpanProfil(db,b,await sha(b.password));
   if(a==='admin_tema_baca')return bacaTema(db,b.scope);
@@ -446,27 +481,45 @@ async function aksi(b, asal) {
   }
   if (a === 'admin_dapodik_stat')return {ok:true,stats:JSON.parse(await setelan('dapodik_stat')||'null')};
   if (a === 'admin_dapodik_tambahan'){
-    const s=JSON.parse(await setelan('dapodik_stat')||'null');if(!s)return gagal('Impor data siswa terlebih dahulu.');
+    const raw=await setelan('dapodik_stat'),s=JSON.parse(raw||'null');if(!s)return gagal('Impor data siswa terlebih dahulu.');
     if(![b.l,b.p].every(v=>Number.isInteger(v)&&v>=0&&v<=10000))return gagal('Tambahan tidak valid.');
-    await simpanSetelan('dapodik_stat',JSON.stringify({...s,tambahanL:b.l,tambahanP:b.p}));return {ok:true};
+    const [x]=await db.batch([db.prepare("UPDATE setelan SET v=? WHERE k='dapodik_stat' AND v=? AND EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)").bind(JSON.stringify({...s,tambahanL:b.l,tambahanP:b.p}),raw,await sha(b.password),Date.now()),audit(db,admin,'admin','tambah_stat_dapodik','sekolah','berhasil',true)]);
+    return x.meta.changes?{ok:true}:konflikAkun();
   }
   if (a === 'admin_dapodik_preview'||a === 'admin_dapodik_simpan'){
     if(a==='admin_dapodik_simpan'&&b.reset===true)return gagal('Data induk lama dipertahankan. Penghapusan memerlukan pemeriksaan dan persetujuan tersendiri.');
+    const digest=await sha(b.password),sidik=await sha(JSON.stringify(b.data??null));
+    const versi=await setelan('personel_rev')||'0';
+    const permintaan=b.permintaan;
+    if(a==='admin_dapodik_simpan'){
+      if(!uuidValid(permintaan)||typeof b.preview!=='string')return gagal('Pratinjau ulang impor pada panel terbaru.');
+      const prior=await db.prepare("SELECT isi FROM versi_data WHERE scope='dapodik_import' AND permintaan=? AND EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)").bind(permintaan,digest,Date.now()).first();
+      if(prior){const old=JSON.parse(prior.isi);return old.sidik===sidik&&old.preview===b.preview?{ok:true,jumlah:old.jumlah}:konflikAkun();}
+    }
     const {plan,legacy,stats}=await rencanaDapodik(b.data);
-    if(a==='admin_dapodik_preview')return {ok:true,preview:plan.map(({x,o})=>({nama:x.nama,jabatan:x.jabatan,status:o?'Perbarui':'Baru'})),legacy:legacy.length};
-    const sql=[];
+    const raw=await setelan('dapodik_stat');
+    if((await setelan('personel_rev')||'0')!==versi)return konflikAkun();
+    const preview=await sha(versi+':'+sidik);
+    if(a==='admin_dapodik_preview')return {ok:true,preview:plan.map(({x,o})=>({nama:x.nama,jabatan:x.jabatan,status:o?'Perbarui':'Baru'})),legacy:legacy.length,sidikPreview:preview};
+    if(b.preview!==preview)return konflikAkun();
+    const isi=JSON.stringify({sidik,preview,jumlah:plan.length,attempt:crypto.randomUUID()});
+    // Jurnal reservasi hanya muncul bila versi dan sesi masih valid. Semua perubahan bergantung pada reservasi yang sama.
+    const sql=[db.prepare("INSERT OR IGNORE INTO versi_data SELECT 'dapodik_import','sekolah',(SELECT COALESCE(MAX(versi),0)+1 FROM versi_data WHERE scope='dapodik_import' AND objek='sekolah'),?,'super',?,? WHERE COALESCE((SELECT v FROM setelan WHERE k='personel_rev'),'0')=? AND EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)").bind(Date.now(),isi,permintaan,versi,digest,Date.now())];
+    const guard="EXISTS(SELECT 1 FROM versi_data WHERE scope='dapodik_import' AND permintaan=? AND isi=?)",args=[permintaan,isi];
     for(const {x,o} of plan){
       const id=o?.id||crypto.randomUUID(),depan=o?.depan||'',belakang=o?.belakang||'';
       const nama=[depan,x.nama].filter(Boolean).join(' ')+(belakang?', '+belakang:'');
-      sql.push(sisipBaris('es_pegawai',{id,ID_PTK:o?.ID_PTK||id,Nama_Lengkap:nama,NIP_NUPTK:x.nip||x.nuptk||o?.NIP_NUPTK||'',Pangkat_Golongan:x.pangkat,Jabatan:o?.kelompok?o.Jabatan:x.jabatan,Status_Aktif:o?.Status_Aktif||'YA'},'timpa'));
-      sql.push(db.prepare('INSERT OR REPLACE INTO personel_nama VALUES(?,?,?,?)').bind(id,x.nama,depan,belakang));
-      sql.push(db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,x.kelompok,o?.foto||'',o?.tugas||x.tugas,o?.urutan||99,o?.publik??1,'Dapodik'));
-      sql.push(db.prepare('INSERT OR REPLACE INTO personel_dapodik VALUES(?,?,?,?)').bind(id,x.nip,x.nuptk,x.status));
+      sql.push(sisipBaris('es_pegawai',{id,ID_PTK:o?.ID_PTK||id,Nama_Lengkap:nama,NIP_NUPTK:x.nip||x.nuptk||o?.NIP_NUPTK||'',Pangkat_Golongan:x.pangkat||o?.Pangkat_Golongan||'',Jabatan:o?.kelompok?o.Jabatan:x.jabatan,Status_Aktif:o?.Status_Aktif||'YA'},'timpa',guard,args));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_nama SELECT ?,?,?,? WHERE '+guard).bind(id,x.nama,depan,belakang,...args));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_meta SELECT ?,?,?,?,?,?,? WHERE '+guard).bind(id,x.kelompok,o?.foto||'',o?.tugas||x.tugas,o?.urutan||99,o?.publik??1,'Dapodik',...args));
+      sql.push(db.prepare('INSERT OR REPLACE INTO personel_dapodik SELECT ?,?,?,? WHERE '+guard).bind(id,x.nip||o?.nip||'',x.nuptk||o?.nuptk||'',x.status,...args));
     }
-    // Data induk yang tidak cocok tidak dihapus dalam impor.
-    const s=JSON.parse(await setelan('dapodik_stat')||'null');
-    sql.push(db.prepare('INSERT OR REPLACE INTO setelan VALUES(?,?)').bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0})));
-    await db.batch(sql);return {ok:true,jumlah:plan.length};
+    const s=JSON.parse(raw||'null');
+    sql.push(db.prepare('INSERT OR REPLACE INTO setelan SELECT ?,? WHERE '+guard).bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0}),...args));
+    sql.push(audit(db,admin,'admin','impor_dapodik','sekolah','berhasil',true));
+    const hasil=await db.batch(sql);
+    if(!hasil[0].meta.changes)return konflikAkun();
+    return {ok:true,jumlah:plan.length};
   }
   if (a === 'admin_personel_list') return {ok:true,data:await semua("SELECT p.*,m.kelompok,m.foto,m.tugas,m.urutan,m.publik,m.sumber,n.nama AS nama_asli,n.depan AS gelar_depan,n.belakang AS gelar_belakang FROM master_pegawai p LEFT JOIN personel_meta m ON p.id=m.id LEFT JOIN personel_nama n ON p.id=n.id ORDER BY CASE WHEN m.urutan IS NULL OR m.urutan=99 THEN 999999 ELSE m.urutan END,p.Nama_Lengkap COLLATE NOCASE,p.id")};
   // Untuk mutasi media lama, sesi diperiksa kembali dalam SQL, setelah unggahan.
@@ -499,7 +552,7 @@ async function aksi(b, asal) {
     if(!hasil[0].meta.changes)return tolakMediaAdmin(d.fotoBaru?foto:'');
     return {ok:true};
   }
-  if (a === 'admin_personel_aktifkan') {await simpanSetelan('personel_siap','1');return {ok:true};}
+  if (a === 'admin_personel_aktifkan') {const [x]=await db.batch([db.prepare("INSERT OR REPLACE INTO setelan SELECT 'personel_siap','1' WHERE "+guardMediaAdmin).bind(...await argsMediaAdmin()),audit(db,admin,'admin','terbit_personel','sekolah','berhasil',true)]);return x.meta.changes?{ok:true}:gagal('Sesi berakhir. Masuk kembali.');}
   if (a === 'admin_slider_list') return {ok:true,data:await Promise.all((await semua('SELECT * FROM slider ORDER BY urutan,id')).map(async row=>({...row,versi:await sha(JSON.stringify(row))})))};
   if (a === 'admin_slider_hapus') {
     const row=(await semua('SELECT * FROM slider WHERE id=?',String(b.id)))[0];
@@ -896,10 +949,11 @@ return {
     try {
       const media = new URL(req.url).searchParams.get('media');
       if (req.method==='GET' && media!==null) {
-        if (!/^(slider|berita|personel)\/[a-f0-9-]{36}\.(webp|jpeg|png)$/.test(media)) return new Response('Tidak ada',{status:404});
-        const obj=await e.MEDIA.get(media);
-        if (!obj) return new Response('Tidak ada',{status:404});
-        return new Response(obj.body,{headers:{'Content-Type':obj.httpMetadata.contentType,'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+        await pastikanStruktur(e.DB);
+        const obj=await r2Media(media);
+        const mime=obj?.httpMetadata?.contentType;
+        if(!obj||!['image/png','image/jpeg','image/webp'].includes(mime))return new Response('Tidak ada',{status:404,headers:{'Cache-Control':'no-store'}});
+        return new Response(obj.body,{headers:{'Content-Type':mime,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'}});
       }
       const u = new URL(req.url), q = Object.fromEntries(u.searchParams);
       if (req.method === 'GET' && q.action === 'turnstile_config') return out({ ok: true, sitekey: e.TURNSTILE_SITEKEY || '', faktorAdmin:false });
@@ -930,6 +984,7 @@ return {
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
         if(['simpan','lacak'].includes(a)&&!await verifikasiLayanan(b,a==='simpan'?'layanan_simpan':'layanan_lacak',req.headers.get('CF-Connecting-IP')))return out(gagal('Verifikasi keamanan diperlukan.'));
+        if(a==='operasi_media'){const actor=b.scope==='humas'?await akunPribadi(b.pin,'humas'):null;return out(actor?.humas===1?await mediaPrivat(b.url,'humas'):gagal('Akses ditolak.'));}
         if(a==='operasi_tanda_tangan'){const actor=b.scope==='layanan'?await akunPribadi(b.pin,'layanan'):null;return out(actor?.layanan===1?await bacaTandaTangan(b.tabel,b.id):gagal('Akses ditolak.'));}
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(['skm_rekap','skm_terbit','skm_tindak','skm_atur','skm_respons','skm_kecualikan'].includes(a))return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));

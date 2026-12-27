@@ -79,14 +79,14 @@ function buka(tabel, offset = 0) {
         for (const x of r.data) {
           const item = el(area, 'article');
           el(item, 'p', x.asal + ' · ' + x.judul);
-          if (/^https:\/\//.test(x.gambar))
-            el(item, 'img', '', {
-              alt: x.judul,
-              src: x.gambar,
-              loading: 'lazy',
-              width: 240,
-              referrerPolicy: 'no-referrer',
-            }).style.maxWidth = '100%';
+          if (/^https:\/\//.test(x.gambar)){
+            const foto=src=>{const im=el(item,'img','',{alt:x.judul,src,loading:'lazy',width:240,referrerPolicy:'no-referrer'});im.style.maxWidth='100%';};
+            if(x.publik!==0)foto(x.gambar);
+            else if(edit){
+              const b=el(item,'button','Lihat foto draf',{aksi:'pendukung'});
+              b.onclick=async()=>{b.disabled=true;try{const r=await call('operasi_media',{url:x.gambar});if(!/^data:image\/(png|jpeg|webp);base64,/.test(r.data))throw Error('Media tidak tersedia.');foto(r.data);b.remove();}catch(e){el(item,'p',e.message);b.disabled=false;}};
+            }
+          }
         }
         return;
       }

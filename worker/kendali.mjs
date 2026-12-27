@@ -28,6 +28,11 @@ export const schema = [
   'CREATE TABLE IF NOT EXISTS skm_pengecualian(id TEXT PRIMARY KEY, periode TEXT NOT NULL, alasan TEXT NOT NULL, aktor TEXT NOT NULL, ms INTEGER NOT NULL, permintaan TEXT NOT NULL UNIQUE)',
   'CREATE INDEX IF NOT EXISTS skm_pengecualian_periode ON skm_pengecualian(periode)',
   'CREATE INDEX IF NOT EXISTS skm_ulang ON respons_skm(perangkat,ms)',
+  // Revisi data induk mencakup perubahan dari Surat, Dapodik dan jalur admin lama.
+  ...['master_pegawai','personel_meta','personel_nama','personel_dapodik','setelan'].flatMap(t=>['INSERT','UPDATE','DELETE'].map(op=>
+    `CREATE TRIGGER IF NOT EXISTS induk_rev_${t}_${op} AFTER ${op} ON ${t}${t==='setelan'?" WHEN "+(op==='DELETE'?'OLD':'NEW')+".k='dapodik_stat'":''} BEGIN
+      INSERT INTO setelan(k,v) VALUES('personel_rev','1') ON CONFLICT(k) DO UPDATE SET v=CAST(v AS INTEGER)+1;
+    END`)),
   ...['INSERT', 'UPDATE', 'DELETE'].map(
     (op) => `CREATE TRIGGER IF NOT EXISTS audit_akun_${op} AFTER ${op} ON akun_pegawai BEGIN
  INSERT INTO audit_log(ms,jenis,aktor,scope,aksi,objek,hasil) VALUES(unixepoch()*1000,'sistem','akun','admin','akun_${op}',${op === 'DELETE' ? 'OLD' : 'NEW'}.id,'berhasil'); END`,
