@@ -154,12 +154,12 @@
         for (const [key, text] of Object.entries({ '': 'Semua', admin: 'Belutmetik', ...nama }))
           tambah(select, 'option', text).value = key;
         select.value = filter.scope || '';
-        const aksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
-        aksi.value = filter.aksi || '';
+        const filterAksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
+        filterAksi.value = filter.aksi || '';
         tambah(form, 'button', 'Terapkan').type = 'submit';
         form.onsubmit = (e) => {
           e.preventDefault();
-          filter = { scope: select.value, aksi: aksi.value.trim() };
+          filter = { scope: select.value, aksi: filterAksi.value.trim() };
           buka(i, btn);
         };
         if (!r.data.length) tulis('Belum ada aktivitas tercatat.');
