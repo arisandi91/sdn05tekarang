@@ -271,7 +271,7 @@
 
     <div class="panel-tab data-sekolah-admin" id="tab-link" hidden>
       <header class="data-heading"><h2>Aplikasi Sekolah</h2><p>Daftar aplikasi sekolah, tautan portal dan acuan hak akses pengelola.</p></header>
-      <form id="app-form" class="box-form-berita"><h2 id="app-form-title">Tambah aplikasi</h2><input type="hidden" id="app-index" value="-1"><div class="grid-2"><label>Nama aplikasi<input id="app-nama" required maxlength="120"></label><label>Alamat aplikasi<input id="app-url" type="url" required placeholder="https://"></label></div><div class="data-actions"><label class="data-check"><input id="app-publik" type="checkbox" checked> Tampilkan di portal</label></div><div class="data-actions"><button type="submit" class="btn">Simpan aplikasi</button><button type="button" class="btn kecil" id="app-batal">Batal</button></div></form>
+      <form id="app-form" class="box-form-berita"><h2 id="app-form-title">Tambah aplikasi</h2><input type="hidden" id="app-index" value="-1"><div class="grid-2"><label>Nama aplikasi<input id="app-nama" required maxlength="120"></label><label>Alamat aplikasi<input id="app-url" type="url" required placeholder="https://"></label></div><div class="data-actions"><label class="data-check"><input id="app-publik" type="checkbox" checked> Tampilkan di portal</label></div><div class="data-actions"><button type="submit" class="btn">Simpan aplikasi</button><button type="button" class="btn" id="app-batal" data-aksi="sekunder">Batal</button></div></form>
       <p id="pesan-link" role="status"></p><div class="box-form-berita"><h2>Daftar aplikasi</h2><div class="sc"><table class="tabel-admin"><thead><tr><th>Nama aplikasi</th><th>Alamat</th><th>Portal</th><th>Aksi</th></tr></thead><tbody id="daftar-link"></tbody></table></div></div>
     </div>
 
@@ -285,10 +285,10 @@
         <div class="grid-2"><label>Tanggal posting<input type="date" name="tanggal" required></label><label>Batas waktu (opsional)<input type="date" name="batas"></label></div>
         <div class="grid-2"><label>Sifat<select name="sifat"><option>Biasa</option><option>Penting</option><option>Segera</option></select></label><label>Status<select name="status"><option>Terbit</option><option>Draf</option><option>Selesai</option></select></label></div>
         <p class="data-hint">Pengumuman selesai, draf, belum waktunya atau melewati batas tidak tampil di portal. Riwayat tetap tersimpan di sini.</p>
-        <div class="data-actions"><button type="submit" class="btn">Simpan pengumuman</button><button type="reset" class="btn kecil">Batal</button></div>
+        <div class="data-actions"><button type="submit" class="btn">Simpan pengumuman</button><button type="reset" class="btn" data-aksi="sekunder">Batal</button></div>
       </form>
       <p id="pesan-umum" role="status" class="pesan-info"></p>
-      <div class="box-form-berita"><h2>Daftar pengumuman</h2><div class="toolbar-admin"><input type="search" id="umum-cari" placeholder="Cari pengumuman" aria-label="Cari pengumuman"><select id="umum-status" aria-label="Filter status"><option value="">Semua status</option><option>Terbit</option><option>Draf</option><option>Selesai</option><option>Terjadwal</option><option>Kedaluwarsa</option></select><button type="button" class="btn kecil" id="umum-muat">Muat ulang</button></div><div class="sc"><table class="tabel-admin" id="tb-umum"><thead><tr><th>No</th><th>Judul</th><th>Posting</th><th>Batas</th><th>Sifat</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="box-form-berita"><h2>Daftar pengumuman</h2><div class="toolbar-admin"><input type="search" id="umum-cari" placeholder="Cari pengumuman" aria-label="Cari pengumuman"><select id="umum-status" aria-label="Filter status"><option value="">Semua status</option><option>Terbit</option><option>Draf</option><option>Selesai</option><option>Terjadwal</option><option>Kedaluwarsa</option></select><button type="button" class="btn" id="umum-muat" data-aksi="sekunder">Muat ulang</button></div><div class="sc"><table class="tabel-admin" id="tb-umum"><thead><tr><th>No</th><th>Judul</th><th>Posting</th><th>Batas</th><th>Sifat</th><th>Status</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>
     </div>
 
     <!-- TAB 1: KELOLA BERITA SEKOLAH -->
@@ -343,7 +343,7 @@
 
         <div class="grup-aksi">
           <button type="button" class="btn" id="btn-terbit-berita">Simpan &amp; Terbitkan Berita</button>
-          <button type="button" class="btn kecil btn-csv" id="btn-reset-berita" hidden>Batal mengubah</button>
+          <button type="button" class="btn btn-csv" id="btn-reset-berita" hidden data-aksi="sekunder">Batal mengubah</button>
         </div>
         <p class="pesan-info" id="pesan-berita"></p>
       </div>
@@ -351,7 +351,7 @@
       <div class="toolbar-admin">
         <strong>Daftar Artikel Berita Sekolah</strong>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-berita">Muat ulang Berita</button>
+          <button type="button" class="btn" id="muat-berita" data-aksi="sekunder">Muat ulang Berita</button>
         </div>
       </div>
 
@@ -416,7 +416,7 @@
 
         <div class="grup-aksi">
           <button type="button" class="btn" id="btn-simpan-kalender">Simpan Agenda Kalender</button>
-          <button type="button" class="btn kecil btn-csv" id="btn-reset-kalender" hidden>Batal mengubah</button>
+          <button type="button" class="btn btn-csv" id="btn-reset-kalender" hidden data-aksi="sekunder">Batal mengubah</button>
         </div>
         <p class="pesan-info" id="pesan-kalender"></p>
       </div>
@@ -424,7 +424,7 @@
       <div class="toolbar-admin">
         <strong>Daftar Agenda Kalender Pendidikan</strong>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-kalender">Muat ulang Kalender</button>
+          <button type="button" class="btn" id="muat-kalender" data-aksi="sekunder">Muat ulang Kalender</button>
         </div>
       </div>
 
@@ -437,9 +437,9 @@
       <div class="toolbar-admin">
         <select id="pilih" aria-label="Pilih kategori data layanan"></select>
         <div class="grup-aksi">
-          <button type="button" class="btn kecil" id="muat-ulang">Muat ulang</button>
-          <button type="button" class="btn kecil btn-csv" id="csv">Unduh CSV</button>
-          <button type="button" class="btn kecil" id="cetak">Cetak / PDF</button>
+          <button type="button" class="btn" id="muat-ulang" data-aksi="sekunder">Muat ulang</button>
+          <button type="button" class="btn btn-csv" id="csv" data-aksi="pendukung">Unduh CSV</button>
+          <button type="button" class="btn" id="cetak" data-aksi="pendukung">Cetak / PDF</button>
         </div>
       </div>
 
@@ -451,7 +451,7 @@
     <!-- TAB 4: GANTI KATA SANDI -->
     <div class="panel-tab data-sekolah-admin" id="tab-profil" hidden>
       <header class="data-heading"><h2>Profil Sekolah</h2><p>Kelola identitas, alamat, media sosial, dan sarana prasarana yang ditampilkan di website.</p></header>
-      <section class="box-form-berita"><button type="button" class="btn kecil" id="profil-muat">Muat profil sekolah</button><p id="profil-pesan" role="status"></p><div id="profil-editor" hidden></div></section>
+      <section class="box-form-berita"><button type="button" class="btn" id="profil-muat" data-aksi="sekunder">Muat profil sekolah</button><p id="profil-pesan" role="status"></p><div id="profil-editor" hidden></div></section>
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-dapodik" hidden>
       <header class="data-heading"><h2>Impor Dapodik</h2><p>Perbarui data personel dan statistik sekolah dari Excel asli Dapodik.</p></header>
@@ -463,26 +463,26 @@
           <label class="data-upload">Daftar peserta didik<input type="file" id="dp-siswa" accept=".xlsx"></label>
           <label class="data-upload">Profil sekolah<input type="file" id="dp-profil" accept=".xlsx"></label>
         </div>
-        <button type="button" class="btn kecil" id="dp-preview">Periksa &amp; pratinjau</button>
+        <button type="button" class="btn" id="dp-preview" data-aksi="pendukung">Periksa &amp; pratinjau</button>
       </section>
       <section class="box-form-berita" id="dp-review" hidden>
         <h2>2. Tinjau hasil impor</h2>
         <pre id="dp-result" aria-live="polite"></pre>
         <label class="data-check"><input type="checkbox" id="dp-reset"> Ganti data induk pegawai lama yang belum dikelola Belutmetik</label>
         <p class="data-hint">Gelar, foto, personel manual dan arsip Kelola Surat tidak dihapus.</p>
-        <button type="button" class="btn kecil" id="dp-save" disabled>Simpan impor</button>
+        <button type="button" class="btn" id="dp-save" disabled data-aksi="utama">Simpan impor</button>
       </section>
       <section class="box-form-berita">
         <h2>Statistik siswa aktual</h2><p id="dp-current" class="data-stat">Memuat data...</p>
         <p class="data-hint">Tambahkan jumlah siswa yang belum terdaftar di Dapodik. Periksa ulang setelah setiap impor.</p>
         <div class="grid-2"><label>Tambahan laki-laki<input type="number" min="0" id="dp-l" value="0"></label><label>Tambahan perempuan<input type="number" min="0" id="dp-p" value="0"></label></div>
-        <button type="button" class="btn kecil" id="dp-adjust">Simpan penyesuaian</button>
+        <button type="button" class="btn" id="dp-adjust" data-aksi="utama">Simpan penyesuaian</button>
         <p id="dp-pesan" class="pesan-info" aria-live="polite"></p>
       </section>
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-personel" hidden>
       <header class="data-heading"><h2>Personel Sekolah</h2><p>Data induk personel untuk portal sekolah dan Kelola Surat.</p></header>
-      <div class="data-actions"><button type="button" class="btn kecil" id="p-baru">+ Tambah personel</button><button type="button" class="btn" id="p-terbit">Aktifkan data portal</button></div>
+      <div class="data-actions"><button type="button" class="btn" id="p-baru" data-aksi="utama">+ Tambah personel</button><button type="button" class="btn" id="p-terbit">Aktifkan data portal</button></div>
       <p id="p-pesan" class="pesan-info" aria-live="polite"></p>
       <form id="p-form" class="box-form-berita" hidden>
         <h2 id="p-form-title">Tambah personel</h2><input type="hidden" id="p-id">
@@ -497,7 +497,7 @@
           <label>Foto<input type="file" id="p-foto" accept="image/*"></label>
         </div>
         <div class="data-actions"><label class="data-check"><input type="checkbox" id="p-aktif" checked> Aktif</label><label class="data-check"><input type="checkbox" id="p-publik" checked> Tampilkan di portal</label></div>
-        <div class="data-actions"><button type="submit" class="btn kecil">Simpan</button><button type="button" class="btn-ubah" id="p-batal">Batal</button></div>
+        <div class="data-actions"><button type="submit" class="btn" data-aksi="utama">Simpan</button><button type="button" class="btn-ubah" id="p-batal">Batal</button></div>
       </form>
       <div class="toolbar-admin"><input type="search" id="p-cari" placeholder="Cari nama atau jabatan..." aria-label="Cari personel"><select id="p-filter" aria-label="Filter kelompok"><option value="">Semua kelompok</option><option value="pimpinan">Kepala sekolah</option><option value="guru">Guru</option><option value="tendik">Tendik</option><option value="komite">Komite</option><option value="ekstra">Ekstrakurikuler</option><option value="lama">Master lama</option></select></div>
       <p id="p-count" class="data-hint"></p>
@@ -513,7 +513,7 @@
         <label for="s-urutan">Urutan</label><input id="s-urutan" type="number" min="1" max="99" value="1">
         <label><input id="s-aktif" type="checkbox" checked> Tampilkan di beranda</label>
         <button class="btn" type="button" id="s-simpan">Simpan</button>
-        <button class="btn kecil" type="button" id="s-baru">Tambah baru</button>
+        <button class="btn" type="button" id="s-baru" data-aksi="utama">Tambah baru</button>
         <p id="s-pesan" aria-live="polite"></p><div class="sc"><table class="tabel-admin"><thead><tr><th>No</th><th>Foto</th><th>Judul</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="s-list"></tbody></table></div>
       </div>
     </div>
@@ -521,11 +521,11 @@
       <header class="data-heading"><h2>Akun &amp; Hak Akses</h2><p>Berikan hak akses aplikasi terintegrasi kepada pegawai aktif. Daftar pilihan berasal dari menu Aplikasi Sekolah.</p></header>
       <p class="data-hint">Akun menggunakan nama pengguna, NIP, atau NUPTK. Admin menetapkan kata sandi awal atau kata sandi pengganti secara manual, lalu menyampaikannya secara pribadi. Kosongkan kata sandi jika tidak diubah.</p>
       <div class="sc"><table class="tabel-admin"><thead><tr><th>Personel</th><th>NIP / NUPTK</th><th>Nama pengguna</th><th>Akses aplikasi</th><th>Aksi</th></tr></thead><tbody id="akun-list"></tbody></table></div>
-      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions" id="akun-pilihan"></div><label>Nama pengguna (opsional jika ada NIP atau NUPTK)<input id="akun-username" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="misalnya ari.sandi"></label><label>Kata sandi awal atau pengganti<input type="password" id="akun-pw" minlength="6" maxlength="1024" autocomplete="new-password" placeholder="Ketik kata sandi minimal 6 karakter"></label><label class="data-check"><input type="checkbox" id="akun-lihat"> Tampilkan kata sandi yang sedang diketik</label><div class="data-actions"><button type="submit" class="btn kecil">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
+      <form id="akun-form" class="box-form-berita" hidden><h2 id="akun-nama">Atur akun</h2><input type="hidden" id="akun-id"><div class="data-actions" id="akun-pilihan"></div><label>Nama pengguna (opsional jika ada NIP atau NUPTK)<input id="akun-username" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="misalnya ari.sandi"></label><label>Kata sandi awal atau pengganti<input type="password" id="akun-pw" minlength="6" maxlength="1024" autocomplete="new-password" placeholder="Ketik kata sandi minimal 6 karakter"></label><label class="data-check"><input type="checkbox" id="akun-lihat"> Tampilkan kata sandi yang sedang diketik</label><div class="data-actions"><button type="submit" class="btn" data-aksi="utama">Simpan hak akses</button><button type="button" class="btn-ubah" id="akun-batal">Batal</button></div></form>
       <p id="akun-pesan" role="status"></p>
     </div>
     <div class="panel-tab" id="tab-sandi" hidden>
-      <section id="pengaturan-tampilan" class="box-form-berita"><h2>Tampilan</h2><p>Atur dua tema terpisah dari satu tempat.</p><label for="tema-cakupan">Cakupan tema</label><select id="tema-cakupan"><option value="website">Tema Website</option><option value="aplikasi">Tema Aplikasi</option></select><button class="btn kecil" type="button" id="tema-muat">Muat pengaturan tema</button><div id="tema-editor" hidden></div><p id="tema-pesan" role="status"></p></section>
+      <section id="pengaturan-tampilan" class="box-form-berita"><h2>Tampilan</h2><p>Atur dua tema terpisah dari satu tempat.</p><label for="tema-cakupan">Cakupan tema</label><select id="tema-cakupan"><option value="website">Tema Website</option><option value="aplikasi">Tema Aplikasi</option></select><button class="btn" type="button" id="tema-muat" data-aksi="sekunder">Muat pengaturan tema</button><div id="tema-editor" hidden></div><p id="tema-pesan" role="status"></p></section>
       <div class="box-form-berita">
         <h2>Akses e-Rapor</h2>
         <label for="erapor-mode">Status layanan</label>
@@ -562,7 +562,7 @@
       <div class="modal-tombol">
         <button type="button" class="btn" id="m-simpan">Simpan</button>
         <button type="button" class="btn" id="m-simpan-wa" hidden>Simpan dan kirim melalui WhatsApp</button>
-        <button type="button" class="btn kecil" id="m-batal">Batal</button>
+        <button type="button" class="btn" id="m-batal" data-aksi="sekunder">Batal</button>
       </div>
     </div>
   </div>
