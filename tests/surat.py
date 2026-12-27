@@ -26,6 +26,19 @@ with sync_playwright() as pw:
         expect(page.locator('#tbody-'+section)).to_contain_text(match)
         expect(page.locator('#tbody-'+section+' tr')).to_have_count(1)
 
+    # Data dari arsip tidak boleh menjadi HTML/atribut yang dapat dieksekusi.
+    page.evaluate("""() => {
+        STATE.arsipDigital=[{Kode_Arsip:'X',Judul_Dokumen:'<img src=x onerror="window.xss=1">',Keterangan:'Buku &#34;IPA&#34;',Link_File:'https://example.invalid/" onclick="window.xss=1'},
+          {Kode_Arsip:'Y',Judul_Dokumen:'Uji',Link_File:'javascript:window.xss=1'}];
+        document.querySelector('#cari-arsip').value='';
+        renderTabelArsip();
+    }""")
+    expect(page.locator('#tbody-arsip img')).to_have_count(0)
+    expect(page.locator('#tbody-arsip [onclick]')).to_have_count(0)
+    expect(page.locator('#tbody-arsip a')).to_have_count(1)
+    expect(page.locator('#tbody-arsip')).to_contain_text('Buku "IPA"')
+    assert page.evaluate('window.xss===undefined')
+
     page.evaluate("""() => {
         STATE.kamus = [{Kategori_Form:'UNDANGAN', Nama_Jenis_Surat:'Undangan', Kode_Klasifikasi:'005'}];
         document.querySelector('#pilih-jenis-surat').replaceChildren(new Option('Undangan','0'));

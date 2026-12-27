@@ -37,7 +37,7 @@
     const sel = q('pilih-scan');
     sel.replaceChildren(...STATE.agendaKeluar.filter(r => r.Status_Kode === 'Manual' && r.Link_PDF === '-').map(r => {
       const o = new Option('', r.id);
-      o.innerHTML = `${r.Nomor_Surat} — ${r.Tujuan_Penerima}`;
+      o.textContent = `${r.Nomor_Surat} — ${r.Tujuan_Penerima}`;
       return o;
     }));
   }

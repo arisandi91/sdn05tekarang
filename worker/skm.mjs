@@ -1,5 +1,5 @@
 import { ikm, periodeWIB, standar, validNilai } from '../layanan/skm.mjs';
-import { audit } from './kendali.mjs';
+import { audit, penjagaMutasi } from './kendali.mjs';
 const gagal = (error) => ({ ok: false, error });
 const uuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
 const aktif = (e) => e.SKM_AKTIF === '1' && !!e.TURNSTILE_SITEKEY && !!e.TURNSTILE_SECRET;
@@ -65,7 +65,7 @@ export async function kirim(e, b, sha) {
     return { ok: true };
   return gagal('Respons baru saja diterima. Tunggu sebelum mengisi layanan yang sama.');
 }
-export async function rekap(e, actor, b) {
+export async function rekap(e, actor, b, digest) {
   const { periode } = b;
   if (
     !actor?.layanan ||
@@ -87,21 +87,22 @@ export async function rekap(e, actor, b) {
       !uuid(permintaan)
     )
       return gagal('Periksa izin, catatan, dan versi.');
+    const izin=penjagaMutasi(actor,'layanan',digest);
     const [x] = await db.batch([
       db
         .prepare(
-          "INSERT OR IGNORE INTO versi_data SELECT 'skm_tindak',?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope='skm_tindak' AND objek=?)=?",
+          "INSERT OR IGNORE INTO versi_data SELECT 'skm_tindak',?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope='skm_tindak' AND objek=?)=? AND "+izin.sql,
         )
-        .bind(periode, versi + 1, Date.now(), actor.id, catatan.trim(), permintaan, periode, versi),
+        .bind(periode, versi + 1, Date.now(), actor.id, catatan.trim(), permintaan, periode, versi,...izin.args),
       audit(db, actor, 'layanan', 'skm_tindak', periode, 'berhasil', true),
     ]);
     if (
       !x.meta.changes &&
       !(await db
         .prepare(
-          "SELECT 1 FROM versi_data WHERE scope='skm_tindak' AND objek=? AND versi=? AND aktor=? AND permintaan=? AND isi=?",
+          "SELECT 1 FROM versi_data WHERE scope='skm_tindak' AND objek=? AND versi=? AND aktor=? AND permintaan=? AND isi=? AND "+izin.sql,
         )
-        .bind(periode, versi + 1, actor.id, permintaan, catatan.trim())
+        .bind(periode, versi + 1, actor.id, permintaan, catatan.trim(),...izin.args)
         .first())
     )
       return gagal('Catatan berubah. Muat ulang.');
@@ -137,11 +138,13 @@ export async function rekap(e, actor, b) {
   if (!layak || actor.layanan !== 1)
     return gagal('Publikasi membutuhkan izin Pengelola dan semester selesai dengan cukup respons.');
   const { jumlah, indeks, mutu, rata } = hasil;
+  const izin=penjagaMutasi(actor,'layanan',digest);
   const [r] = await db.batch([
     db
-      .prepare("INSERT OR IGNORE INTO versi_data VALUES('skm',?,1,?,?,?,?)")
-      .bind(periode, Date.now(), actor.id, JSON.stringify({ jumlah, indeks, mutu, rata }), periode),
+      .prepare("INSERT OR IGNORE INTO versi_data SELECT 'skm',?,1,?,?,?,? WHERE "+izin.sql+"")
+      .bind(periode, Date.now(), actor.id, JSON.stringify({ jumlah, indeks, mutu, rata }), periode,...izin.args),
     audit(db, actor, 'layanan', 'terbit_skm', periode, 'berhasil', true),
   ]);
+  if(!r.meta.changes&&!(await db.prepare("SELECT 1 FROM versi_data WHERE scope='skm' AND objek=? AND "+izin.sql).bind(periode,...izin.args).first()))return gagal('Izin berubah. Masuk kembali.');
   return { ok: true, baru: !!r.meta.changes };
 }

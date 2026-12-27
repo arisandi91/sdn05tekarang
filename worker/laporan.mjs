@@ -1,4 +1,4 @@
-import { audit } from './kendali.mjs';
+import { audit, penjagaMutasi } from './kendali.mjs';
 import { validasiRkas } from '../bos/validasi-rkas.mjs';
 import { rekapBelanja } from '../bos/validasi-rincian-belanja.mjs';
 import { imporRapor } from '../mutu/impor-rapor.mjs';
@@ -63,7 +63,7 @@ function siapkan(b) {
     penerimaan: penerimaanAktual(data.penerimaan, tahun),
   };
 }
-export async function laporan(db, actor, b) {
+export async function laporan(db, actor, b, digest) {
   const { scope, tahun, versi, permintaan } = b;
   if (
     !['mutu', 'bos'].includes(scope) ||
@@ -160,12 +160,13 @@ export async function laporan(db, actor, b) {
     return gagal('Validasi laporan gagal. Periksa identitas, periode, angka, dan kelengkapan.');
   }
   const isi = JSON.stringify({ terbit: b.terbit, ringkasan, ...pemulihan });
+  const izin=penjagaMutasi(actor,scope,digest);
   const [x] = await db.batch([
     db
       .prepare(
-        'INSERT OR IGNORE INTO versi_data SELECT ?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope=? AND objek=?)=?',
+        'INSERT OR IGNORE INTO versi_data SELECT ?,?,?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope=? AND objek=?)=? AND '+izin.sql,
       )
-      .bind(scope, objek, versi + 1, Date.now(), actor.id, isi, permintaan, scope, objek, versi),
+      .bind(scope, objek, versi + 1, Date.now(), actor.id, isi, permintaan, scope, objek, versi,...izin.args),
     audit(
       db,
       actor,
@@ -178,8 +179,8 @@ export async function laporan(db, actor, b) {
   ]);
   if (!x.meta.changes) {
     const prev = await db
-      .prepare('SELECT objek,versi,aktor,isi FROM versi_data WHERE scope=? AND permintaan=?')
-      .bind(scope, permintaan)
+      .prepare('SELECT objek,versi,aktor,isi FROM versi_data WHERE scope=? AND permintaan=? AND '+izin.sql)
+      .bind(scope, permintaan,...izin.args)
       .first();
     if (
       !prev ||

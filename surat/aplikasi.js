@@ -615,6 +615,16 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       });
     }
 
+    // Data agenda lama dapat berisi entitas HTML; dekode hanya entitas yang dikenal lalu escape lagi.
+    function teksAgenda(value) {
+      return String(value ?? '').replace(/&#(34|60|62);/g,(_,n)=>String.fromCharCode(Number(n)))
+        .replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function tautanAgenda(value) {
+      try { const u=new URL(String(value||'')); return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''; }
+      catch { return ''; }
+    }
+
     function renderTabelKeluar() {
       const q = (document.getElementById('cari-keluar').value || '').trim().toLowerCase();
       const tbody = document.getElementById('tbody-keluar');
@@ -628,18 +638,18 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       tbody.innerHTML = data.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 pr-3 whitespace-nowrap">
-            <div class="font-mono font-bold text-slate-900">${r.Nomor_Surat}</div>
-            ${r.Status_Kode ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${String(r.Status_Kode).includes('TTE-QR') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-semibold">${r.Status_Kode}</span>` : ''}
+            <div class="font-mono font-bold text-slate-900">${teksAgenda(r.Nomor_Surat)}</div>
+            ${r.Status_Kode ? `<span class="text-[10px] px-1.5 py-0.5 rounded ${String(r.Status_Kode).includes('TTE-QR') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-semibold">${teksAgenda(r.Status_Kode)}</span>` : ''}
           </td>
-          <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${r.Tanggal_Surat}</td>
+          <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${teksAgenda(r.Tanggal_Surat)}</td>
           <td class="py-3 px-3">
-            <div class="font-bold text-slate-800">${r.Jenis_Surat}</div>
-            <div class="text-slate-500 line-clamp-1">${r.Perihal}</div>
+            <div class="font-bold text-slate-800">${teksAgenda(r.Jenis_Surat)}</div>
+            <div class="text-slate-500 line-clamp-1">${teksAgenda(r.Perihal)}</div>
           </td>
-          <td class="py-3 px-3 text-slate-700">${r.Tujuan_Penerima || '-'}</td>
+          <td class="py-3 px-3 text-slate-700">${teksAgenda(r.Tujuan_Penerima || '-')}</td>
           <td class="py-3 pl-3 text-right whitespace-nowrap space-x-1">
-            ${r.Link_Docs && r.Link_Docs.startsWith('http') ? `<a href="${r.Link_Docs}" target="_blank" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold hover:bg-blue-100">Docs</a>` : ''}
-            ${r.Link_PDF && r.Link_PDF.startsWith('http') ? `<a href="${r.Link_PDF}" target="_blank" class="px-2 py-1 rounded bg-red-50 text-tema font-bold hover:bg-red-100">PDF</a>` : ''}
+            ${tautanAgenda(r.Link_Docs) ? `<a href="${teksAgenda(tautanAgenda(r.Link_Docs))}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold hover:bg-blue-100">Docs</a>` : ''}
+            ${tautanAgenda(r.Link_PDF) ? `<a href="${teksAgenda(tautanAgenda(r.Link_PDF))}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded bg-red-50 text-tema font-bold hover:bg-red-100">PDF</a>` : ''}
           </td>
         </tr>
       `).join('');
@@ -658,19 +668,19 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
       tbody.innerHTML = data.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-3 pr-3 whitespace-nowrap">
-            <div class="font-mono font-bold text-tema">${r.No_Agenda}</div>
-            <div class="text-[11px] text-slate-400">${r.Tanggal_Diterima}</div>
+            <div class="font-mono font-bold text-tema">${teksAgenda(r.No_Agenda)}</div>
+            <div class="text-[11px] text-slate-400">${teksAgenda(r.Tanggal_Diterima)}</div>
           </td>
           <td class="py-3 px-3">
-            <div class="font-bold text-slate-800">${r.Instansi_Pengirim}</div>
-            <div class="text-[11px] text-slate-500 font-mono">${r.Nomor_Surat_Asal}</div>
+            <div class="font-bold text-slate-800">${teksAgenda(r.Instansi_Pengirim)}</div>
+            <div class="text-[11px] text-slate-500 font-mono">${teksAgenda(r.Nomor_Surat_Asal)}</div>
           </td>
           <td class="py-3 px-3">
-            <div class="text-slate-800">${r.Perihal}</div>
-            <div class="text-[11px] text-amber-700 font-medium">${r.Disposisi || ''}</div>
+            <div class="text-slate-800">${teksAgenda(r.Perihal)}</div>
+            <div class="text-[11px] text-amber-700 font-medium">${teksAgenda(r.Disposisi || '')}</div>
           </td>
           <td class="py-3 pl-3 text-right whitespace-nowrap">
-            ${r.Link_File_Arsip && r.Link_File_Arsip.startsWith('http') ? `<a href="${r.Link_File_Arsip}" target="_blank" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Lihat Scan</a>` : '<span class="text-slate-400">-</span>'}
+            ${tautanAgenda(r.Link_File_Arsip) ? `<a href="${teksAgenda(tautanAgenda(r.Link_File_Arsip))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">Lihat Scan</a>` : '<span class="text-slate-400">-</span>'}
           </td>
         </tr>
       `).join('');
@@ -688,17 +698,17 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
 
       tbody.innerHTML = data.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-3 pr-3 font-mono font-bold text-slate-800 whitespace-nowrap">${r.Kode_Arsip}</td>
+          <td class="py-3 pr-3 font-mono font-bold text-slate-800 whitespace-nowrap">${teksAgenda(r.Kode_Arsip)}</td>
           <td class="py-3 px-3 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-full bg-emas-lembut border border-emas text-emas font-bold">${r.Kategori}</span>
-            <span class="ml-1 text-slate-500">${r.Tahun}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emas-lembut border border-emas text-emas font-bold">${teksAgenda(r.Kategori)}</span>
+            <span class="ml-1 text-slate-500">${teksAgenda(r.Tahun)}</span>
           </td>
           <td class="py-3 px-3">
-            <div class="font-bold text-slate-900">${r.Judul_Dokumen}</div>
-            <div class="text-[11px] text-slate-500">${r.Keterangan || ''}</div>
+            <div class="font-bold text-slate-900">${teksAgenda(r.Judul_Dokumen)}</div>
+            <div class="text-[11px] text-slate-500">${teksAgenda(r.Keterangan || '')}</div>
           </td>
           <td class="py-3 pl-3 text-right whitespace-nowrap">
-            ${r.Link_File && r.Link_File.startsWith('http') ? `<a href="${r.Link_File}" target="_blank" class="px-2.5 py-1 rounded bg-tema-lembut text-tema font-bold hover:bg-red-100">Buka File</a>` : '-'}
+            ${tautanAgenda(r.Link_File) ? `<a href="${teksAgenda(tautanAgenda(r.Link_File))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-tema-lembut text-tema font-bold hover:bg-red-100">Buka File</a>` : '-'}
           </td>
         </tr>
       `).join('');

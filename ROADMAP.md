@@ -1,6 +1,6 @@
 # Roadmap aktif SDN 05 Tekarang
 
-Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai disimpan di PROGRESS.md dan riwayat Git; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Roadmap lama tersedia pada revisi sebelum penyederhanaan ini. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap.
+Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai disimpan di PROGRESS.md dan riwayat Git; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Roadmap lama tersedia pada revisi sebelum penyederhanaan ini. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap. Lihat AUDIT-RILIS.md untuk matriks bukti lokal, temuan residual dan gerbang persetujuan PR #14; jangan anggap bukti simulasi sebagai penerimaan produksi.
 
 ## 1. Keamanan dan integritas data
 - [ ] Tinjau sisa jalur mutasi, autentikasi, pemulihan, revokasi, expiry, rate limit, bypass, retry/idempotensi dan kegagalan parsial. Gunakan bukti CI yang sudah ada; tambah tes hanya untuk celah yang belum tercakup.

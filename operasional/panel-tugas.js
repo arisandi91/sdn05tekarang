@@ -171,6 +171,14 @@ function buka(tabel, offset = 0) {
         ])
           if (row[k]) el(isi, 'p', row[k]);
         const actions = edit ? el(box, 'div', '', {className:'pn-entri-aksi'}) : null;
+        if(edit&&row.adaTandaTangan){
+          const tombol=el(actions,'button','Lihat tanda tangan',{aksi:'pendukung'});
+          tombol.onclick=async()=>{
+            tombol.disabled=true;
+            try{const r=await call('operasi_tanda_tangan',{tabel,id:row.id});const im=el(isi,'img','',{src:r.data,alt:'Tanda tangan tamu'});im.style.maxWidth='160px';tombol.remove();}
+            catch(e){tombol.textContent=e.message;tombol.disabled=false;}
+          };
+        }
         if (edit) el(actions, 'button', 'Kelola', { className:'btn-ubah', aksi:'sekunder', onclick: () => form(row) });
         if (edit && scope === 'humas') {
           const btn = el(actions, 'button', 'Hapus', {className:'btn-hapus', aksi:'hapus'});

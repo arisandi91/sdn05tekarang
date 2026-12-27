@@ -44,13 +44,14 @@
       <canvas id="ttd"></canvas>
       <button type="button" class="btn" data-aksi="hapus" id="hapus-ttd">Hapus Tanda Tangan</button>
 
+      <div id="verifikasi-layanan" data-aksi-verifikasi="layanan_simpan" aria-label="Verifikasi keamanan"></div>
       <button type="submit" class="btn" data-aksi="utama" id="btn-kirim">Kirim Buku Tamu Pengawas</button>
     </form>
 
     <p id="pesan"></p>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     const $ = id => document.getElementById(id);
     const canvas = $('ttd');

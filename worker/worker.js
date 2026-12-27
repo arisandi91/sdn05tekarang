@@ -6,7 +6,7 @@ import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
 import {bacaProfil,simpanProfil} from './profil-sekolah.mjs';
-import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin} from './kendali.mjs';
+import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin,penjagaMutasi} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
 function aplikasi(env){
@@ -50,6 +50,8 @@ async function siapkan() {
     'CREATE TABLE IF NOT EXISTS personel_meta (id TEXT PRIMARY KEY, kelompok TEXT, foto TEXT, tugas TEXT, urutan INTEGER, publik INTEGER, sumber TEXT)',
     'CREATE TABLE IF NOT EXISTS slider (id TEXT PRIMARY KEY, judul TEXT, gambar TEXT, urutan INTEGER, aktif INTEGER)',
     'CREATE TABLE IF NOT EXISTS gambar (id TEXT PRIMARY KEY, isi TEXT)',
+    'CREATE TABLE IF NOT EXISTS layanan_permintaan(permintaan TEXT PRIMARY KEY,sidik TEXT NOT NULL,tabel TEXT NOT NULL,id TEXT NOT NULL)',
+    'CREATE INDEX IF NOT EXISTS pengaduan_tiket ON pengaduan(tiket COLLATE NOCASE)',
     'CREATE TABLE IF NOT EXISTS setelan (k TEXT PRIMARY KEY, v TEXT)',
     'CREATE TABLE IF NOT EXISTS admin_sessions (token TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
     'CREATE TABLE IF NOT EXISTS admin_reset_used (digest TEXT PRIMARY KEY)',
@@ -269,35 +271,102 @@ async function rencanaDapodik(data){
   return {plan,legacy:old.filter(o=>!o.kelompok&&!matched.has(o.id)),stats:{l:stats.l,p:stats.p,rombel:stats.rombel,periode:String(stats.periode||'').slice(0,10)}};
 }
 
-async function aksi(b, asal) {
-  const a = b.action || 'simpan';
-  if (a === 'simpan') {
-    const t = b.tabel;
-    if (!K[t] || t === 'berita' || t === 'kalender' || t === 'pengumuman') return gagal('Tabel layanan tidak valid.');
-    const d = saring(t, b.data || {});
-    if (d.tanda_tangan !== undefined) d.tanda_tangan = await gambar(d.tanda_tangan, asal);
-    if (JSON.stringify(d).length > 20000) return gagal('Isian terlalu panjang.');
-    const w = waktu();
-    if (t === 'survei') {
-      d.tahun = w.slice(6, 10);
-      d.triwulan = 'Triwulan ' + ['I', 'II', 'III', 'IV'][Math.floor((w.slice(3, 5) - 1) / 3)];
-    }
-    if (t === 'pengaduan') {
-      d.tiket = 'ADU-' + w.slice(6, 10) + w.slice(3, 5) + w.slice(0, 2) + '-' + crypto.randomUUID().slice(0, 6).toUpperCase();
-      const anonim = ['1', 'true'].includes(d.anonim);
-      Object.assign(d, { anonim: anonim ? 'Ya' : 'Tidak', status: 'Diterima', tanggapan: '', updated_at: w });
-      if (anonim) d.nama = 'Anonim';
-    }
-    const r = { id: crypto.randomUUID(), created_at: w, ...d };
-    await tulis(t, r);
-    if (t === 'pengaduan') await email(r.kontak, r.tiket, r.status, '');
-    return { ok: true, id: r.id, tiket: r.tiket || '' };
+const tabelTamu=['buku_tamu','btk','btkp'];
+const uuidValid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+function citraAman(v){
+  const m=typeof v==='string'&&v.length<=900000&&/^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+  if(!m)return null;
+  try{
+    const b=atob(m[2]);
+    const valid=m[1]==='png'?b.startsWith('\x89PNG\r\n\x1a\n'):m[1]==='webp'?b.startsWith('RIFF')&&b.slice(8,12)==='WEBP':b.startsWith('\xff\xd8\xff');
+    return valid?{mime:'image/'+(m[1]==='jpg'?'jpeg':m[1]),bytes:Uint8Array.from(b,c=>c.charCodeAt(0))}:null;
+  }catch{return null;}
+}
+function idGambar(v){try{const id=new URL(v).searchParams.get('gambar');return uuidValid(id)?id:null;}catch{return null;}}
+async function bacaTandaTangan(t,id){
+  if(!tabelTamu.includes(t)||typeof id!=='string'||!id||id.length>150)return gagal('Data tidak valid.');
+  const row=(await semua('SELECT tanda_tangan FROM '+t+' WHERE id=?',id))[0];
+  if(!row)return gagal('Data tidak ditemukan.');
+  let data=row.tanda_tangan;
+  if(!citraAman(data)){
+    const key=idGambar(data);
+    if(!key)return gagal('Tanda tangan lama perlu diperiksa admin.');
+    data=(await semua('SELECT isi FROM gambar WHERE id=?',key))[0]?.isi;
   }
-  if (a === 'lacak') {
-    const kode = String(b.tiket || '').trim().toUpperCase();
-    const r = kode && (await baris('pengaduan')).find(x => x.tiket.toUpperCase() === kode);
-    if (!r) return gagal('Nomor tiket tidak ditemukan.');
-    return { ok: true, data: { tiket: r.tiket, tanggal: r.created_at, kategori: r.kategori, status: r.status, tanggapan: r.tanggapan, updated_at: r.updated_at } };
+  return citraAman(data)?{ok:true,data}:gagal('Tanda tangan tidak tersedia.');
+}
+async function gambarPublik(id){
+  if(!uuidValid(id))return null;
+  const suffix='?gambar='+id;
+  for(const t of tabelTamu){
+    if((await semua('SELECT id FROM '+t+' WHERE substr(tanda_tangan,-length(?))=? LIMIT 1',suffix,suffix)).length)return null;
+  }
+  const refs=await semua("SELECT id FROM berita WHERE substr(gambar,-length(?))=? AND lower(COALESCE(NULLIF(status,''),'Terbit'))='terbit' UNION ALL SELECT id FROM slider WHERE substr(gambar,-length(?))=? AND aktif=1 UNION ALL SELECT id FROM personel_meta WHERE substr(foto,-length(?))=? AND publik=1 LIMIT 1",suffix,suffix,suffix,suffix,suffix,suffix);
+  if(!refs.length)return null;
+  return citraAman((await semua('SELECT isi FROM gambar WHERE id=?',id))[0]?.isi);
+}
+async function verifikasiLayanan(b,action,ip){
+  if(!env.TURNSTILE_SECRET||typeof b.turnstile!=='string'||!b.turnstile||b.turnstile.length>2048)return false;
+  const check=await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:b.turnstile,remoteip:ip||''})})).json();
+  return check.success===true&&check.action===action&&['sdn05tekarang.sch.id','www.sdn05tekarang.sch.id','sdn05tekarang-site.pages.dev','sdn05tekarang.pages.dev'].includes(check.hostname);
+}
+async function aksi(b, asal) {
+  const a = b.action;
+  if (a === 'simpan') {
+    const t=b.tabel;
+    if(![...tabelTamu,'pengaduan','survei'].includes(t)||!uuidValid(b.permintaan)||!b.data||typeof b.data!=='object'||Array.isArray(b.data))return gagal('Permintaan layanan tidak valid. Muat ulang formulir.');
+    if(Object.values(b.data).some(v=>v!=null&&!['string','number','boolean'].includes(typeof v)))return gagal('Isian tidak valid.');
+    const d=saring(t,b.data);
+    const tanda=d.tanda_tangan;
+    delete d.tanda_tangan;
+    for(const k of Object.keys(d))d[k]=d[k].trim();
+    if(JSON.stringify(d).length>20000)return gagal('Isian terlalu panjang.');
+    const wajib=t==='buku_tamu'?['nama','jabatan','permasalahan']:t==='btk'?['nama','jabatan','asal','maksud']:t==='btkp'?['nama','nip','jabatan','asal','maksud']:t==='pengaduan'?['kategori','kontak','isi']:['jenis_kelamin','pendidikan','pekerjaan','jenis_layanan'];
+    if(wajib.some(k=>!d[k]))return gagal('Lengkapi isian wajib.');
+    if(tabelTamu.includes(t)){
+      if(!citraAman(tanda))return gagal('Tanda tangan tidak valid.');
+      d.keterangan='';
+    }
+    if(t==='survei'){
+      if(Array.from({length:9},(_,i)=>d['u'+(i+1)]).some(x=>!['1','2','3','4'].includes(x)))return gagal('Nilai survei tidak valid.');
+      delete d.tahun;delete d.triwulan;
+    }
+    if(t==='pengaduan'){
+      const anonim=['1','true','Ya'].includes(d.anonim);
+      if(!anonim&&!d.nama)return gagal('Lengkapi nama.');
+      if(d.kontak.length>160||!(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.kontak)||/^\+?[\d ()-]{8,25}$/.test(d.kontak)))return gagal('Kontak tidak valid.');
+      d.anonim=anonim?'Ya':'Tidak';if(anonim)d.nama='Anonim';
+      delete d.tiket;delete d.status;delete d.tanggapan;delete d.updated_at;
+    }
+    const sidik=await sha(JSON.stringify([t,d,tanda??null]));
+    const prior=async()=>{
+      const p=(await semua('SELECT * FROM layanan_permintaan WHERE permintaan=?',b.permintaan))[0];
+      if(!p)return null;
+      if(p.sidik!==sidik||p.tabel!==t)return gagal('Permintaan sudah digunakan untuk isian lain.');
+      const row=(await semua('SELECT * FROM '+t+' WHERE id=?',p.id))[0];
+      return row?{ok:true,id:row.id,tiket:row.tiket||'',email_terkirim:false}:gagal('Permintaan lama tidak ditemukan.');
+    };
+    const before=await prior();if(before)return before;
+    const w=waktu(),id=crypto.randomUUID(),key=tanda?crypto.randomUUID():null;
+    if(key)d.tanda_tangan=asal+'/?gambar='+key;
+    if(t==='survei'){d.tahun=w.slice(6,10);d.triwulan='Triwulan '+['I','II','III','IV'][Math.floor((w.slice(3,5)-1)/3)];}
+    if(t==='pengaduan'){d.tiket='ADU-'+w.slice(6,10)+w.slice(3,5)+w.slice(0,2)+'-'+crypto.randomUUID().replace(/-/g,'').slice(0,16).toUpperCase();Object.assign(d,{status:'Diterima',tanggapan:'',updated_at:w});}
+    const r={id,created_at:w,...d},guard='EXISTS(SELECT 1 FROM layanan_permintaan WHERE permintaan=? AND id=?)',args=[b.permintaan,id];
+    const hasil=await db.batch([
+      db.prepare('INSERT OR IGNORE INTO layanan_permintaan VALUES(?,?,?,?)').bind(b.permintaan,sidik,t,id),
+      ...(key?[db.prepare('INSERT INTO gambar(id,isi) SELECT ?,? WHERE '+guard).bind(key,tanda,...args)]:[]),
+      sisipBaris(t,r,'',guard,args)
+    ]);
+    if(!hasil[0].meta.changes)return await prior()||gagal('Permintaan tidak tersimpan.');
+    const terkirim=t==='pengaduan'?await email(r.kontak,r.tiket,r.status,''):false;
+    return {ok:true,id,tiket:r.tiket||'',email_terkirim:terkirim===true};
+  }
+  if(a==='lacak'){
+    const kode=String(b.tiket||'').trim().toUpperCase();
+    if(!kode||kode.length>100)return gagal('Nomor tiket tidak valid.');
+    const rows=await semua('SELECT tiket,created_at,kategori,status,tanggapan,updated_at FROM pengaduan WHERE tiket=? COLLATE NOCASE LIMIT 2',kode);
+    if(rows.length!==1)return gagal('Nomor tiket tidak ditemukan.');
+    const {created_at,...r}=rows[0];return {ok:true,data:{...r,tanggal:created_at}};
   }
   const koreksi = Number(await setelan('hijriah') || 0);
   const urutTanggal = l => l.sort((x, y) => x.tanggal_mulai.localeCompare(y.tanggal_mulai));
@@ -381,6 +450,7 @@ async function aksi(b, asal) {
     await simpanSetelan('dapodik_stat',JSON.stringify({...s,tambahanL:b.l,tambahanP:b.p}));return {ok:true};
   }
   if (a === 'admin_dapodik_preview'||a === 'admin_dapodik_simpan'){
+    if(a==='admin_dapodik_simpan'&&b.reset===true)return gagal('Data induk lama dipertahankan. Penghapusan memerlukan pemeriksaan dan persetujuan tersendiri.');
     const {plan,legacy,stats}=await rencanaDapodik(b.data);
     if(a==='admin_dapodik_preview')return {ok:true,preview:plan.map(({x,o})=>({nama:x.nama,jabatan:x.jabatan,status:o?'Perbarui':'Baru'})),legacy:legacy.length};
     const sql=[];
@@ -392,7 +462,7 @@ async function aksi(b, asal) {
       sql.push(db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,x.kelompok,o?.foto||'',o?.tugas||x.tugas,o?.urutan||99,o?.publik??1,'Dapodik'));
       sql.push(db.prepare('INSERT OR REPLACE INTO personel_dapodik VALUES(?,?,?,?)').bind(id,x.nip,x.nuptk,x.status));
     }
-    if(b.reset===true)for(const o of legacy)sql.push(db.prepare('DELETE FROM master_pegawai WHERE id=?').bind(o.id));
+    // Data induk yang tidak cocok tidak dihapus dalam impor.
     const s=JSON.parse(await setelan('dapodik_stat')||'null');
     sql.push(db.prepare('INSERT OR REPLACE INTO setelan VALUES(?,?)').bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0})));
     await db.batch(sql);return {ok:true,jumlah:plan.length};
@@ -476,20 +546,39 @@ async function aksi(b, asal) {
   }
 
 
+  if(a==='admin_tanda_tangan')return bacaTandaTangan(b.tabel,b.id);
   if (a === 'admin_list') {
-    if (!K[b.tabel]) return gagal('Tabel tidak valid.');
-    const l = ['berita','pengumuman','kalender'].includes(b.tabel) ? await Promise.all((await semua('SELECT * FROM '+b.tabel+' ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; })) : await baris(b.tabel);
+    if (!Object.hasOwn(K,b.tabel)) return gagal('Tabel tidak valid.');
+    const l = await Promise.all((await semua('SELECT * FROM '+b.tabel+' ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; }));
     return { ok: true, data: b.tabel === 'kalender' ? urutTanggal(l) : l, koreksi_hijriah: koreksi };
   }
   if (a === 'admin_update') {
-    if(['berita','pengumuman','kalender'].includes(b.tabel))return gagal('Gunakan formulir konten dengan versi data.');
-    const r = K[b.tabel] && await ambil(b.tabel, b.id);
-    if (!r) return gagal('Baris data tidak ditemukan.');
-    for (const k of K[b.tabel].split(' ')) if (b.update?.[k] !== undefined) r[k] = String(b.update[k]);
-    if (b.tabel === 'pengaduan') r.updated_at = waktu();
-    await tulis(b.tabel, r);
-    const terkirim = b.tabel === 'pengaduan' && b.kirim_email ? await email(r.kontak, r.tiket, r.status, r.tanggapan) : false;
-    return { ok: true, email_terkirim: terkirim };
+    const t=b.tabel;
+    if(!['buku_tamu','btk','btkp','pengaduan'].includes(t))return gagal('Gunakan formulir sesuai jenis data.');
+    const row=(await semua('SELECT * FROM '+t+' WHERE id=?',String(b.id||'')))[0];
+    const konflik=()=>({ok:false,kode:'KONFLIK_VERSI',error:'Data berubah. Batal dan muat ulang daftar sebelum menyimpan kembali.'});
+    if(!row||b.versi!==await sha(JSON.stringify(row)))return konflik();
+    const update=b.update;
+    const allowed=t==='pengaduan'?['status','tanggapan']:['keterangan'];
+    if(!update||typeof update!=='object'||Array.isArray(update)||Object.keys(update).some(k=>!allowed.includes(k)))return gagal('Isian perubahan tidak valid.');
+    const teks=k=>typeof update[k]==='string'&&update[k].length<=10000?update[k].trim():null;
+    let fields;
+    if(t==='pengaduan'){
+      const tanggapan=teks('tanggapan');
+      if(!['Diterima','Diproses','Selesai'].includes(update.status)||tanggapan===null)return gagal('Periksa status dan tanggapan.');
+      fields={status:update.status,tanggapan,updated_at:waktu()};
+    }else{
+      const keterangan=teks('keterangan');
+      if(keterangan===null)return gagal('Periksa keterangan.');
+      fields={keterangan};
+    }
+    const [hasil]=await db.batch([
+      db.prepare('UPDATE '+t+' SET '+Object.keys(fields).map(k=>k+'=?').join(',')+' WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...Object.values(fields),...Object.values(row),...await argsMediaAdmin()),
+      audit(db,admin,'admin','ubah_'+t,row.id,'berhasil',true)
+    ]);
+    if(!hasil.meta.changes)return konflik();
+    const terkirim=t==='pengaduan'&&b.kirim_email===true?await email(row.kontak,row.tiket,fields.status,fields.tanggapan):false;
+    return {ok:true,email_terkirim:terkirim};
   }
   if (['admin_simpan_berita', 'admin_simpan_kalender', 'admin_simpan_pengumuman'].includes(a)) {
     const t = a.slice(13), d = b.data || {}, row = d.id && (await semua('SELECT * FROM '+t+' WHERE id=?',String(d.id)))[0], lama = row && Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v??'']));
@@ -558,8 +647,8 @@ async function gas(body) {
   return r;
 }
 // id unik mencegah dua surat mendapat nomor yang sama
-const pesan = async (t, id, r) => {
-  try { await sisipBaris(t, { ...r, id }).run(); }
+const pesan = async (t, id, r, izin) => {
+  try { const hasil=await sisipBaris(t,{...r,id},'',izin.sql,izin.args).run();if(!hasil.meta?.changes)throw Error('Sesi berubah.'); }
   catch { throw Error('Nomor tersebut sudah dipakai. Segarkan lalu coba lagi.'); }
 };
 const BLN = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split(' ');
@@ -586,6 +675,8 @@ async function kelolaSurat(p, a, asal) {
   }
   if(actor.surat===2)return {sukses:true,wajibPin:true,pemantau:true,ringkasan:await ringkasanBaca('esurat')};
   const catat=(aksi,ref)=>audit(db,actor,'esurat',aksi,ref,'berhasil',true);
+  const digest=await sha('pegawai:esurat:'+p.pin);
+  const izinSurat=()=>penjagaMutasi(actor,'esurat',digest);
   async function tulisAgenda(q,ref){
     const [result]=await db.batch([q,catat(a,ref)]);
     return result;
@@ -598,7 +689,7 @@ async function kelolaSurat(p, a, asal) {
   cfg.PANGKAT_KEPSEK=kepsek?.Pangkat_Golongan||'';
   const kini = waktu(), tahunIni = Number(cfg.TAHUN_AGENDA) || Number(kini.slice(6, 10));
   if (a === 'es_muat') {
-    const keluar = (await baris('es_keluar')).filter(r => r.Link_PDF)
+    const keluar = (await baris('es_keluar'))
       .sort((x, y) => angkaTgl(y.Tanggal_Surat) - angkaTgl(x.Tanggal_Surat) || y.No_Urut.localeCompare(x.No_Urut, 'id', { numeric: true }));
     const eksternal=new Set((await semua("SELECT id FROM personel_meta WHERE kelompok IN ('komite','ekstra')")).map(x=>x.id));
     const aktif = async (t, k) => (await baris(t)).reverse().filter(r => (r[k] || 'YA').toUpperCase() === 'YA');
@@ -637,14 +728,14 @@ async function kelolaSurat(p, a, asal) {
       Tujuan_Penerima: p.tujuanPenerima || '-', Perihal: p.ringkasanPerihal || '-', Penandatangan: tag.NAMA_KEPSEK,
       Status_Kode: `${p.statusKode || 'Baku'} · ${qr ? 'TTE-QR' : 'Tanda Tangan Basah'}`, Timestamp: kini, cek
     };
-    await pesan('es_keluar', id, r);
+    await pesan('es_keluar', id, r, izinSurat());
     try {
       const h = await gas({ aksi: 'surat', templateId, folderId: cfg.ID_FOLDER_SURAT_KELUAR, nama: `${urut}_${r.Jenis_Surat}_${r.Perihal}`, tag, url });
       await tulisAgenda(sisipBaris('es_keluar', { id, ...r, Link_PDF: h.linkPdf, Link_Docs: h.linkDocs },'timpa'),id);
       return { sukses: true, nomorSurat: nomor, tanggalSurat: tglIndo, modeTte: qr ? 'TTE-QR' : 'BASAH', urlVerifikasi: url, linkDocs: h.linkDocs, linkPdf: h.linkPdf };
     } catch (err) {
-      await hapusBaris('es_keluar', id);
-      throw err;
+      // Hasil Google mungkin sudah dibuat meski respons tidak diterima. Pertahankan nomor.
+      return {ok:false,kode:'REKONSILIASI_SURAT',error:'Status penerbitan belum pasti. Nomor surat dipertahankan; periksa agenda dan Google Drive sebelum mencoba lagi.'};
     }
   }
   const unggah = async (folderId, awal) => p.fileBase64 ? (await gas({ aksi: 'unggah', folderId, nama: `${awal}_${p.fileName}`, mimeType: p.mimeType, base64: p.fileBase64 })).link : '';
@@ -658,35 +749,36 @@ async function kelolaSurat(p, a, asal) {
       return { ok: true, ...d };
     }
     if(p.tabel==='es_pegawai')throw Error('Kelola personel melalui Belutmetik.');
-    const kolom = MASTER[p.tabel];
+    const kolom = Object.hasOwn(MASTER,p.tabel)?MASTER[p.tabel]:null;
     if (!kolom) throw Error('Tabel tidak dikenali.');
     const lama = p.id ? await ambil(p.tabel, p.id) : null;
     if (p.id && !lama) throw Error('Data tidak ditemukan. Segarkan halaman.');
     if(p.tabel==='es_atur'&&['NAMA_KEPSEK','NIP_KEPSEK','PANGKAT_KEPSEK'].includes(lama?.Key))throw Error('Data kepala sekolah dikelola melalui Belutmetik.');
     if (a === 'es_master_hapus') {
       if (p.tabel === 'es_atur') throw Error('Pengaturan sistem tidak bisa dihapus.');
-      await tulisAgenda(db.prepare('DELETE FROM '+tabelD1(p.tabel)+' WHERE id=?').bind(p.id),p.id);
-      return { ok: true };
+      const izin=izinSurat(),hasil=await tulisAgenda(db.prepare('DELETE FROM '+tabelD1(p.tabel)+' WHERE id=? AND '+izin.sql).bind(p.id,...izin.args),p.id);
+      return hasil.meta?.changes?{ok:true}:konflikAgenda();
     }
     if (p.tabel === 'es_atur' && !lama) throw Error('Pilih pengaturan yang akan diubah.');
     const r = lama || { id: crypto.randomUUID() };
     for (const k of kolom) if (p.data?.[k] !== undefined) r[k] = String(p.data[k]).trim();
     if (p.tabel === 'es_kamus') r.ID_Template_Docs = (r.ID_Template_Docs || '').match(/\/d\/([\w-]+)/)?.[1] || r.ID_Template_Docs || '';
     if (p.tabel !== 'es_atur' && !r[kolom[0]]) throw Error('Nama wajib diisi.');
-    await tulisAgenda(sisipBaris(p.tabel,r,'timpa'),r.id);
-    return { ok: true, id: r.id };
+    const izin=izinSurat(),hasil=await tulisAgenda(sisipBaris(p.tabel,r,'timpa',izin.sql,izin.args),r.id);
+    return hasil.meta?.changes?{ok:true,id:r.id}:konflikAgenda();
   }
   if (a === 'es_hapus' || a === 'es_ubah') {
     if(!Object.hasOwn(BOLEH,p.tabel))throw Error('Tabel tidak dikenali.');
     const lama=await ambil(p.tabel,p.id);
     if(!lama||p.versiData!==await versiAgenda(p.tabel,lama))return konflikAgenda();
-    const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel);
+    if(p.tabel==='es_keluar'&&!lama.Link_PDF)return gagal('Nomor ini menunggu rekonsiliasi penerbitan. Jangan ubah atau hapus sebelum diperiksa.');
+    const {sql,nilai}=syaratAgenda(p.tabel,lama),t=tabelD1(p.tabel),izin=izinSurat();
     let hasil;
-    if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql}`).bind(...nilai),p.id);
+    if(a==='es_hapus')hasil=await tulisAgenda(db.prepare(`DELETE FROM "${t}" WHERE ${sql} AND ${izin.sql}`).bind(...nilai,...izin.args),p.id);
     else{
       const k=BOLEH[p.tabel].filter(k=>p.data?.[k]!==undefined);
       if(!k.length)return {ok:true};
-      hasil=await tulisAgenda(db.prepare(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql}`).bind(...k.map(x=>String(p.data[x])),...nilai),p.id);
+      hasil=await tulisAgenda(db.prepare(`UPDATE "${t}" SET ${k.map(x=>`"${x}"=?`).join(',')} WHERE ${sql} AND ${izin.sql}`).bind(...k.map(x=>String(p.data[x])),...nilai,...izin.args),p.id);
     }
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
@@ -715,7 +807,7 @@ async function kelolaSurat(p, a, asal) {
       Tanggal_Surat: tgl(p.tanggalSurat), Jenis_Surat: p.kelompok || 'Surat Manual', Tujuan_Penerima: nama[i], Perihal: p.perihal,
       Penandatangan: cfg.NAMA_KEPSEK || '-', Status_Kode: 'Manual', Link_PDF: '-', Link_Docs: '-', Timestamp: kini, cek: ''
     }));
-    try { await db.batch([...rows.map(r => sisipBaris('es_keluar', r)),catat(a,rows[0].id)]); }
+    try { const izin=izinSurat(),hasil=await db.batch([...rows.map(r=>sisipBaris('es_keluar',r,'',izin.sql,izin.args)),catat(a,rows[0].id)]);if(hasil.slice(0,rows.length).some(x=>!x.meta?.changes))return konflikAgenda(); }
     catch { throw Error('Nomor sudah dipakai. Segarkan lalu coba lagi.'); }
     return { ok: true, nomor: rows.map(r => r.Nomor_Surat) };
   }
@@ -724,10 +816,11 @@ async function kelolaSurat(p, a, asal) {
     if (!r || !p.fileBase64) throw Error('Pilih surat dan file scan.');
     if(r.Status_Kode!=='Manual'||r.Link_PDF!=='-')return konflikAgenda();
     const link=await unggah(cfg.ID_FOLDER_ARSIP_DIGITAL,r.No_Urut);
-    const hasil=await tulisAgenda(db.prepare('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?').bind(link,r.id,'Manual','-'),r.id);
+    const izin=izinSurat();
+    const hasil=await tulisAgenda(db.prepare('UPDATE agenda_surat_keluar SET Link_PDF=? WHERE id=? AND Status_Kode=? AND Link_PDF=?'+' AND '+izin.sql).bind(link,r.id,'Manual','-',...izin.args),r.id);
     return hasil.meta?.changes?{ok:true}:konflikAgenda();
   }
-  if(a==='es_masuk'||a==='es_arsip')return catatAgenda(db,actor,p,{tahunIni,tgl,kini,unggah,cfg,sha});
+  if(a==='es_masuk'||a==='es_arsip')return catatAgenda(db,actor,p,{tahunIni,tgl,kini,unggah,cfg,sha,izinSurat});
   throw Error('Perintah tidak dikenali.');
 }
 
@@ -771,19 +864,20 @@ async function bmd(b) {
   if (Number(b.rev) !== rev) return { kode:'KONFLIK_VERSI', error: 'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.' };
   if (!b.barang.length && barang.length > 1) return { error: 'Penyimpanan ditolak karena akan mengosongkan semua barang.' };
   if (b.barang.length > 3000) return { error: 'Terlalu banyak barang.' };
-  const guard = "COALESCE((SELECT v FROM setelan WHERE k='bmd_rev'),'0')=?";
+  const izin=penjagaMutasi(actor,'bmd',await sha('pegawai:bmd:'+b.pin));
+  const guard = "COALESCE((SELECT v FROM setelan WHERE k='bmd_rev'),'0')=? AND "+izin.sql;
   const expected = String(rev);
   const hasil = await db.batch([
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected),
-    db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_cadangan',? WHERE "+guard).bind(JSON.stringify(barang),expected,...izin.args),
+    db.prepare('DELETE FROM bmd_barang WHERE '+guard).bind(expected,...izin.args),
     db.prepare(`INSERT INTO bmd_barang (kib,kode,nama,jumlah,harga,tanggal,isi)
       SELECT json_extract(value,'$[0]'),json_extract(value,'$[1]'),json_extract(value,'$[2]'),
              json_extract(value,'$[3]'),json_extract(value,'$[4]'),json_extract(value,'$[5]'),json_extract(value,'$[6]')
       FROM json_each(?) WHERE `+guard+' ORDER BY key')
-      .bind(JSON.stringify(b.barang.map(x=>[...[x.j,x.aset,x.nama,x.jumlah,x.harga,x.tgl].map(v=>String(v??'')),JSON.stringify(x)])),expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify({tempat:String(b.ttd?.tempat||'').slice(0,200),bendaharaId:String(b.ttd?.bendaharaId||'').slice(0,100)}),expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_permintaan',? WHERE "+guard).bind(fingerprint,expected),
-    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected),
+      .bind(JSON.stringify(b.barang.map(x=>[...[x.j,x.aset,x.nama,x.jumlah,x.harga,x.tgl].map(v=>String(v??'')),JSON.stringify(x)])),expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_ttd',? WHERE "+guard).bind(JSON.stringify({tempat:String(b.ttd?.tempat||'').slice(0,200),bendaharaId:String(b.ttd?.bendaharaId||'').slice(0,100)}),expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_permintaan',? WHERE "+guard).bind(fingerprint,expected,...izin.args),
+    db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT 'bmd_rev',? WHERE "+guard).bind(String(rev + 1),expected,...izin.args),
     audit(db,actor,'bmd','simpan',String(rev+1),'berhasil',true)
   ]);
   if(!hasil[hasil.length-1]?.meta?.changes)return {kode:'KONFLIK_VERSI',error:'Data di database sudah berubah dari perangkat lain. Simpan cadangan perubahan lokal sebelum memuat ulang.'};
@@ -834,8 +928,10 @@ return {
         const a = String(b.action || '');
         if(b.scope==='surat')b.scope=scopeSesi(b.scope);
         if(b.tujuan==='surat')b.tujuan=scopeSesi(b.tujuan);
+        if(['simpan','lacak'].includes(a)&&!await verifikasiLayanan(b,a==='simpan'?'layanan_simpan':'layanan_lacak',req.headers.get('CF-Connecting-IP')))return out(gagal('Verifikasi keamanan diperlukan.'));
+        if(a==='operasi_tanda_tangan'){const actor=b.scope==='layanan'?await akunPribadi(b.pin,'layanan'):null;return out(actor?.layanan===1?await bacaTandaTangan(b.tabel,b.id):gagal('Akses ditolak.'));}
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
-        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b));
+        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
           const baru=[];
           const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:async(data,t)=>{
@@ -851,7 +947,7 @@ return {
           return out(hasil);
         }
         if(['visi_misi_baca','visi_misi_simpan'].includes(a))return out(await visiMisi(db,await akunPribadi(b.pin,'mutu'),b,await sha('pegawai:mutu:'+b.pin)));
-        if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b));
+        if(['laporan_baca','laporan_simpan','laporan_riwayat','laporan_pulihkan'].includes(a))return out(await laporan(db,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:'+b.scope+':'+b.pin)));
         if(a==='super_tukar'){
           const scope=b.scope;
           if((!roleScope(scope)&&scope!=='admin')||origin!==new URL(tujuanURL(scope)).origin||!/^([a-f0-9]{64})$/.test(b.kode))return out(gagal('Tujuan tidak valid.'));
@@ -1016,15 +1112,13 @@ return {
         if (!Array.isArray(l) || l.length > 30 || !l.every(x => x?.nama && String(x.url).startsWith('https://')))
           return out({ error: 'Nama wajib diisi dan alamat harus diawali https://' }, 400);
         return out(gagal('Gunakan menu Aplikasi Sekolah terbaru untuk menyimpan daftar.'),409);
-        return out({ ok: true });
       }
       if (q.gambar) {
-        const g = (await semua('SELECT isi FROM gambar WHERE id = ?', q.gambar))[0];
-        if (!g) return new Response('Tidak ada', { status: 404 });
-        const [kepala, isi] = g.isi.split(',');
-        return new Response(Uint8Array.from(atob(isi), c => c.charCodeAt(0)), { headers: { 'Content-Type': kepala.slice(5, -7), 'X-Content-Type-Options': 'nosniff' } });
+        const g=await gambarPublik(q.gambar);
+        return g?new Response(g.bytes,{headers:{'Content-Type':g.mime,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}}):new Response('Tidak ada',{status:404,headers:{'Cache-Control':'no-store'}});
       }
-      if (['lacak', 'berita_list', 'kalender_list', 'pengumuman_list', 'slider_list', 'personel_list'].includes(q.action)) return out(await aksi(q, u.origin));
+      if(q.action==='lacak')return out(gagal('Gunakan formulir verifikasi pelacakan.'),405);
+      if (['berita_list','kalender_list','pengumuman_list','slider_list','personel_list'].includes(q.action)) return out(await aksi(q,u.origin));
       return out(await semua('SELECT nama, url FROM link WHERE publik=1 ORDER BY id'));
     } catch (err) {
       return out(gagal('Terjadi kesalahan pada server.'), 500);

@@ -38,6 +38,7 @@ check Transparansi python3 -B tests/transparansi.py "$tmp/web.css"
 check Kalender python3 -B tests/kalender.py
 check Surat python3 -B tests/surat.py
 check Simpan python3 -B tests/simpan.py
+check Layanan-Publik python3 -B tests/layanan-publik.py
 check Cetak python3 -B tests/internal.py
 check Excel python3 -B tests/kib.py "$jszip"
 exit "$failed"

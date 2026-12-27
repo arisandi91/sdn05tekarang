@@ -124,6 +124,7 @@
       <label for="isi">Isi Pengaduan / Laporan *</label>
       <textarea id="isi" rows="5" placeholder="Tuliskan kronologi, saran, atau pengaduan Anda secara jelas..." required></textarea>
 
+      <div id="verifikasi-layanan" data-aksi-verifikasi="layanan_simpan" aria-label="Verifikasi keamanan"></div>
       <button type="submit" class="btn" data-aksi="utama" id="btn-kirim">Kirim Pengaduan</button>
     </form>
 
@@ -142,7 +143,7 @@
     </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
   <script>
     const $ = id => document.getElementById(id);
 
@@ -185,7 +186,7 @@
         $('tampil-tiket').textContent = kodeTiket;
         $('link-lacak').href = 'lacak.html?tiket=' + encodeURIComponent(kodeTiket);
 
-        if (kontakVal.includes('@')) {
+        if (res.email_terkirim === true) {
           $('ket-kontak').textContent = 'Bukti nomor tiket juga telah dikirim otomatis ke email Anda. Simpan kode ini untuk memantau balasan sekolah.';
         } else {
           $('ket-kontak').textContent = 'Simpan nomor tiket di atas untuk memantau perkembangan dan jawaban resmi sekolah di menu Lacak Pengaduan.';

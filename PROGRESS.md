@@ -59,3 +59,7 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - ARCHITECTURE.md dan SPEC-*.md: arsitektur, fungsi, keamanan.
 - ROADMAP.md: daftar pekerjaan.
 - PANDUAN.md, PANDUAN-CADANGAN.md dan operasional/PANDUAN-RILIS.md: prosedur operasional.
+
+## Audit lanjutan dan Modern Compact
+- PR #12 (a0c559a) menyelesaikan modul fungsi tombol; PR #13 (4aedf42) menggabungkan Modern Compact yang disetujui pemilik. Belum ada penerbitan UI terbaru.
+- PR #14 (audit/kesiapan-rilis) memperbaiki konflik Layanan lama, render teks/tautan aman, revokasi mutasi, verifikasi layanan publik, idempotensi, privasi tanda tangan, dan mempertahankan personel lama. CI #164 dan #165 sukses untuk tahap sebelumnya. CI HEAD final wajib sebelum persetujuan. Baca AUDIT-RILIS.md untuk hasil dan batas audit.

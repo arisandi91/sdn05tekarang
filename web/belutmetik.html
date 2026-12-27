@@ -468,7 +468,7 @@
       <section class="box-form-berita" id="dp-review" hidden>
         <h2>2. Tinjau hasil impor</h2>
         <pre id="dp-result" aria-live="polite"></pre>
-        <label class="data-check"><input type="checkbox" id="dp-reset"> Ganti data induk pegawai lama yang belum dikelola Belutmetik</label>
+        <p>Data induk pegawai lama yang tidak cocok dipertahankan untuk pemeriksaan.</p>
         <p class="data-hint">Gelar, foto, personel manual dan arsip Kelola Surat tidak dihapus.</p>
         <button type="button" class="btn" id="dp-save" disabled data-aksi="utama">Simpan impor</button>
       </section>
@@ -840,7 +840,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1115,7 +1115,7 @@
         });
         saringKalender();
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1155,7 +1155,7 @@
       const k = $('pilih').value;
       const [, kol, ket, adaTtd] = T[k];
       const tb = $('tb');
-      tb.innerHTML = '<tr><td class="pn-kosong">Memuat data dari Google Sheets...</td></tr>';
+      tb.innerHTML = '<tr><td class="pn-kosong">Memuat data layanan…</td></tr>';
 
       try {
         const res = await adminApi('admin_list', {
@@ -1200,17 +1200,16 @@
 
           if (adaTtd) {
             const td = el('td');
-            const urlTtd = String(r.tanda_tangan || '');
-            if (/^(https?:\/\/|data:image\/)/.test(urlTtd)) {
-              const a = el('a');
-              a.href = urlTtd;
-              a.target = '_blank';
-              a.title = 'Klik untuk memperbesar tanda tangan';
-              const im = el('img');
-              im.src = urlTtd;
-              im.alt = 'TTD';
-              a.append(im);
-              td.append(a);
+            if(r.tanda_tangan){
+              const tombol=el('button','Lihat tanda tangan');tombol.type='button';tombol.dataset.aksi='pendukung';
+              tombol.onclick=async()=>{
+                tombol.disabled=true;
+                try{
+                  const hasil=await adminApi('admin_tanda_tangan',{password:getPassword(),tabel:k,id:r.id});
+                  const im=el('img');im.src=hasil.data;im.alt='Tanda tangan tamu';im.style.maxWidth='160px';td.replaceChildren(im);
+                }catch(e){tombol.textContent=e.message;tombol.disabled=false;}
+              };
+              td.append(tombol);
             }
             tr.append(td);
           }
@@ -1234,7 +1233,7 @@
               if (linkWa) {
                 const aWa = el('a', 'Kirim WA');
                 aWa.href = linkWa;
-                aWa.target = '_blank';
+                aWa.target = '_blank';aWa.rel='noopener noreferrer';a.rel='noopener noreferrer';
                 aWa.className = 'btn-wa';
                 wadahBtn.append(aWa);
               }
@@ -1247,7 +1246,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1264,10 +1263,13 @@
 
       if (isAduan) {
         $('m-status').value = row.status || 'Diterima';
-        $('modal-info').innerHTML =
-          '<strong>Tiket:</strong> ' + (row.tiket || '-') + ' (' + (row.kategori || '-') + ')<br>' +
-          '<strong>Kontak:</strong> ' + (row.kontak || '-') + '<br>' +
-          '<strong>Isi:</strong> ' + (row.isi || '-');
+        const info = $('modal-info');
+        info.replaceChildren();
+        for(const [label,nilai] of [['Tiket:',(row.tiket||'-')+' ('+(row.kategori||'-')+')'],['Kontak:',row.kontak||'-'],['Isi:',row.isi||'-']]){
+          const baris=el('div');
+          baris.append(el('strong',label),document.createTextNode(' '+nilai));
+          info.append(baris);
+        }
 
         const adaEmail = String(row.kontak || '').includes('@');
         $('grup-email').hidden = !adaEmail;
@@ -1304,6 +1306,7 @@
           password: getPassword(),
           tabel,
           id: row.id,
+          versi: row.versi,
           update,
           kirim_email: kirimEmail
         });
@@ -1488,7 +1491,7 @@ function olahDapodik(sheets){
       $('dp-result').textContent=data.people.length+' personel · '+(data.stats.l+data.stats.p)+' siswa · '+data.stats.rombel+' rombel\n'+r.preview.map(x=>x.status+' — '+x.nama+' · '+x.jabatan).join('\n')+'\nMaster lama tanpa metadata: '+r.legacy;
       $('dp-save').disabled=false;
     }catch(e){$('dp-result').textContent=e.message;}};
-    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
+    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
     let aplikasiAkses=[];
