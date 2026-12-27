@@ -250,6 +250,9 @@ with sync_playwright() as p:
                   box.innerHTML+='<div class="sc"><table><thead><tr><th>Nama</th><th>Uraian</th></tr></thead><tbody>'+ '<tr><td>Nama</td><td>'+ 'Keterangan'.repeat(55)+'</td></tr>'+ '<tr><td>Uji</td><td>Isi</td></tr>'.repeat(11)+'</tbody></table></div>'
                   document.querySelector('.pn-isi').prepend(box)
                 }""")
+                # Ukur keadaan normal, bukan hover dari klik menu sebelumnya.
+                page.mouse.move(0, 0)
+                page.wait_for_function("()=>!document.querySelector('#uji-komponen .k').matches(':hover')")
                 actions = [style("#uji-komponen ." + x)[4:] for x in ["a", "k", "btn-hapus"]]
                 assert actions == [
                     ["rgb(22, 78, 99)", "rgb(255, 255, 255)"],
