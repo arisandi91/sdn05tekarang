@@ -22,14 +22,14 @@
       <label class="${judul}">Penerima (satu nama per baris; lebih dari satu menjadi .1, .2)<textarea name="penerima" rows="4" required class="input-baku"></textarea></label>
       <label class="${judul}">Nomor sisipan (terisi sendiri jika tanggalnya mundur)<input type="number" name="sisipan" min="1" class="input-baku" readonly></label>
       <p id="info-mundur" class="text-xs text-amber-700 font-semibold"></p>
-      <button class="${merah}">Ambil nomor dan catat</button>
+      <button data-aksi="utama" class="${merah}">Ambil nomor dan catat</button>
       <pre id="hasil-manual" class="text-xs font-bold whitespace-pre-wrap"></pre>
     </form>
     <form id="form-scan" class="${kartu}">
       <h2 class="text-lg font-extrabold">Unggah hasil pindai surat yang telah ditandatangani</h2>
       <label class="${judul}">Surat tanpa hasil pindai<select name="id" id="pilih-scan" required class="input-baku"></select></label>
       <label class="${judul}">Berkas (PDF/JPG/PNG)<input type="file" id="file-scan" accept=".pdf,image/*" required class="input-baku"></label>
-      <button class="${merah}">Unggah hasil pindai</button>
+      <button data-aksi="utama" class="${merah}">Unggah hasil pindai</button>
     </form>
   </div></section>`);
 
