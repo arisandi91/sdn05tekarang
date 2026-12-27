@@ -735,7 +735,7 @@ async function kelolaSurat(p, a, asal) {
       return { sukses: true, nomorSurat: nomor, tanggalSurat: tglIndo, modeTte: qr ? 'TTE-QR' : 'BASAH', urlVerifikasi: url, linkDocs: h.linkDocs, linkPdf: h.linkPdf };
     } catch (err) {
       // Hasil Google mungkin sudah dibuat meski respons tidak diterima. Pertahankan nomor.
-      throw Error('Status penerbitan belum pasti. Nomor surat dipertahankan; periksa agenda dan Google Drive sebelum mencoba lagi.');
+      return {ok:false,kode:'REKONSILIASI_SURAT',error:'Status penerbitan belum pasti. Nomor surat dipertahankan; periksa agenda dan Google Drive sebelum mencoba lagi.'};
     }
   }
   const unggah = async (folderId, awal) => p.fileBase64 ? (await gas({ aksi: 'unggah', folderId, nama: `${awal}_${p.fileName}`, mimeType: p.mimeType, base64: p.fileBase64 })).link : '';
