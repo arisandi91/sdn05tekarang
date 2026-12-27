@@ -32,9 +32,9 @@
   --panel-radius: 10px;
   --panel-radius-kartu: 12px;
   --panel-tinggi-kontrol: 44px;
-  --panel-jarak: 16px;
-  --panel-padding-kartu: 20px;
-  --panel-padding-kartu-hp: 16px;
+  --panel-jarak: 10px;
+  --panel-padding-kartu: 16px;
+  --panel-padding-kartu-hp: 12px;
   
   --m: var(--tema);
   --mg: var(--warna-pekat);

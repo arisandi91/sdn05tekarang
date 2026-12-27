@@ -25,12 +25,12 @@ Berlaku untuk Belutmetik dan keenam aplikasi operasional. Sumber CSS utama: `web
 
 | Komponen | Standar |
 | --- | --- |
-| Label ke input/select/textarea/file | 8 px |
-| Antara dua field atau baris grid | 16 px |
-| Jarak horizontal antar kolom | 16 px |
-| Antara bagian/kartu | 24 px |
+| Label ke input/select/textarea/file | 5 px |
+| Antara dua field atau baris grid | 10 px |
+| Jarak horizontal antar kolom | 10 px |
+| Antara bagian/kartu | 16 px |
 | Jarak antartombol | 8 px |
-| Padding kartu | 20 px desktop, 16 px HP |
+| Padding kartu | 16 px desktop, 12 px HP |
 | Input, select, tanggal, file | minimal 44 px |
 | Tombol utama/sekunder | minimal 44 px |
 | Tombol aksi tabel | minimal 44 px |
@@ -38,10 +38,10 @@ Berlaku untuk Belutmetik dan keenam aplikasi operasional. Sumber CSS utama: `web
 | Radius kontrol | 10 px |
 | Radius kartu | 12 px |
 | Font isi field | Inter/system-ui, 16 px; file 14 px |
-| Font label | 14 px, semibold/bold, line-height 1.45 |
+| Font label | 14 px, semibold/bold, line-height 1.35 |
 
 ### Tata letak
-- Satu field terdiri dari label dan kontrol. Gunakan gap 8 px, bukan margin yang terakumulasi. Field berikutnya dimulai 16 px setelah kontrol sebelumnya, termasuk transisi dari judul/isian penuh ke grid berikutnya.
+- Satu field terdiri dari label dan kontrol. Gunakan gap 5 px, bukan margin yang terakumulasi. Field berikutnya dimulai 10 px setelah kontrol sebelumnya, termasuk transisi dari judul/isian penuh ke grid berikutnya.
 - Label dan input pada baris yang sama harus sejajar. Gunakan grid dengan `minmax(0,1fr)` atau kolom responsif, bukan lebar berdasarkan panjang placeholder. URL, pencarian, nomor, tanggal, sandi dan unggah mengikuti font serta kotak yang sama.
 - Desktop: 2–4 kolom sesuai panjang konten; profil sandi 3 kolom. Pada lebar layar <=640 px, field formulir ditumpuk menjadi satu kolom. Tabel boleh scroll horizontal tanpa membuat seluruh halaman melebar.
 - Checkbox dan radio tetap berukuran wajar dengan jarak teks 8 px; jangan memberi tinggi atau lebar input teks pada keduanya.
@@ -122,3 +122,6 @@ Semua panel internal memakai `web/panel-ui.css` untuk gaya komponen layar dan `w
 
 ## Peran tombol aksi (ketentuan final)
 Semua tombol aksi formulir dan tabel mengikuti modul pusat web/panel-ui.css, tinggi minimum 44 px, font 14 px, radius dan padding yang sama; lebar mengikuti isi. Gunakan data-aksi="utama" untuk simpan/tambah/terbitkan, "sekunder" untuk batal/kembali/muat ulang, "pendukung" untuk unduh/cetak/pratinjau, dan "hapus" untuk tindakan destruktif. Ukuran, teks label, dan posisi tidak menentukan peran. Navigasi, pagination dan pemilih data bukan tombol aksi formulir. Warna utama mengikuti tema cakupan yang aktif; warna bahaya tidak mengikuti tema. Jangan ubah cetak.
+
+## Modern Compact — kandidat penerimaan
+Jarak layar dipadatkan melalui token pusat, tanpa memperkecil kontrol aksi 44 px, font isian 16 px atau format cetak. Tabel layar menggunakan sel 6 × 10 px, header kontras lembut, zebra ringan, dan baris tindakan tetap mengikuti tinggi kontrol. Kartu metrik ringkas: empat kolom layar lebar, dua kolom HP kecuali layar sangat sempit. Form Humas/Layanan dengan beberapa field memakai dua kolom desktop dan satu kolom HP; textarea/unggah selebar formulir. Pertahankan header, identitas, tema dinamis, izin dan navigasi. Kandidat menunggu peninjauan visual pemilik sebelum merge/produksi.

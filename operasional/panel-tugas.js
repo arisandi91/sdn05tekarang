@@ -109,7 +109,7 @@ function buka(tabel, offset = 0) {
       if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', aksi:'utama', onclick: () => form({}) });
       function form(row) {
         area.querySelector('form')?.remove();
-        const f = el(area, 'form');
+        const f = el(area, 'form', '', { className:'pn-form-compact' });
         const inputs = render({ ...ui, f, row });
         const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });
