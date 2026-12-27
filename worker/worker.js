@@ -273,7 +273,7 @@ async function aksi(b, asal) {
   const a = b.action || 'simpan';
   if (a === 'simpan') {
     const t = b.tabel;
-    if (!K[t] || t === 'berita' || t === 'kalender' || t === 'pengumuman') return gagal('Tabel layanan tidak valid.');
+    if (!['buku_tamu','btk','btkp','pengaduan','survei'].includes(t)) return gagal('Tabel layanan tidak valid.');
     const d = saring(t, b.data || {});
     if (d.tanda_tangan !== undefined) d.tanda_tangan = await gambar(d.tanda_tangan, asal);
     if (JSON.stringify(d).length > 20000) return gagal('Isian terlalu panjang.');
@@ -477,19 +477,37 @@ async function aksi(b, asal) {
 
 
   if (a === 'admin_list') {
-    if (!K[b.tabel]) return gagal('Tabel tidak valid.');
-    const l = ['berita','pengumuman','kalender'].includes(b.tabel) ? await Promise.all((await semua('SELECT * FROM '+b.tabel+' ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; })) : await baris(b.tabel);
+    if (!Object.hasOwn(K,b.tabel)) return gagal('Tabel tidak valid.');
+    const l = await Promise.all((await semua('SELECT * FROM '+b.tabel+' ORDER BY urut DESC')).map(async row => { const versi = await sha(JSON.stringify(row)); const {urut,...r}=row; return {...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v??''])),versi}; }));
     return { ok: true, data: b.tabel === 'kalender' ? urutTanggal(l) : l, koreksi_hijriah: koreksi };
   }
   if (a === 'admin_update') {
-    if(['berita','pengumuman','kalender'].includes(b.tabel))return gagal('Gunakan formulir konten dengan versi data.');
-    const r = K[b.tabel] && await ambil(b.tabel, b.id);
-    if (!r) return gagal('Baris data tidak ditemukan.');
-    for (const k of K[b.tabel].split(' ')) if (b.update?.[k] !== undefined) r[k] = String(b.update[k]);
-    if (b.tabel === 'pengaduan') r.updated_at = waktu();
-    await tulis(b.tabel, r);
-    const terkirim = b.tabel === 'pengaduan' && b.kirim_email ? await email(r.kontak, r.tiket, r.status, r.tanggapan) : false;
-    return { ok: true, email_terkirim: terkirim };
+    const t=b.tabel;
+    if(!['buku_tamu','btk','btkp','pengaduan'].includes(t))return gagal('Gunakan formulir sesuai jenis data.');
+    const row=(await semua('SELECT * FROM '+t+' WHERE id=?',String(b.id||'')))[0];
+    const konflik=()=>({ok:false,kode:'KONFLIK_VERSI',error:'Data berubah. Batal dan muat ulang daftar sebelum menyimpan kembali.'});
+    if(!row||b.versi!==await sha(JSON.stringify(row)))return konflik();
+    const update=b.update;
+    const allowed=t==='pengaduan'?['status','tanggapan']:['keterangan'];
+    if(!update||typeof update!=='object'||Array.isArray(update)||Object.keys(update).some(k=>!allowed.includes(k)))return gagal('Isian perubahan tidak valid.');
+    const teks=k=>typeof update[k]==='string'&&update[k].length<=10000?update[k].trim():null;
+    let fields;
+    if(t==='pengaduan'){
+      const tanggapan=teks('tanggapan');
+      if(!['Diterima','Diproses','Selesai'].includes(update.status)||tanggapan===null)return gagal('Periksa status dan tanggapan.');
+      fields={status:update.status,tanggapan,updated_at:waktu()};
+    }else{
+      const keterangan=teks('keterangan');
+      if(keterangan===null)return gagal('Periksa keterangan.');
+      fields={keterangan};
+    }
+    const [hasil]=await db.batch([
+      db.prepare('UPDATE '+t+' SET '+Object.keys(fields).map(k=>k+'=?').join(',')+' WHERE '+Object.keys(row).map(k=>k+' IS ?').join(' AND ')+' AND '+guardMediaAdmin).bind(...Object.values(fields),...Object.values(row),...await argsMediaAdmin()),
+      audit(db,admin,'admin','ubah_'+t,row.id,'berhasil',true)
+    ]);
+    if(!hasil.meta.changes)return konflik();
+    const terkirim=t==='pengaduan'&&b.kirim_email===true?await email(row.kontak,row.tiket,fields.status,fields.tanggapan):false;
+    return {ok:true,email_terkirim:terkirim};
   }
   if (['admin_simpan_berita', 'admin_simpan_kalender', 'admin_simpan_pengumuman'].includes(a)) {
     const t = a.slice(13), d = b.data || {}, row = d.id && (await semua('SELECT * FROM '+t+' WHERE id=?',String(d.id)))[0], lama = row && Object.fromEntries(Object.entries(row).map(([k,v])=>[k,v??'']));
@@ -1016,7 +1034,6 @@ return {
         if (!Array.isArray(l) || l.length > 30 || !l.every(x => x?.nama && String(x.url).startsWith('https://')))
           return out({ error: 'Nama wajib diisi dan alamat harus diawali https://' }, 400);
         return out(gagal('Gunakan menu Aplikasi Sekolah terbaru untuk menyimpan daftar.'),409);
-        return out({ ok: true });
       }
       if (q.gambar) {
         const g = (await semua('SELECT isi FROM gambar WHERE id = ?', q.gambar))[0];

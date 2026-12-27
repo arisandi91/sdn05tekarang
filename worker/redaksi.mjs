@@ -5,6 +5,7 @@ const daftar = {
   layanan: ['buku_tamu', 'btk', 'btkp', 'pengaduan', 'survei'],
 };
 const gagal = (error) => ({ ok: false, error });
+const konflik = (error='Data berubah. Muat ulang terlebih dahulu.')=>({ok:false,kode:'KONFLIK_VERSI',error});
 const tanggal = (s) =>
   /^\d{4}-\d\d-\d\d$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
@@ -85,7 +86,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     .prepare('SELECT * FROM ' + t + ' WHERE id=?')
     .bind(d.id)
     .first();
-  if ((old ? await digest(old) : '') !== b.versi) return gagal('Data berubah. Muat ulang terlebih dahulu.');
+  if ((old ? await digest(old) : '') !== b.versi) return konflik();
   if (action === 'operasi_hapus') {
     if (scope !== 'humas' || b.konfirmasi !== true || !old)
       return gagal('Konfirmasi dan data terkini diperlukan.');
@@ -105,7 +106,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
         .bind(t + '/' + crypto.randomUUID(), Date.now(), actor.id, JSON.stringify(old), crypto.randomUUID()),
       audit(db, actor, scope, 'hapus_' + t, d.id, 'berhasil', true),
     ]);
-    return result.meta.changes ? { ok: true } : gagal('Data berubah. Muat ulang.');
+    return result.meta.changes ? { ok: true } : konflik();
   }
   const txt = (k, max = 10000) => (typeof d[k] === 'string' ? d[k].trim().slice(0, max) : '');
   let fields = {};
@@ -190,5 +191,5 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     stmt,
     audit(db, actor, scope, (old ? 'ubah_' : 'buat_') + t, d.id, 'berhasil', true),
   ]);
-  return result.meta.changes ? { ok: true } : gagal('Konflik saat menyimpan. Muat ulang.');
+  return result.meta.changes ? { ok: true } : konflik('Konflik saat menyimpan. Muat ulang.');
 }

@@ -840,7 +840,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1115,7 +1115,7 @@
         });
         saringKalender();
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1155,7 +1155,7 @@
       const k = $('pilih').value;
       const [, kol, ket, adaTtd] = T[k];
       const tb = $('tb');
-      tb.innerHTML = '<tr><td class="pn-kosong">Memuat data dari Google Sheets...</td></tr>';
+      tb.innerHTML = '<tr><td class="pn-kosong">Memuat data layanan…</td></tr>';
 
       try {
         const res = await adminApi('admin_list', {
@@ -1204,7 +1204,7 @@
             if (/^(https?:\/\/|data:image\/)/.test(urlTtd)) {
               const a = el('a');
               a.href = urlTtd;
-              a.target = '_blank';
+              a.target = '_blank';a.rel='noopener noreferrer';
               a.title = 'Klik untuk memperbesar tanda tangan';
               const im = el('img');
               im.src = urlTtd;
@@ -1234,7 +1234,7 @@
               if (linkWa) {
                 const aWa = el('a', 'Kirim WA');
                 aWa.href = linkWa;
-                aWa.target = '_blank';
+                aWa.target = '_blank';aWa.rel='noopener noreferrer';a.rel='noopener noreferrer';
                 aWa.className = 'btn-wa';
                 wadahBtn.append(aWa);
               }
@@ -1247,7 +1247,7 @@
           tb.append(tr);
         });
       } catch (err) {
-        tb.innerHTML = '<tr><td class="pn-gagal">' + err.message + '</td></tr>';
+        const tr=el('tr'), td=el('td',err.message);td.className='pn-gagal';tr.append(td);tb.replaceChildren(tr);
       }
     }
 
@@ -1264,10 +1264,13 @@
 
       if (isAduan) {
         $('m-status').value = row.status || 'Diterima';
-        $('modal-info').innerHTML =
-          '<strong>Tiket:</strong> ' + (row.tiket || '-') + ' (' + (row.kategori || '-') + ')<br>' +
-          '<strong>Kontak:</strong> ' + (row.kontak || '-') + '<br>' +
-          '<strong>Isi:</strong> ' + (row.isi || '-');
+        const info = $('modal-info');
+        info.replaceChildren();
+        for(const [label,nilai] of [['Tiket:',(row.tiket||'-')+' ('+(row.kategori||'-')+')'],['Kontak:',row.kontak||'-'],['Isi:',row.isi||'-']]){
+          const baris=el('div');
+          baris.append(el('strong',label),document.createTextNode(' '+nilai));
+          info.append(baris);
+        }
 
         const adaEmail = String(row.kontak || '').includes('@');
         $('grup-email').hidden = !adaEmail;
@@ -1304,6 +1307,7 @@
           password: getPassword(),
           tabel,
           id: row.id,
+          versi: row.versi,
           update,
           kirim_email: kirimEmail
         });
