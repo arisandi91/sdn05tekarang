@@ -39,6 +39,10 @@ Matriks Chromium lulus untuk 46 menu panel dan 11 menu lama pada setiap setelan.
 
 Pada tujuh panel, tinggi kontrol masuk 44 piksel dan header 65 piksel pada desktop dan tablet, 112 piksel pada HP. Uji membandingkan gaya terhitung, mengganti tema Aplikasi menggunakan CSS dari modul tema lokal, memeriksa tombol utama, sekunder dan hapus, serta berpindah halaman pada tabel sintetis 12 baris. Pada 768 piksel, salinan CSS lokal berfungsi saat sumber pusat diblokir di Belutmetik, Humas, BOS, Mutu dan Layanan.
 
+### Penerimaan dengan server lokal
+
+Pada `bf22cf2`, Chromium memuat CSS dari `portal.localhost` untuk `panel.localhost` menggunakan kebijakan `web/_headers`. Kedua aset menghasilkan HTTP 200, lalu 304 setelah pemuatan ulang. Saat token tinggi diubah dalam memori, hanya tema yang diunduh ulang dan tinggi tombol berubah dari 44 menjadi 48 piksel. Tes `tests/cache-ui.py` masuk regresi rutin. Simulasi `tests/perpindahan.py` dan `tests/surat.py` juga lulus, termasuk tujuh pencarian dan tiga respons penerbitan Surat.
+
 ## Batas bukti dan langkah berikutnya
 
 - Belum ada CI jarak jauh atau uji produksi untuk cabang ini. Uji lokal tidak memvalidasi Turnstile langsung, unduhan fon eksternal, dokumen asli Surat, atau perilaku cache pada domain aktif.

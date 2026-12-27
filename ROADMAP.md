@@ -23,7 +23,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 ## Penerimaan antarmuka sebelum peluncuran
 - [ ] Tinjau pengecualian gaya lokal ketika menguji data representatif, terutama warna tetap, ikon, fokus, status kosong dan aksi yang hanya muncul pada baris berisi data. Jalankan ulang inventaris dan bandingkan gaya terhitung setelah koreksi.
 - [ ] Ulangi pemeriksaan visual dengan akun uji tiap peran pada perangkat nyata. Periksa pula Turnstile, pemuatan Inter, pesan panjang, papan ketik HP serta pratinjau dan cetak resmi Surat. Gunakan matriks di PROGRESS.md sebagai pembanding.
-- [ ] Setelah kuota dan izin rilis dipastikan, periksa urutan publikasi CSS, kerangka dan templat pada delapan Pages. Uji transisi klien lama, pemuatan ulang dan cache lintas domain. Surat dan BMD memerlukan CSS portal. Lima aplikasi lainnya menyertakan salinan lokal.
+- [ ] Setelah kuota dan izin rilis dipastikan, periksa urutan publikasi CSS, kerangka dan templat pada delapan Pages. Bandingkan transisi klien lama dan cache CDN pada domain aktif dengan hasil revalidasi HTTP lokal di PROGRESS.md. Surat dan BMD memerlukan CSS portal. Lima aplikasi lainnya menyertakan salinan lokal.
 - [ ] Verifikasi kedua cakupan tema melalui Belutmetik pada lingkungan penerimaan, termasuk perubahan sementara, pengembalian nilai awal dan pemeriksaan bahwa dokumen cetak tetap identik.
 
 ## 4. Infrastruktur, kuota dan cadangan
