@@ -35,8 +35,8 @@ export async function renderVisiMisi({ area, status, edit, call, el, field }) {
   const preview = el(area, 'article');
   tampil(preview, data);
   const konfirmasi = field(f, 'Saya telah memeriksa pratinjau naskah resmi', 'konfirmasi', 'checkbox');
-  const draf = el(f, 'button', 'Simpan draf', { className:'a', type: 'button' });
-  const terbit = el(f, 'button', 'Terbitkan ke website', { className:'a', type: 'button' });
+  const draf = el(f, 'button', 'Simpan draf', { className:'a', aksi:'utama', type: 'button' });
+  const terbit = el(f, 'button', 'Terbitkan ke website', { className:'a', aksi:'utama', type: 'button' });
   const msg = el(f, 'p', '', { role: 'alert' });
   let retry;
   function nilai() { return validasiVisiMisi({ visi: visi.value, misi: misi.value.split(/\r?\n/).filter(x => x.trim()) }); }
