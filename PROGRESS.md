@@ -13,8 +13,12 @@ Pembaruan: 27 Desember 2026 (WIB).
 - Pembenahan ringkasan Belutmetik: kartu statistik, daftar aktivitas, navigasi tunggal, formulir login terpusat.
 - Konsolidasi gaya layar Belutmetik ke web/panel-ui.css; tema tetap melalui web/tema-bersama.css dengan cakupan Website dan Aplikasi terpisah.
 - Kontrak tombol utama, sekunder, hapus dan nonaktif lintas panel, termasuk adaptor kelas lama Surat/BMD serta kelas aksi dinamis Humas, Layanan, BOS dan Mutu.
-- Perubahan CSS/JS terakhir sampai 51aa85d belum diverifikasi melalui CI dan browser produksi. Jangan menganggap seluruh override lokal telah dihapus.
+- Perubahan CSS/JS terakhir sampai 63c5486 belum diverifikasi melalui CI dan browser produksi. Jangan menganggap seluruh override lokal telah dihapus.
 - Integrasi Penjaga e-Rapor perlu pemeriksaan terpisah. Jangan mengubah status e-Rapor dalam audit visual.
+
+## Tugas prioritas baru
+- Audit menyeluruh CSS lokal pada seluruh portal dan tujuh panel, termasuk CSS inline/JavaScript/Tailwind, cascade, specificity, komponen dinamis dan hasil computed style. Pindahkan aturan umum ke sumber pusat dan pertahankan pengecualian domain/cetak. Kriteria penerimaan lengkap di ROADMAP.md.
+- Status peran telah dipindahkan ke menu akun melalui panel.js bersama; perubahan belum diterbitkan dan diuji visual.
 
 ## Berikutnya
 1. Uji build dan terbitkan aset CSS pusat serta frontend yang mengalami perubahan struktur/kelas.
