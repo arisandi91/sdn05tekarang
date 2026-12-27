@@ -37,6 +37,35 @@ for app in web surat bmd belutmetik humas bos mutu layanan; do
   test -s "dist/$app/index.html"
 done
 
+# CSS kompatibel dengan JS rilis selalu tersedia pada origin aplikasi.
+# Salinan dasar dihasilkan dari sumber yang sama, bukan CSS lokal yang diedit.
+node --input-type=module <<'JS'
+import {readFile,writeFile,copyFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const assets=['tema-bersama.css','panel-ui.css','panel.js'];
+const hash=createHash('sha256');
+for(const name of assets) hash.update(await readFile('web/'+name));
+const v=hash.digest('hex').slice(0,16);
+for(const app of ['belutmetik','humas','surat','bmd','bos','mutu','layanan']){
+  const dir='dist/'+app+'/';
+  for(const name of assets) await copyFile('web/'+name,dir+name);
+  for(const file of app==='layanan'?['index.html','petugas.html']:['index.html']){
+    let html=await readFile(dir+file,'utf8');
+    for(const name of assets.slice(0,2)){
+      const pattern=new RegExp('<link\\b[^>]*href="(?:https://sdn05tekarang\\.sch\\.id/)?'+name.replace('.','\\.')+'(?:\\?[^"]*)?"[^>]*>','gi');
+      const matches=html.match(pattern);
+      if(!matches?.length) throw Error(app+'/'+file+' missing '+name);
+      html=html.replace(pattern, '');
+      // Local baseline first, central stylesheet second: central changes remain effective.
+    }
+    const links=assets.slice(0,2).map(name=>'<link rel="stylesheet" href="'+name+'?v='+v+'"><link rel="stylesheet" href="https://sdn05tekarang.sch.id/'+name+'?v='+v+'">').join('\n');
+    html=html.replace(/<\/head>/i,links+'\n</head>');
+    html=html.replace(/(<script\b[^>]*src=")(?:https:\/\/sdn05tekarang\.sch\.id\/)?panel\.js(?:\?[^"]*)?(")/g,'$1panel.js?v='+v+'$2');
+    await writeFile(dir+file,html);
+  }
+}
+JS
+
 printf 'Delapan proyek Pages berhasil dibangun.\n'
 
 node worker/paket-rilis.mjs
