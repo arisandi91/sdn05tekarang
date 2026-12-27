@@ -86,7 +86,7 @@
         tambah(section, 'p', text);
         return section;
       };
-      const aksi = (parent, label, peran = 'pendukung') => {
+      const aksi = (parent, label, peran) => {
         const b = tambah(parent, 'button', label);
         b.type = 'button';
         b.className = 'pusat-aksi';
@@ -102,7 +102,7 @@
         select.value = filter.scope || '';
         const filterAksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
         filterAksi.value = filter.aksi || '';
-        tambah(form, 'button', 'Terapkan').type = 'submit';
+        const terapkan=tambah(form, 'button', 'Terapkan');terapkan.type='submit';terapkan.dataset.aksi='utama';
         form.onsubmit = (e) => {
           e.preventDefault();
           filter = { scope: select.value, aksi: filterAksi.value.trim() };
@@ -111,7 +111,7 @@
         if (!r.data.length) tulis('Belum ada aktivitas tercatat.');
         daftar(r.data.map(x => [nama[x.scope] || x.scope, [waktu(x.ms), x.aktor, x.aksi, x.hasil].join(' · ')]));
         if (r.data.length === 25)
-          aksi(area, 'Lebih lama').onclick = () => {
+          aksi(area, 'Lebih lama', 'pendukung').onclick = () => {
             filter.sebelum = r.data.at(-1).id;
             buka(i, btn);
           };
@@ -163,7 +163,7 @@
       }
       if (i === 1) {
         daftar(r.aplikasi.map(x => [nama[x.scope] || x.scope, 'Aktivitas terakhir: ' + waktu(x.ms) + ' · Sesi berlaku: ' + x.sesi]));
-        aksi(area, 'Unduh ringkasan').onclick = () =>
+        aksi(area, 'Unduh ringkasan', 'pendukung').onclick = () =>
           unduh(
             r.aplikasi.map(({ scope, ms, sesi }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi })),
             'pemantauan.json',
@@ -239,7 +239,7 @@
         }
       }
       if (i === 6) {
-        const ekspor = aksi(area, 'Unduh cadangan BMD saat ini');
+        const ekspor = aksi(area, 'Unduh cadangan BMD saat ini', 'pendukung');
         ekspor.onclick = async () => {
           if (!confirm('Berkas berisi data internal. Simpan hanya di penyimpanan privat sekolah. Lanjutkan?'))
             return;

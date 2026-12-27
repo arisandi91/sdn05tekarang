@@ -9,7 +9,7 @@
     es_atur: ['Pengaturan sistem', [['Value', 'Isi']]]
   };
   const buat = (tag, props = {}) => Object.assign(document.createElement(tag), props);
-  const btn = (label, fn) => buat('button', {type:'button', className:label==='Hapus'?'btn-hapus':label==='Tambah'?'a':'btn-ubah',textContent:label,onclick:fn});
+  const btn = (label, peran, fn) => {const b=buat('button',{type:'button',textContent:label,onclick:fn});if(peran)b.dataset.aksi=peran;return b;};
   let isi = {};
   const views = {};
   async function kirim(data) {
@@ -23,7 +23,7 @@
     Object.values(views).forEach(v=>v.render());
   }
   function panel(nama,label,keys) {
-    const tombol = btn(label, async()=>{
+    const tombol = btn(label, null, async()=>{
       pilihTab(nama);
       tampilLoading(true,'Memuat data...');
       try { await muat(); } catch(e) { tampilAlert(e.message,'error'); }
@@ -39,7 +39,7 @@
     nav.setAttribute('aria-label','Kategori data master');
     const items=keys.map(k=>{
       const content=bagian(k);
-      const button=btn(k==='es_kamus'?'Jenis Surat & Template':'Guru & Tendik',()=>pilih(k));
+      const button=btn(k==='es_kamus'?'Jenis Surat & Template':'Guru & Tendik',null,()=>pilih(k));
       nav.append(button);
       return {k,content,button};
     });
@@ -63,7 +63,7 @@
     const cari=buat('input',{className:'input-baku max-w-xs text-xs',placeholder:'Cari data...'});
     cari.setAttribute('aria-label','Cari '+judul);
     header.append(cari);
-    if(master&&tabel!=='es_pegawai')header.append(btn('Tambah',()=>edit(null)));
+    if(master&&tabel!=='es_pegawai')header.append(btn('Tambah','utama',()=>edit(null)));
     box.append(header);
     if(tabel==='es_atur'){const note=buat('p',{className:'text-xs text-slate-600',textContent:'Nama, NIP dan pangkat kepala sekolah mengikuti master personel aktif di Belutmetik.'});box.append(note);}
     const form=buat('form',{className:'border border-slate-200 rounded-xl p-4 space-y-3',hidden:true});
@@ -79,7 +79,7 @@
       l.append(el);form.append(l);
     }
     const actions=buat('div',{className:'flex gap-2'});
-    actions.append(buat('button',{type:'submit',className:'bg-tema text-white font-bold text-sm px-4 py-2 rounded-xl',textContent:'Simpan'}),btn('Batal',()=>{form.hidden=true;}));
+    const simpan=buat('button',{type:'submit',className:'bg-tema text-white font-bold text-sm px-4 py-2 rounded-xl',textContent:'Simpan'});simpan.dataset.aksi='utama';actions.append(simpan,btn('Batal','sekunder',()=>{form.hidden=true;}));
     form.append(actions);box.append(form);
     const scroll=buat('div',{className:'overflow-x-auto'});
     const table=buat('table',{className:'w-full text-left border-collapse text-xs'});
@@ -115,8 +115,8 @@
         const row=buat('tr',{className:'hover:bg-slate-50'});
         for(const [k] of fields)row.append(buat('td',{className:'py-3 px-3',textContent:String(r[k]??'')}));
         const cell=buat('td',{className:'py-3 px-3 whitespace-nowrap'});
-        if(tabel==='es_pegawai'){const a=buat('a',{href:'https://sdn05tekarang.sch.id/belutmetik.html',textContent:'Kelola di Belutmetik'});cell.append(a);}else cell.append(btn('Edit',()=>edit(r)));
-        if(master&&tabel!=='es_pegawai')cell.append(btn('Hapus',()=>{if(confirm('Hapus '+(r.Nama_Jenis_Surat||r.Nama_Lengkap)+'?'))jalankan({action:'es_master_hapus',id:r.id});}));
+        if(tabel==='es_pegawai'){const a=buat('a',{href:'https://sdn05tekarang.sch.id/belutmetik.html',textContent:'Kelola di Belutmetik'});cell.append(a);}else cell.append(btn('Edit','sekunder',()=>edit(r)));
+        if(master&&tabel!=='es_pegawai')cell.append(btn('Hapus','hapus',()=>{if(confirm('Hapus '+(r.Nama_Jenis_Surat||r.Nama_Lengkap)+'?'))jalankan({action:'es_master_hapus',id:r.id});}));
         row.append(cell);tbody.append(row);
       }
     }

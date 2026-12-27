@@ -230,13 +230,13 @@ input[type="checkbox"] {
   justify-content: center;
   gap: 8px;
   margin-top: 20px;
-  padding: 13px 22px;
+  padding: 10px 16px;
   border: none;
   border-radius: 12px;
   background: linear-gradient(135deg, var(--merah) 0%, var(--merah-gelap) 100%);
   color: var(--putih);
   font-family: inherit;
-  font-size: 0.96rem;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
   box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
@@ -246,26 +246,6 @@ input[type="checkbox"] {
 .btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(185, 28, 28, 0.3);
-}
-
-.btn.kecil {
-  align-self: flex-start;
-  margin-top: 8px;
-  padding: 7px 14px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  border-radius: 9px;
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #cbd5e1;
-  box-shadow: none;
-}
-
-.btn.kecil:hover {
-  background: var(--merah-lembut);
-  color: var(--merah);
-  border-color: var(--merah-garis);
-  box-shadow: none;
 }
 
 #pesan {
@@ -316,7 +296,7 @@ body{--tema:var(--warna-utama,#b91c1c);--tema-gelap:var(--warna-gelap,#991b1b);-
 .kartu{border-radius:12px;box-shadow:0 4px 20px #0f172a08}
 h1{font-family:inherit;font-weight:750;letter-spacing:-.025em}h1::after{display:none}
 input[type="text"],input[type="email"],input[type="tel"],input[type="number"],input[type="date"],input[type="password"],input:not([type]),select,textarea{border-radius:var(--panel-radius);min-height:var(--panel-tinggi-kontrol);font-size:16px}
-.btn{border-radius:var(--panel-radius);min-height:var(--panel-tinggi-kontrol)}.btn.kecil{border-radius:6px;min-height:36px}
+.btn{border-radius:var(--panel-radius);min-height:var(--panel-tinggi-kontrol)}
 .opsi-survei label,.grup-radio label{border-radius:8px}
 a:focus-visible,button:focus-visible{outline-color:var(--warna-utama,#b91c1c)}
 @media(max-width:600px){.kartu{border-radius:0;box-shadow:none}}
