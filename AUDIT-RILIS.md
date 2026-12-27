@@ -29,3 +29,8 @@ CI #164 (52138478191) dan #165 (52138839758) lulus. CI terhadap HEAD terakhir te
 1. Tinjau dan setujui commit kandidat PR #14 hanya setelah CI final sukses.
 2. Persetujuan merge tidak berarti persetujuan deployment Worker maupun Pages.
 3. Sebelum rilis, periksa kuota, titik pemulihan, inventaris dan konfigurasi Turnstile; jadwalkan uji penerimaan dengan pemilik, gunakan dokumen asli hanya secara privat. Ikuti operasional/PANDUAN-RILIS.md. Bila perlu, mintakan keputusan pemilik mengenai rekonsiliasi Surat/Google dan pengganti survei lama. Jangan melakukan transaksi palsu di produksi.
+
+## Adendum 28 Desember — paket #15–18
+PR #14 telah dirilis pada 47de7e7 (8 Pages Direct Upload, Worker aktif). PR #15 dan #16 telah merge dengan CI #173/#174 sukses. PR #17 memperketat konflik impor dan privasi media; PR #18 menambahkan marker commit dan verifikasi GET. Lihat PROGRESS.md untuk rincian dan bukti.
+
+Gerbang residual: penerimaan akun asli tiap peran, Turnstile dan Google, pengujian PDF.js RKAS asli di browser, Buku Pembantu Rincian Objek Belanja/Rapor PBD asli, data BMD asli dan cetak Surat, maklumat yang belum disahkan, serta keputusan memindahkan survei lama setelah SKM aktif teruji. Tidak ada klaim bahwa semua ini lulus. Tidak melakukan transaksi palsu, publikasi tanpa izin atau penghapusan data untuk mengejar target launching.

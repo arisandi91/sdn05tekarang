@@ -4,7 +4,7 @@ Panduan operasional, bukan persetujuan atau bukti deployment. Ikuti AGENTS.md, S
 
 ## Gerbang wajib
 - HEAD kandidat dan CI final sukses; tinjau diff PR kandidat terkini, audit fitur/keamanan/bahasa yang masih terbuka.
-- Kuota Worker aktual aman; jangan mengakses endpoint produksi sebelum 27 Desember 2026 pukul 07.00 WIB. Tidak menaikkan paket.
+- Kuota Worker aktual aman. Pertahankan Workers Free; jangan mengaktifkan produk berbayar. Batasi smoke produksi pada GET yang diperlukan.
 - Pastikan titik pemulihan D1 masih berlaku, inventaris R2 terbaru dan dokumen Google asli tersedia. Sesuai keputusan pemilik 27 Desember 2026, cadangan independen dan uji pemulihan terpisah dijadwalkan setelah rilis; risiko residual tetap ada.
 - Persetujuan rilis pemilik. Jangan menyimpan secret, token, dokumen sekolah atau dump SQL ke Git.
 
@@ -18,7 +18,7 @@ Jalankan `bash operasional/build-rilis.sh` dari checkout bersih pada commit kand
 4. Unggah versi Worker baru tanpa mengaktifkan traffic bila API mendukung version upload. Validasi metadata, nama modul, binding, secret tetap tersedia. Aktifkan versi kandidat hanya setelah gerbang terpenuhi. Kandidat PR #14 mengubah kontrak simpan/pelacakan publik (Turnstile, UUID) dan admin_update (versi baris). Siapkan delapan Pages dari SHA yang sama; lakukan rilis portal/Belutmetik/Layanan dan Worker dalam jendela pemeliharaan terkoordinasi. Verifikasi hostname dan action Turnstile, refresh paksa klien lama, serta akses privat tanda tangan. Klien lama harus gagal tertutup, bukan melewati verifikasi. Jangan mengembalikan Worker lama secara otomatis karena akan membuka kembali jalur yang diperketat. Hentikan bila gagal; keputusan rollback memerlukan penilaian keamanan/data.
 5. Alihkan root dan build tiga proyek Pages lama ke root repositori, perintah build bersama, output dist/web, dist/surat, dist/bmd. Pertahankan salinan esurat/ dalam Git.
 6. Rilis delapan Pages dari SHA main yang sama secara terkontrol; jangan mengaktifkan otomatis dan sekaligus memicu deployment manual ganda. Dahulukan portal dan Belutmetik, lalu aplikasi lain. Periksa status build/deployment, custom domain, HTTPS, CSS fallback, login/pindah, izin, data dan cetak. Tidak membuat transaksi atau survei palsu di produksi.
-7. Setelah penerimaan, aktifkan deployment produksi otomatis dari main dengan preview nonaktif untuk menghemat build. Catat konfigurasi dan deployment baru. Jangan hapus jalur lama sebelum pengganti terbukti bekerja.
+7. Pertahankan deployment otomatis produksi dan preview dalam keadaan nonaktif. Gunakan Direct Upload dari build GitHub yang telah diverifikasi; jangan mengulang build Cloudflare. Catat konfigurasi dan deployment baru. Jangan hapus jalur lama sebelum pengganti terbukti bekerja.
 
 ## Titik rollback yang teridentifikasi
 Snapshot metadata sebelum rilis, 27 Desember 2026 WIB. Verifikasi ulang sesaat sebelum perubahan.
@@ -32,3 +32,10 @@ Ketiga Pages lama pada commit 8aa148a4bc5bfa50bbd5a93527e6e05ee0336ebb, auto pro
 
 ## Jika gagal
 Hentikan batch dan deployment otomatis; jangan terus mengulang. Rollback frontend yang telah berubah ke deployment sebelumnya; pulihkan konfigurasi build bila perlu. Lima proyek baru tanpa versi lama tidak memiliki target rollback: jangan menghapus proyek/domain secara otomatis, hentikan rilis dan gunakan jalur lama yang masih tersedia. Rollback Worker ke versi aktif sebelumnya hanya setelah menilai kompatibilitas data terbaru. Skema aditif D1 tidak dibalik otomatis. Restore data membutuhkan persetujuan tersendiri dan rekonsiliasi perubahan sah. Verifikasi ulang hasil rollback; catat kendala aktual. Prosedur rollback ini belum diuji terhadap produksi.
+
+## Direct Upload dan verifikasi 28 Desember 2026
+- Persetujuan pemilik: merge PR #15; PR #16–18 boleh merge dan rilis setelah pengujian lulus, tanpa konfirmasi ulang. Tidak termasuk pengeluaran biaya, penghapusan data, reset, atau penerbitan dokumen/survei tanpa kewenangan.
+- Build sekali dari SHA main yang identik dengan kandidat CI. Pada cabang staging, perubahan hanya workflow pengemasan; ekspor SDN05_RELEASE_SHA dengan SHA sumber asli. Jalankan build-rilis.sh lalu manifest-pages.mjs dengan PAGES_HASH_DIR berisi @noble/hashes@1.8.0 dan mime-types@2.1.35 yang dipasang tanpa skrip. Manifest mencatat SHA-256 dan hash Pages; unggah aset yang kurang saja, cek kembali hingga nol, sertakan _headers sebagai multipart khusus. Jangan commit artefak staging ke main.
+- Unggah kandidat Worker tanpa trafik, pertahankan binding dan compatibility flags. Ambil titik pemulihan D1 dan catat canonical deployment lama. Setelah delapan Pages aktif pada SHA yang sama, aktifkan Worker kandidat. Periksa marker rilis.json, HTML, konfigurasi Turnstile, tema, data portal, transparansi dan SKM dengan node operasional/smoke-produksi.mjs --baca-produksi SHA. Tidak melakukan POST, login sintetis, atau memuat data pribadi dalam log. Bila akses jaringan gagal, catat sebagai belum teruji, bukan sukses.
+- Titik rollback sebelum rilis lanjutan: Pages seluruhnya 47de7e7 melalui Direct Upload; Worker deployment d18541bf-e500-4993-bc09-fdc0f80d1a87, versi 5d95a293-59b8-4365-b1d4-c7d260782015. Verifikasi metadata lagi saat rilis.
+- UAT pengguna asli masih terpisah dari CI/smoke GET. Periksa login dan pindah aplikasi tiap peran, impor dokumen asli secara privat, cetak resmi, Google dan Turnstile. Jangan mengaktifkan SKM atau menghapus survei lama sebelum pengganti diterima. Cadangan independen ditunda sesuai keputusan pemilik.

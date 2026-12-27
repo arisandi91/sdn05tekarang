@@ -66,6 +66,15 @@ for(const app of ['belutmetik','humas','surat','bmd','bos','mutu','layanan']){
 }
 JS
 
+# Marker publik hanya berisi identitas aplikasi dan commit (bukan kredensial).
+export SDN05_RELEASE_SHA="${SDN05_RELEASE_SHA:-$(git rev-parse HEAD)}"
+node --input-type=module <<'JS'
+import {writeFile} from 'node:fs/promises';
+const sha=process.env.SDN05_RELEASE_SHA;
+if(!/^[a-f0-9]{40}$/.test(sha))throw Error('SHA rilis tidak valid.');
+for(const aplikasi of ['web','belutmetik','humas','layanan','surat','bmd','bos','mutu'])
+ await writeFile('dist/'+aplikasi+'/rilis.json',JSON.stringify({aplikasi,commit:sha})+'\n');
+JS
 printf 'Delapan proyek Pages berhasil dibangun.\n'
 
 node worker/paket-rilis.mjs

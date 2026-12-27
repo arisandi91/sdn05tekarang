@@ -1,6 +1,6 @@
 # Roadmap aktif SDN 05 Tekarang
 
-Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai disimpan di PROGRESS.md dan riwayat Git; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Roadmap lama tersedia pada revisi sebelum penyederhanaan ini. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap. Lihat AUDIT-RILIS.md untuk matriks bukti lokal, temuan residual dan gerbang persetujuan PR #14; jangan anggap bukti simulasi sebagai penerimaan produksi.
+Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai disimpan di PROGRESS.md dan riwayat Git; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Roadmap lama tersedia pada revisi sebelum penyederhanaan ini. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap. Lihat AUDIT-RILIS.md dan PROGRESS.md untuk bukti lokal dan residual. PR #15–16 sudah merge setelah CI; #17–18 melengkapi integritas dan rilis. Jangan anggap bukti simulasi sebagai penerimaan produksi.
 
 ## 1. Keamanan dan integritas data
 - [ ] Tinjau sisa jalur mutasi, autentikasi, pemulihan, revokasi, expiry, rate limit, bypass, retry/idempotensi dan kegagalan parsial. Gunakan bukti CI yang sudah ada; tambah tes hanya untuk celah yang belum tercakup.
@@ -29,7 +29,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 ## 4. Infrastruktur, kuota dan cadangan
 - [ ] Tinjau kompatibilitas Worker aktif dan kandidat rollback; konfigurasi root/build delapan Pages sudah diterapkan.
 - [ ] Terbitkan pembaruan UI secara terkoordinasi; deployment awal delapan Pages telah berhasil. CORS domain resmi telah lulus CI 51983431239.
-- [ ] Periksa kembali kuota menjelang rilis dan verifikasi status biaya. Penggunaan Worker sudah diperiksa pada 27 Desember 2026. API subscriptions menolak izin billing:read. Paket zona Free Website bukan bukti kuota Worker atau tagihan akun. Jangan menaikkan paket.
+- [ ] Periksa kembali kuota menjelang rilis dan verifikasi status biaya. Workers Free dikonfirmasi lewat dasbor pemilik; deployment otomatis nonaktif. Periksa pemakaian aktual, gunakan Direct Upload, jangan menaikkan paket.
 - [ ] Pastikan titik pemulihan D1 masih berlaku, inventaris R2 dan dokumen Google asli tersedia sebelum rilis.
 - [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
 
