@@ -118,7 +118,7 @@ def route(r):
                 },
                 "akun": 3,
                 "aduan": 2,
-                "aplikasi": ([{"scope": k, "versi": 0, "sesi": i % 3, "ms": 1798354800000} for i,k in enumerate(apps[1:])] if preview else [{"scope": "mutu", "versi": 0, "sesi": 1}]),
+                "aplikasi": ([{"scope": "esurat" if k == "surat" else k, "versi": 0, "sesi": i % 3, "ms": 1798354800000} for i,k in enumerate(apps[1:])] if preview else [{"scope": "mutu", "versi": 0, "sesi": 1}]),
                 "barang": [],
                 "rev": 0,
                 "ttd": {"pegawai": []},
@@ -374,11 +374,17 @@ with sync_playwright() as p:
                         assert page.locator(".pusat-metrik").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width == 390 else (4 if width == 1366 and scale == 1 else 2))
                     if i == 0:
                         screenshot(app, "ringkasan", width, scale)
-                    if app == "humas" and b.inner_text().strip() == "Berita":
+                    if app == "humas" and b.inner_text().strip() == "Berita" and preview:
+                        page.locator(".pn-entri").first.wait_for()
+                        assert page.locator(".pn-entri").count() == 3
+                        assert page.locator(".pn-entri").first.evaluate("e=>e.getBoundingClientRect().height") < (120 if width == 1366 and scale == 1 else 210)
                         screenshot(app, "daftar-berita", width, scale)
                     if app == "humas" and page.get_by_text("Tambah", exact=True).count():
                         page.get_by_text("Tambah", exact=True).first.click()
                         if b.inner_text().strip() == "Berita":
+                            if preview:
+                                assert page.locator(".pn-isi form").evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('.pn-entri'))&4)")
+                                assert page.locator(".pn-isi form").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (1 if width == 390 else 2)
                             screenshot(app, "form-berita", width, scale)
                         page.locator(".pn-isi form label").first.evaluate(
                             "e=>e.prepend('Keterangan panjang '.repeat(16))"
@@ -418,6 +424,8 @@ with sync_playwright() as p:
                 assert page.locator("#uji-komponen tbody tr:visible").count() == 2, "paginasi"
                 check(app + " aksi")
                 page.locator("#uji-komponen").evaluate("e=>e.remove()")
+                if app == "surat":
+                    assert "undefined" not in page.locator("#pratinjau-nomor-surat").text_content()
                 if app in ("bmd", "surat"):
                     page.evaluate("tampilPemantau({Barang: 17})")
                     assert page.locator("#pn-laporan").is_visible()
