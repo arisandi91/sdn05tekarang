@@ -27,7 +27,7 @@ with sync_playwright() as p:
     page.evaluate("sessionStorage.sdn05_admin_session='uji'")
     page.reload()
     assert not errors,errors
-    expect(page.locator(".pn-isi")).to_contain_text("3 akun pegawai")
+    expect(page.locator(".pusat-metrik-kartu",has_text="Akun pegawai").locator("strong")).to_have_text("3")
     for i in range(8):
         b=page.locator("#dash .pn-menu button").nth(i)
         expect(b.locator('svg')).to_have_count(1)

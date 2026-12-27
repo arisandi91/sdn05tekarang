@@ -17,13 +17,13 @@
   }
   const font=make(make(grid,'label','Font'),'select');font.name='font';for(const f of Object.keys(fonts))make(font,'option',f).value=f;font.value=data.tema.font;controls.font=font;
   const radius=make(make(grid,'label','Sudut kontrol (px)'),'input');radius.type='number';radius.name='radius';radius.min=4;radius.max=24;radius.required=true;radius.value=data.tema.radius;controls.radius=radius;
-  const preview=make(form,'div');preview.style.cssText='margin:16px 0;border:1px solid #cbd5e1;overflow:hidden';
-  const header=make(preview,'div',scope==='website'?'SDN 05 Tekarang · Pratinjau website':'Belutmetik · Pratinjau aplikasi');header.style.cssText='padding:12px;color:white;font-weight:700';
-  const row=make(preview,'div');row.style.cssText='display:flex;min-height:110px';
-  const side=make(row,'div',scope==='website'?'Beranda · Profil · Berita':'Ringkasan · Data · Laporan');side.style.cssText='width:38%;padding:12px;color:white;font-weight:700;overflow-wrap:anywhere';if(scope==='website'){row.style.flexDirection='column';side.style.width='100%'}
-  const main=make(row,'div');main.style.cssText='flex:1;min-width:0;padding:12px;color:#1e293b';
-  const card=make(main,'div','Ringkasan');card.style.cssText='padding:10px;background:white;border:1px solid';
-  const sample=make(card,'span','Contoh tombol');sample.style.cssText='display:block;padding:7px;color:white;margin-top:6px;text-align:center';
+  const preview=make(form,'div');preview.className='pn-contoh';
+  const header=make(preview,'div',scope==='website'?'SDN 05 Tekarang · Pratinjau website':'Belutmetik · Pratinjau aplikasi');header.className='pn-contoh-atas';
+  const row=make(preview,'div');row.className='pn-contoh-baris';
+  const side=make(row,'div',scope==='website'?'Beranda · Profil · Berita':'Ringkasan · Data · Laporan');side.className='pn-contoh-menu';preview.dataset.cakupan=scope;
+  const main=make(row,'div');main.className='pn-contoh-isi';
+  const card=make(main,'div','Ringkasan');card.className='pn-contoh-kartu';
+  const sample=make(card,'span','Contoh tombol');sample.className='pn-contoh-tombol';
   function values(){return Object.fromEntries(Object.entries(controls).map(([k,v])=>[k,k==='radius'?Number(v.value):v.value]))}
   function previewNow(){const t=values();preview.style.fontFamily=fonts[t.font];preview.style.borderRadius=t.radius+'px';header.style.background=t.utama;header.style.borderBottom='3px solid '+t.aksen;side.style.background=t.gelap;main.style.background=t.latar;card.style.borderColor=t.garis;card.style.borderRadius=(t.radius+2)+'px';sample.style.background=t.utama;sample.style.borderRadius=t.radius+'px'}
   form.oninput=previewNow;previewNow();

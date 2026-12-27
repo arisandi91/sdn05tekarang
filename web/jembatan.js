@@ -18,12 +18,6 @@
       baris.textContent = label + ' — ' + nilai;
       main.append(baris);
     }
-    if (!document.getElementById('pn-batas')) {
-      const style = document.createElement('style');
-      style.id = 'pn-batas';
-      style.textContent = '.pn-sisi,.pn-ikon,nav,main.pn-pemantau > :not(#pn-laporan){display:none!important}';
-      document.head.append(style);
-    }
   };
   const scope = document.currentScript.dataset.scope;
   const params = new URLSearchParams(location.hash.slice(1));
