@@ -74,6 +74,19 @@
     @media(max-width:900px){#dash .pusat-panel .pusat-evaluasi,#dash #tab-sandi:not([hidden]){grid-template-columns:1fr}}
     @media(max-width:640px){#dash #akun-pilihan,#dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:390px){#dash #akun-pilihan{grid-template-columns:1fr}}
+
+    /* Kontrak aksi Belutmetik, termasuk kontrol yang dirender dinamis. */
+    #dash .panel-tab :is(button.btn,button.btn-ubah,button.btn-hapus,button.pusat-aksi,button[type=submit]){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;padding:10px 16px;border-radius:var(--ui-radius,10px);font:700 14px/1.35 var(--ui-font,system-ui,sans-serif);box-shadow:none;cursor:pointer}
+    #dash .panel-tab :is(button.btn,button.btn-ubah,button.btn-hapus)[hidden]{display:none!important}
+    #dash .panel-tab :is(button.btn,button.pusat-aksi,button[type=submit],#p-terbit){background:var(--warna-utama,#b91c1c)!important;color:#fff!important;border:1px solid var(--warna-gelap,#991b1b)!important}
+    #dash .panel-tab :is(button.btn,button.pusat-aksi,button[type=submit],#p-terbit):hover:not(:disabled){background:var(--warna-gelap,#991b1b)!important}
+    #dash .panel-tab :is(button.btn-ubah,#app-batal,#p-batal,#akun-batal,#profil-muat,#dp-preview,#tema-muat,#tema-form button[type=button],#profil-muat~* button[type=button].btn.kecil){background:#fff!important;color:#334155!important;border:1px solid #94a3b8!important}
+    #dash .panel-tab :is(button.btn-ubah,#app-batal,#p-batal,#akun-batal,#profil-muat,#dp-preview,#tema-muat,#tema-form button[type=button]):hover:not(:disabled){background:#e2e8f0!important;color:#0f172a!important}
+    #dash .panel-tab :is(button.btn-hapus){background:#fff!important;color:#991b1b!important;border:1px solid #dc2626!important}
+    #dash .panel-tab button.btn-hapus:hover:not(:disabled){background:#fee2e2!important}
+    #dash .panel-tab #p-terbit{background:var(--warna-utama,#b91c1c)!important;color:#fff!important;border-color:var(--warna-gelap,#991b1b)!important}
+    #dash .panel-tab :is(td, .tabel-admin) :is(button.btn-ubah,button.btn-hapus,button.btn.kecil){min-height:36px;padding:7px 11px;font-size:13px;margin:0 4px 4px 0}
+    #dash .panel-tab :is(button.btn,button.btn-ubah,button.btn-hapus,button.pusat-aksi,button[type=submit]):disabled{opacity:.48;cursor:not-allowed}
     @media(max-width:1200px){#dash .pusat-metrik{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:540px){#dash .pusat-metrik{grid-template-columns:1fr}#dash .pusat-aktivitas{padding:16px}}
   `;
