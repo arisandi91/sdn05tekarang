@@ -8,6 +8,7 @@
     'Keamanan dan Sesi',
     'Cadangan dan Pemulihan',
     'Kesehatan Sistem',
+    'Periode Administrasi',
   ];
   const nama = {
     humas: 'Kelola Humas',
@@ -162,17 +163,40 @@
         if (!r.aplikasi.length) tambah(panel, 'p', 'Belum ada aplikasi tercatat.');
       }
       if (i === 1) {
-        daftar(r.aplikasi.map(x => [nama[x.scope] || x.scope, 'Aktivitas terakhir: ' + waktu(x.ms) + ' · Sesi berlaku: ' + x.sesi]));
+        const label={berita:'Berita terbit',draf:'Draf berita',pengumuman:'Pengumuman',agenda:'Agenda',masuk:'Surat masuk',keluar:'Surat keluar',arsip:'Arsip digital',tertahan:'Nomor tertahan',aset:'Entri aset',tamu:'Buku tamu',aduanTerbuka:'Pengaduan terbuka',responsSKM:'Respons SKM',pagu:'Pagu',penerimaan:'Penerimaan',realisasi:'Realisasi',lengkap:'Kelengkapan',indikator:'Indikator'};
+        const tampil=v=>v==null?'Belum tersedia':typeof v==='number'?v.toLocaleString('id-ID'):String(v);
+        tulis('Diperiksa '+waktu(r.waktu)+' · Jumlah entri seluruh periode, kecuali laporan bertahun.');
+        for(const x of r.aplikasi){
+          const section=blok(nama[x.scope]||x.scope,'Aktivitas terakhir: '+waktu(x.ms)+' · Sesi berlaku: '+x.sesi);
+          const m=x.ringkasan||{};
+          for(const [k,v] of Object.entries(m))if(k!=='laporan')tambah(section,'p',(label[k]||k)+': '+tampil(v));
+          if(Array.isArray(m.laporan)){
+            if(!m.laporan.length)tambah(section,'p','Laporan belum tersedia.');
+            for(const item of m.laporan.slice(0,12)){
+              const rincian=Object.entries(item).filter(([k])=>!['periode','ms'].includes(k)).map(([k,v])=>(label[k]||k)+': '+tampil(v));
+              tambah(section,'p',item.periode+' · '+rincian.join(' · '));
+            }
+          }
+        }
         aksi(area, 'Unduh ringkasan', 'pendukung').onclick = () =>
           unduh(
-            r.aplikasi.map(({ scope, ms, sesi }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi })),
+            r.aplikasi.map(({ scope, ms, sesi,ringkasan }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi,ringkasan })),
             'pemantauan.json',
           );
       }
       if (i === 2) {
-        blok('Pengaduan diterima', String(r.aduan));
-        if (pending.length) daftar(pending.map(x => [nama[x.scope] || x.scope, x.catatan]));
-        else blok('Tindak lanjut', 'Tidak ada tindak lanjut terbuka.');
+        const daftarNotifikasi=r.notifikasi||[];
+        tulis(daftarNotifikasi.filter(n=>!n.dibaca).length+' notifikasi belum dibaca · diperiksa saat menu dibuka.');
+        if(!daftarNotifikasi.length)tulis('Tidak ada notifikasi terbuka.');
+        for(const n of daftarNotifikasi){
+          const section=blok(n.judul,n.detail);
+          if(n.dibaca)tambah(section,'p','Sudah dibaca');
+          else{
+            const b=aksi(section,'Tandai dibaca','pendukung');
+            const permintaan=crypto.randomUUID();
+            b.onclick=async()=>{b.disabled=true;try{await api('admin_notifikasi_baca',{kunci:n.kunci,versi:0,permintaan});await buka(i,btn);}catch(e){tambah(section,'p',e.message);b.disabled=false;}};
+          }
+        }
       }
       if (i === 3) {
         const grid = tambah(area, 'div', '');
@@ -185,6 +209,10 @@
           note.maxLength = 1000;
           note.required = true;
           note.value = x.catatan || '';
+          const field=(label,value,type,max)=>{const n=tambah(tambah(form,'label',label),'input','');n.type=type;n.value=value||'';if(max)n.maxLength=max;return n;};
+          const pj=field('Penanggung jawab',x.penanggungJawab,'text',180);
+          const tenggat=field('Tenggat',x.tenggat,'date');
+          const bukti=field('Bukti penyelesaian (referensi internal)',x.bukti,'text',500);
           const done = tambah(tambah(form, 'label', 'Selesai '), 'input', '');
           done.type = 'checkbox';
           done.checked = !!x.selesai;
@@ -192,6 +220,8 @@
           save.type = 'submit';
           save.dataset.aksi = 'utama';
           const status = tambah(form, 'p', '');
+          let permintaan=crypto.randomUUID();
+          form.oninput=()=>{permintaan=crypto.randomUUID();};
           form.onsubmit = async (e) => {
             e.preventDefault();
             save.disabled = true;
@@ -201,9 +231,10 @@
                 versi: x.versi,
                 catatan: note.value,
                 selesai: done.checked,
-                permintaan: crypto.randomUUID(),
+                penanggungJawab:pj.value,tenggat:tenggat.value,bukti:bukti.value,permintaan,
               });
               x.versi++;
+              permintaan=crypto.randomUUID();
               status.textContent = 'Evaluasi tersimpan.';
             } catch (err) {
               status.textContent = err.message;
@@ -261,7 +292,25 @@
         );
       if (i === 7) {
         blok('Worker dan D1', 'Worker merespons dan D1 dapat dibaca.');
-        daftar([['Kuota Worker', 'Belum diperiksa dari panel'], ['Penyimpanan R2', 'Belum diperiksa dari panel']]);
+        tulis('Waktu pemeriksaan: '+waktu(r.waktu));
+        daftar([['Kuota Worker', 'Belum diperiksa dari panel'], ['Penyimpanan R2', 'Belum diperiksa dari panel'], ['Google Drive', 'Belum diperiksa dari panel'], ['Domain aplikasi','Belum diperiksa dari panel']]);
+      }
+      if(i===8){
+        tulis('Tahun pelajaran, tahun anggaran dan tahun Rapor dikelola terpisah. Pengaturan ini tidak mengubah data atau periode laporan yang sudah tersimpan.');
+        const p=r.periode||{versi:0};
+        const f=tambah(area,'form','');f.className='pusat-blok';
+        const field=(label,value,type)=>{const n=tambah(tambah(f,'label',label),'input','');n.type=type;n.value=value??'';n.required=true;return n;};
+        const ta=field('Tahun pelajaran (contoh 2026/2027)',p.tahunAjaran,'text');
+        ta.pattern='20[0-9]{2}/20[0-9]{2}';
+        const semester=tambah(tambah(f,'label','Semester'),'select','');for(const n of [1,2])tambah(semester,'option',n===1?'Ganjil':'Genap').value=n;
+        semester.value=String(p.semester||1);
+        const bos=field('Tahun anggaran BOS',p.tahunBOS,'number'),rapor=field('Tahun Rapor Pendidikan',p.tahunRapor,'number');
+        for(const n of [bos,rapor]){n.min=2022;n.max=2100;n.step=1;}
+        const save=aksi(f,'Simpan periode','utama');save.type='submit';
+        const msg=tambah(f,'p','');msg.setAttribute('role','status');
+        let versi=p.versi||0,permintaan=crypto.randomUUID();
+        f.oninput=()=>{permintaan=crypto.randomUUID();};
+        f.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const hasil=await api('admin_periode',{tahunAjaran:ta.value,semester:Number(semester.value),tahunBOS:Number(bos.value),tahunRapor:Number(rapor.value),versi,permintaan});versi=hasil.versi;permintaan=crypto.randomUUID();msg.textContent='Periode tersimpan.';}catch(e){msg.textContent=e.message;}finally{save.disabled=false;}};
       }
     } catch (err) {
       if (id === seq) {
@@ -271,11 +320,11 @@
     }
   }
   judul.forEach((txt, i) => {
-    if ([0, 4, 6].includes(i))
-      tambah(menu, 'div', { 0: 'Utama', 4: 'Keamanan', 6: 'Sistem' }[i]).className = 'pn-kategori';
+    if ([0, 4, 6, 8].includes(i))
+      tambah(menu, 'div', { 0: 'Utama', 4: 'Keamanan', 6: 'Sistem', 8:'Data Induk' }[i]).className = 'pn-kategori';
     const b = tambah(menu, 'button', txt);
     b.className = 'tab-btn';
-    window.pnIkonMenu(b,['ringkas','pantau','notifikasi','evaluasi','log','keamanan','cadangan','kesehatan'][i]);
+    window.pnIkonMenu(b,['ringkas','pantau','notifikasi','evaluasi','log','keamanan','cadangan','kesehatan','kalender'][i]);
     b.onclick = () => buka(i, b);
   });
   tambah(menu, 'div', 'Data dan akses').className = 'pn-kategori';

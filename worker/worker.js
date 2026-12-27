@@ -386,7 +386,7 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
-  if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi'].includes(a))return pusat(db,b);
+  if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi','admin_periode','admin_notifikasi_baca'].includes(a))return pusat(db,b,await sha(b.password));
   if(a==='admin_profil_baca')return bacaProfil(db);
   if(a==='admin_profil_simpan')return simpanProfil(db,b,await sha(b.password));
   if(a==='admin_tema_baca')return bacaTema(db,b.scope);
