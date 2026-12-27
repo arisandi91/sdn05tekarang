@@ -2,10 +2,15 @@ import { ikm, periodeWIB, standar, validNilai } from '../layanan/skm.mjs';
 import { audit, penjagaMutasi } from './kendali.mjs';
 const gagal = (error) => ({ ok: false, error });
 const uuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
-const aktif = (e) => e.SKM_AKTIF === '1' && !!e.TURNSTILE_SITEKEY && !!e.TURNSTILE_SECRET;
+const siap=e=>!!e.TURNSTILE_SITEKEY&&!!e.TURNSTILE_SECRET;
+async function konfigurasi(e){
+ const r=await e.DB.prepare("SELECT versi,isi FROM versi_data WHERE scope='skm_config' AND objek='sekolah' ORDER BY versi DESC LIMIT 1").first();
+ const dibuka=r?JSON.parse(r.isi).dibuka===true:e.SKM_AKTIF==='1';
+ return {versi:r?.versi||0,dibuka,aktif:dibuka&&siap(e),siap:siap(e)};
+}
 const ambang = (e) => Math.max(10, Number.isSafeInteger(Number(e.SKM_MINIMUM)) ? Number(e.SKM_MINIMUM) : 10);
 export async function info(e) {
-  const dibuka = aktif(e);
+  const dibuka = (await konfigurasi(e)).aktif;
   const { results } = await e.DB.prepare(
     "SELECT objek,versi,ms,isi FROM versi_data WHERE scope='skm' ORDER BY objek DESC LIMIT 12",
   ).all();
@@ -23,7 +28,8 @@ export async function info(e) {
 }
 export async function kirim(e, b, sha) {
   const { layanan, nilai, id, perangkat, saran = '' } = b;
-  if (!aktif(e)) return gagal('Survei belum dibuka.');
+  const config=await konfigurasi(e);
+  if (!config.aktif) return gagal('Survei belum dibuka.');
   if (
     !Number.isInteger(layanan) ||
     layanan < 0 ||
@@ -50,9 +56,9 @@ export async function kirim(e, b, sha) {
     device = await sha('skm/' + perangkat),
     data = JSON.stringify(nilai);
   const x = await e.DB.prepare(
-    'INSERT OR IGNORE INTO respons_skm SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM respons_skm WHERE perangkat=? AND ms>? AND layanan=?)',
+    'INSERT OR IGNORE INTO respons_skm SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM respons_skm WHERE perangkat=? AND ms>? AND layanan=?) AND (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope=\'skm_config\' AND objek=\'sekolah\')=?',
   )
-    .bind(id, now, periode, layanan, data, saran.trim(), device, device, now - 600000, layanan)
+    .bind(id, now, periode, layanan, data, saran.trim(), device, device, now - 600000, layanan,config.versi)
     .run();
   if (
     x.meta.changes ||
@@ -67,6 +73,15 @@ export async function kirim(e, b, sha) {
 }
 export async function rekap(e, actor, b, digest) {
   const { periode } = b;
+  if(!actor?.layanan||b.scope!=='layanan')return gagal('Periksa hak akses.');
+  const db=e.DB;
+  if(b.action==='skm_atur'){
+    if(actor.layanan!==1||typeof b.dibuka!=='boolean'||b.konfirmasi!==true||!Number.isSafeInteger(b.versi)||b.versi<0||!uuid(b.permintaan)||b.dibuka&&!siap(e))return gagal('Periksa izin, verifikasi dan konfirmasi pengaturan.');
+    const izin=penjagaMutasi(actor,'layanan',digest),isi=JSON.stringify({dibuka:b.dibuka});
+    const [x]=await db.batch([db.prepare("INSERT OR IGNORE INTO versi_data SELECT 'skm_config','sekolah',?,?,?,?,? WHERE (SELECT COALESCE(MAX(versi),0) FROM versi_data WHERE scope='skm_config' AND objek='sekolah')=? AND "+izin.sql).bind(b.versi+1,Date.now(),actor.id,isi,b.permintaan,b.versi,...izin.args),audit(db,actor,'layanan','atur_skm','sekolah','berhasil',true)]);
+    if(x.meta.changes||await db.prepare("SELECT 1 FROM versi_data WHERE scope='skm_config' AND objek='sekolah' AND versi=? AND aktor=? AND isi=? AND permintaan=? AND "+izin.sql).bind(b.versi+1,actor.id,isi,b.permintaan,...izin.args).first())return {ok:true,konfigurasi:await konfigurasi(e)};
+    return gagal('Pengaturan berubah. Muat ulang.');
+  }
   if (
     !actor?.layanan ||
     b.scope !== 'layanan' ||
@@ -74,7 +89,20 @@ export async function rekap(e, actor, b, digest) {
     !/^20\d\d(-S[12])?$/.test(periode)
   )
     return gagal('Periksa hak akses dan periode.');
-  const db = e.DB;
+  const a=periode.length===4?periode+'-S1':periode, z=periode.length===4?periode+'-S2':periode;
+  if(b.action==='skm_respons'){
+    if(actor.layanan!==1)return gagal('Izin Pengelola diperlukan.');
+    const offset=Number.isSafeInteger(b.offset)&&b.offset>=0?b.offset:0;
+    const {results}=await db.prepare("SELECT r.id,r.ms,r.periode,r.layanan,r.nilai,r.saran,x.alasan FROM respons_skm r LEFT JOIN skm_pengecualian x ON x.id=r.id WHERE r.periode IN (?,?) ORDER BY r.ms DESC,r.id LIMIT 21 OFFSET ?").bind(a,z,offset).all();
+    return {ok:true,rows:results.slice(0,20).map(r=>({...r,nilai:JSON.parse(r.nilai)})),berikut:results.length>20};
+  }
+  if(b.action==='skm_kecualikan'){
+    if(actor.layanan!==1||b.konfirmasi!==true||!uuid(b.permintaan)||typeof b.id!=='string'||b.id.length>100||typeof b.alasan!=='string'||b.alasan.trim().length<10||b.alasan.length>500)return gagal('Alasan dan konfirmasi diperlukan.');
+    const izin=penjagaMutasi(actor,'layanan',digest),alasan=b.alasan.trim();
+    const [x]=await db.batch([db.prepare("INSERT OR IGNORE INTO skm_pengecualian SELECT r.id,r.periode,?,?,?,? FROM respons_skm r WHERE r.id=? AND r.periode IN (?,?) AND NOT EXISTS(SELECT 1 FROM versi_data v WHERE v.scope='skm' AND v.objek=r.periode) AND "+izin.sql).bind(alasan,actor.id,Date.now(),b.permintaan,b.id,a,z,...izin.args),audit(db,actor,'layanan','kecualikan_skm',b.id,'berhasil',true)]);
+    if(x.meta.changes||await db.prepare("SELECT 1 FROM skm_pengecualian WHERE id=? AND periode IN (?,?) AND aktor=? AND alasan=? AND permintaan=? AND "+izin.sql).bind(b.id,a,z,actor.id,alasan,b.permintaan,...izin.args).first())return {ok:true};
+    return gagal('Respons sudah dikecualikan, periode sudah terbit, atau izin berubah.');
+  }
   if (b.action === 'skm_tindak') {
     const { versi, catatan, permintaan } = b;
     if (
@@ -109,14 +137,14 @@ export async function rekap(e, actor, b, digest) {
     return { ok: true, versi: versi + 1 };
   }
   const { results } = await db
-    .prepare('SELECT nilai,layanan FROM respons_skm WHERE periode IN (?,?) LIMIT 10001')
-    .bind(periode.length === 4 ? periode + '-S1' : periode, periode.length === 4 ? periode + '-S2' : periode)
+    .prepare('SELECT r.nilai,r.layanan,x.id AS pengecualian FROM respons_skm r LEFT JOIN skm_pengecualian x ON x.id=r.id WHERE r.periode IN (?,?) LIMIT 10001')
+    .bind(a,z)
     .all();
   if (results.length > 10000) return gagal('Periode melebihi kapasitas laporan.');
-  const rows = results.map((x) => ({ ...x, nilai: JSON.parse(x.nilai) }));
+  const rows=results.filter(x=>!x.pengecualian).map(x=>({...x,nilai:JSON.parse(x.nilai)}));
+  const dikecualikan=results.length-rows.length;
   const hasil = ikm(rows);
   const layak =
-    aktif(e) &&
     periode.length === 7 &&
     periode < periodeWIB(Date.now()) &&
     !!hasil &&
@@ -125,7 +153,7 @@ export async function rekap(e, actor, b, digest) {
     return {
       ok: true,
       hasil,
-      layak,
+      layak,dikecualikan,konfigurasi:await konfigurasi(e),
       tindak:
         (await db
           .prepare(
@@ -135,14 +163,14 @@ export async function rekap(e, actor, b, digest) {
           .first()) || null,
       layanan: standar.map((s, i) => ({ nama: s[0], hasil: ikm(rows.filter((r) => r.layanan === i)) })),
     };
-  if (!layak || actor.layanan !== 1)
+  if (b.action!=='skm_terbit'||!layak || actor.layanan !== 1)
     return gagal('Publikasi membutuhkan izin Pengelola dan semester selesai dengan cukup respons.');
   const { jumlah, indeks, mutu, rata } = hasil;
   const izin=penjagaMutasi(actor,'layanan',digest);
   const [r] = await db.batch([
     db
-      .prepare("INSERT OR IGNORE INTO versi_data SELECT 'skm',?,1,?,?,?,? WHERE "+izin.sql+"")
-      .bind(periode, Date.now(), actor.id, JSON.stringify({ jumlah, indeks, mutu, rata }), periode,...izin.args),
+      .prepare("INSERT OR IGNORE INTO versi_data SELECT 'skm',?,1,?,?,?,? WHERE (SELECT count(*) FROM respons_skm WHERE periode=?)=? AND (SELECT count(*) FROM skm_pengecualian WHERE periode=?)=? AND "+izin.sql)
+      .bind(periode, Date.now(), actor.id, JSON.stringify({ jumlah, indeks, mutu, rata }), periode,periode,results.length,periode,dikecualikan,...izin.args),
     audit(db, actor, 'layanan', 'terbit_skm', periode, 'berhasil', true),
   ]);
   if(!r.meta.changes&&!(await db.prepare("SELECT 1 FROM versi_data WHERE scope='skm' AND objek=? AND "+izin.sql).bind(periode,...izin.args).first()))return gagal('Izin berubah. Masuk kembali.');

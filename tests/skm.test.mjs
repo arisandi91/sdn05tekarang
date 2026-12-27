@@ -72,3 +72,38 @@ test('tindak lanjut privat, versi dan ekspor agregat aman', async (t) => {
   assert.ok(csv.includes("'=1+1"));
   assert.ok(!csv.includes('Privat'));
 });
+
+test('Pengelola mengatur SKM dan mengecualikan respons tanpa mengubah nilai asli',async t=>{
+ const {call,sql,verify,env,login}=await sekolah(t);
+ env.TURNSTILE_SITEKEY='uji';
+ const pin=await login('layanan');
+ const base={scope:'layanan',pin};
+ const b={...base,action:'skm_atur',dibuka:true,versi:0,konfirmasi:true,permintaan:crypto.randomUUID()};
+ assert.equal((await call('skm_info')).aktif,false);
+ assert.equal((await call(b)).konfigurasi.aktif,true);
+ assert.equal((await call(b)).ok,true);
+ assert.equal((await call({...b,permintaan:crypto.randomUUID()})).ok,false);
+ verify('layanan','skm_kirim');
+ const id=crypto.randomUUID(),nilai=Array(9).fill(1);
+ const kirim={action:'skm_kirim',id,perangkat:crypto.randomUUID(),layanan:0,nilai,turnstile:'uji',saran:'Privat'};
+ assert.equal((await call(kirim)).ok,true);
+ sql.exec("UPDATE respons_skm SET periode='2025-S1'");
+ const periode='2025-S1',q={...base,periode};
+ const response=await call({...q,action:'skm_respons'});
+ assert.equal(response.rows[0].id,id);
+ assert.equal(response.rows[0].perangkat,undefined);
+ const x={...q,action:'skm_kecualikan',id,alasan:'Respons uji bukan pengguna layanan',konfirmasi:true,permintaan:crypto.randomUUID()};
+ assert.equal((await call({...x,alasan:''})).ok,false);
+ assert.equal((await call(x)).ok,true);
+ assert.equal((await call(x)).ok,true);
+ assert.equal(JSON.parse(sql.prepare('SELECT nilai FROM respons_skm WHERE id=?').get(id).nilai)[0],1);
+ const r=await call({...q,action:'skm_rekap'});
+ assert.equal(r.hasil,null);assert.equal(r.dikecualikan,1);
+ assert.equal(JSON.stringify(await call('skm_info')).includes('Privat'),false);
+ const tutup={...b,dibuka:false,versi:1,permintaan:crypto.randomUUID()};
+ assert.equal((await call(tutup)).konfigurasi.aktif,false);
+ verify('layanan','skm_kirim');assert.equal((await call({...kirim,id:crypto.randomUUID()})).ok,false);
+ sql.exec('UPDATE akun_pegawai SET layanan=2');
+ assert.equal((await call({...q,action:'skm_respons'})).ok,false);
+ assert.equal((await call({...b,versi:2,permintaan:crypto.randomUUID()})).ok,false);
+});

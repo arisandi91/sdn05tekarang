@@ -1,6 +1,6 @@
 # Progres pengembangan SDN 05 Tekarang
 
-Pembaruan: 27 Desember 2026 (WIB).
+Pembaruan: 28 Desember 2026 (WIB).
 
 ## Status
 - Ekosistem telah diterbitkan untuk pengujian internal, belum launching resmi.
@@ -63,3 +63,7 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 ## Audit lanjutan dan Modern Compact
 - PR #12 (a0c559a) menyelesaikan modul fungsi tombol; PR #13 (4aedf42) menggabungkan Modern Compact yang disetujui pemilik. Belum ada penerbitan UI terbaru.
 - PR #14 (audit/kesiapan-rilis) memperbaiki konflik Layanan lama, render teks/tautan aman, revokasi mutasi, verifikasi layanan publik, idempotensi, privasi tanda tangan, dan mempertahankan personel lama. CI #164 dan #165 sukses untuk tahap sebelumnya. CI HEAD final wajib sebelum persetujuan. Baca AUDIT-RILIS.md untuk hasil dan batas audit.
+
+## Rilis produksi 28 Desember 2026
+- PR #12–14 telah digabung; main 47de7e7 identik tree kandidat CI #171 (94 tes Node, build 8 Pages, browser/cetak lulus). Seluruh 8 canonical Pages sukses dengan SHA yang sama, melalui Direct Upload dari GitHub Actions 52146754242, tahap build Cloudflare idle. Worker 5d95a293-59b8-4365-b1d4-c7d260782015 aktif 100%, binding tetap; deployment otomatis Pages nonaktif. Workers Free dikonfirmasi pemilik; tidak ada upgrade.
+- Titik pemulihan D1 diperoleh sebelum rilis. Akses browser produksi dari lingkungan pengembangan terkendala DNS; penerimaan akun nyata tetap terbuka. Tidak ada reset/penghapusan data atau transaksi uji palsu di produksi.

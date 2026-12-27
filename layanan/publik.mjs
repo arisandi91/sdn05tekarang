@@ -105,5 +105,18 @@ async function buka() {
 // Standar tidak bergantung pada koneksi atau status penerimaan survei.
 add(q('standar'), 'h2', 'Informasi standar pelayanan');
 add(q('standar'), 'p', 'Acuan: SK Nomor 400.3.11/09/SDN.05/2026 tanggal 5 Januari 2026. Konfirmasi ketentuan yang berlaku kepada sekolah.');
-for (const [nama, waktu] of standar) add(q('standar'), 'p', nama + ' · Gratis · ' + waktu);
+const ringkas=[
+ ['Pemilik ijazah atau penerima kuasa membawa identitas, ijazah asli, formulir dan paling banyak 10 lembar fotokopi.','Petugas memeriksa persyaratan, memproses pengesahan dan menyerahkan hasil.','Fotokopi ijazah yang disahkan.'],
+ ['Bawa rapor asli serta fotokopi KK dan akta kelahiran untuk permohonan surat keterangan siswa aktif.','Sampaikan maksud permohonan; petugas memeriksa kelengkapan dan menyiapkan surat.','Surat keterangan.'],
+ ['Sampaikan permohonan kepada operator, data yang perlu diperbaiki dan dokumen pendukung.','Operator memeriksa, memvalidasi, memperbarui, menyinkronkan, lalu menyampaikan hasil.','Data Dapodik yang diperbarui sesuai ketentuan.'],
+ ['Surat permohonan pindah orang tua/wali, surat diterima dari sekolah tujuan, dan dokumen siswa.','Petugas memeriksa data dan menyiapkan rekomendasi pindah; sekolah menyerahkan dokumen dan menyinkronkan Dapodik.','Surat keterangan atau rekomendasi pindah.'],
+ ['Orang tua/wali membawa undangan pengambilan rapor.','Datang sesuai jadwal, tunjukkan undangan, verifikasi data dan terima rapor dari wali kelas.','Rapor hasil belajar.']
+];
+for (const [i,[nama,waktu]] of standar.entries()){
+ const d=add(q('standar'),'details');add(d,'summary',nama+' · Gratis · '+waktu);
+ for(const [j,label] of ['Persyaratan','Alur layanan','Produk layanan'].entries())add(d,'p',label+': '+ringkas[i][j]);
+}
+add(q('standar'),'p','Ringkasan informasi dari lampiran SK, bukan dokumen SOP atau maklumat baru. Konfirmasi kepada sekolah jika diperlukan.');
+add(q('standar'),'p','Menurut SK, tanggapan pengaduan paling lambat tiga hari kerja sejak pengaduan diterima. Gunakan kanal pengaduan sekolah atau kanal resmi yang tercantum dalam SK.');
+add(q('standar'),'p','Maklumat yang sudah ditandatangani belum tersedia di halaman ini.');
 buka().catch(() => (msg.textContent = 'Survei dan hasil IKM belum dapat dimuat. Silakan coba kembali.'));

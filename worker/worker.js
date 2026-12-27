@@ -371,7 +371,8 @@ async function aksi(b, asal) {
   const koreksi = Number(await setelan('hijriah') || 0);
   const urutTanggal = l => l.sort((x, y) => x.tanggal_mulai.localeCompare(y.tanggal_mulai));
   if (a === 'berita_list') {
-    const l = (await baris('berita')).filter(r => (r.status || 'Terbit').toLowerCase() === 'terbit');
+    const kini=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+    const l=(await baris('berita')).filter(r=>(r.status||'Terbit').toLowerCase()==='terbit'&&(!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal)||r.tanggal<=kini));
     return { ok: true, data: Number(b.limit) > 0 ? l.slice(0, Number(b.limit)) : l };
   }
   if (a === 'pengumuman_list') {
@@ -386,7 +387,7 @@ async function aksi(b, asal) {
   }
   if (a === 'slider_list') return {ok:true,data:await semua('SELECT id,judul,gambar,urutan FROM slider WHERE aktif=1 ORDER BY urutan,id LIMIT 5')};
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
-  if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi'].includes(a))return pusat(db,b);
+  if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi','admin_periode','admin_notifikasi_baca'].includes(a))return pusat(db,b,await sha(b.password));
   if(a==='admin_profil_baca')return bacaProfil(db);
   if(a==='admin_profil_simpan')return simpanProfil(db,b,await sha(b.password));
   if(a==='admin_tema_baca')return bacaTema(db,b.scope);
@@ -931,7 +932,7 @@ return {
         if(['simpan','lacak'].includes(a)&&!await verifikasiLayanan(b,a==='simpan'?'layanan_simpan':'layanan_lacak',req.headers.get('CF-Connecting-IP')))return out(gagal('Verifikasi keamanan diperlukan.'));
         if(a==='operasi_tanda_tangan'){const actor=b.scope==='layanan'?await akunPribadi(b.pin,'layanan'):null;return out(actor?.layanan===1?await bacaTandaTangan(b.tabel,b.id):gagal('Akses ditolak.'));}
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
-        if(a==='skm_rekap'||a==='skm_terbit'||a==='skm_tindak')return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
+        if(['skm_rekap','skm_terbit','skm_tindak','skm_atur','skm_respons','skm_kecualikan'].includes(a))return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
           const baru=[];
           const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:async(data,t)=>{

@@ -308,3 +308,9 @@ test('balapan penyimpanan Belutmetik mempertahankan perubahan lain dan membersih
   assert.equal(media.size,0);
   assert.equal(removed.length,1);
 });
+
+test('Berita terjadwal dan draf tidak keluar pada API publik; tanggal lama tetap terbaca',async t=>{
+ const {call,sql}=await sekolah(t);
+ sql.exec("INSERT INTO berita(id,judul,tanggal,status) VALUES('jadwal','Jadwal','2099-12-31','Terbit'),('draf','Draf','2020-01-01','Draf'),('lama','Lama','12/01/2020','Terbit'),('kini','Kini','2020-01-01','Terbit')");
+ assert.deepEqual((await call('berita_list')).data.map(x=>x.id),['kini','lama']);
+});

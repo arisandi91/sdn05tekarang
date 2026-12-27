@@ -89,11 +89,51 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
     const id = ++seq;
     box.replaceChildren();
     const periode = y.value + (s.value === 'Tahunan' ? '' : '-' + s.value);
-    const { hasil, layak, layanan, tindak } = await call('skm_rekap', { periode });
+    const { hasil, layak, layanan, tindak,dikecualikan,konfigurasi } = await call('skm_rekap', { periode });
     if (id !== seq) return;
     status.textContent = hasil
       ? hasil.jumlah + ' respons · IKM ' + hasil.indeks + ' · Mutu ' + hasil.mutu
       : 'Belum ada respons.';
+    if(konfigurasi){
+      el(box,'p','Penerimaan survei: '+(konfigurasi.aktif?'Dibuka':'Ditutup'));
+      if(edit){
+        const btn=el(box,'button',konfigurasi.dibuka?'Tutup survei':'Buka survei',{aksi:'utama',disabled:!konfigurasi.siap});
+        const permintaan=crypto.randomUUID();
+        btn.onclick=async()=>{if(!confirm('Ubah status penerimaan SKM publik?'))return;btn.disabled=true;try{await call('skm_atur',{dibuka:!konfigurasi.dibuka,versi:konfigurasi.versi,konfirmasi:true,permintaan});await baca();}catch(e){status.textContent=e.message;btn.disabled=false;}};
+      }
+    }
+    if(typeof dikecualikan==='number')el(box,'p','Respons dikecualikan: '+dikecualikan);
+    if(edit&&konfigurasi){
+      const detail=el(box,'details');el(detail,'summary','Periksa respons privat');
+      const daftar=el(detail,'div');
+      let offset=0,loaded=false;
+      async function muat(){
+        const r=await call('skm_respons',{periode,offset});if(id!==seq)return;
+        daftar.replaceChildren();
+        if(!r.rows.length)el(daftar,'p','Belum ada respons.');
+        for(const row of r.rows){
+          const item=el(daftar,'article');
+          el(item,'strong',(standar[row.layanan]?.[0]||'Layanan')+' · '+row.periode);
+          el(item,'p',new Date(row.ms).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB');
+          el(item,'p','Nilai asli: '+row.nilai.join(', '));
+          if(row.saran)el(item,'p',row.saran);
+          if(row.alasan)el(item,'p','Dikecualikan: '+row.alasan);
+          else{
+            const form=el(item,'form'),alasan=field(form,'Alasan pengecualian (respons tidak sah)','alasan','textarea');
+            alasan.minLength=10;alasan.maxLength=500;alasan.required=true;
+            const b=el(form,'button','Kecualikan respons',{aksi:'hapus',type:'submit'});
+            const msg=el(form,'p','',{role:'status'});
+            let permintaan=crypto.randomUUID();
+            alasan.oninput=()=>{permintaan=crypto.randomUUID();};
+            form.onsubmit=async e=>{e.preventDefault();if(!confirm('Kecualikan respons ini dari rekap? Nilai asli tetap tersimpan.'))return;b.disabled=true;try{await call('skm_kecualikan',{periode,id:row.id,alasan:alasan.value,konfirmasi:true,permintaan});await baca();}catch(e){msg.textContent=e.message;b.disabled=false;}};
+          }
+        }
+        const pindah=n=>{offset=n;muat().catch(e=>{status.textContent=e.message;});};
+        if(offset)el(daftar,'button','Sebelumnya',{aksi:'pendukung',onclick:()=>pindah(Math.max(0,offset-20))});
+        if(r.berikut)el(daftar,'button','Berikutnya',{aksi:'pendukung',onclick:()=>pindah(offset+20)});
+      }
+      detail.ontoggle=()=>{if(detail.open&&!loaded){loaded=true;muat().catch(e=>{loaded=false;status.textContent=e.message;});}};
+    }
     if (!hasil) return;
     el(box, 'strong', 'Prioritas evaluasi — ' + unsur[hasil.prioritas][0]);
     hasil.rata.forEach((v, i) =>
@@ -105,7 +145,7 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
         'p',
         x.nama + ' — ' + (x.hasil ? x.hasil.jumlah + ' respons · IKM ' + x.hasil.indeks : 'Belum tersedia'),
       );
-    el(box, 'button', 'Ekspor CSV', {
+    el(box, 'button', 'Ekspor CSV', { aksi:'pendukung',
       onclick: () => {
         const url = URL.createObjectURL(
           new Blob(['\ufeff', csvIKM(periode, hasil, layanan)], { type: 'text/csv;charset=utf-8' }),
@@ -117,13 +157,13 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       },
     });
-    el(box, 'button', 'Cetak laporan', { onclick: () => window.print() });
+    el(box, 'button', 'Cetak laporan', { aksi:'pendukung',onclick: () => window.print() });
     if (edit) {
       const f = el(box, 'form');
       const note = field(f, 'Rencana tindak lanjut internal', 'tindak', 'textarea', tindak?.isi || '');
       note.maxLength = 1500;
       note.required = true;
-      const save = el(f, 'button', 'Simpan tindak lanjut');
+      const save = el(f, 'button', 'Simpan tindak lanjut',{aksi:'utama',type:'submit'});
       const msg = el(f, 'p', '', { role: 'status' });
       let versi = tindak?.versi || 0,
         permintaan = crypto.randomUUID();
@@ -144,7 +184,7 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
       };
     } else if (tindak) el(box, 'p', 'Tindak lanjut — ' + tindak.isi);
     if (edit && layak) {
-      const btn = el(box, 'button', 'Terbitkan agregat semester');
+      const btn = el(box, 'button', 'Terbitkan agregat semester',{aksi:'utama'});
       btn.onclick = async () => {
         btn.disabled = true;
         try {
