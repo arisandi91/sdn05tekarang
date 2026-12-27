@@ -43,6 +43,37 @@
     #dash .pusat-tabel :is(th,td){padding:14px 12px;text-align:left;border-bottom:1px solid var(--panel-garis,#e2e8f0);background:transparent;color:inherit}
     #dash .pusat-tabel thead{background:var(--panel-latar,#f8fafc);color:#475569}
     #dash .pusat-tabel tbody th{font-weight:600}
+
+    #dash .pn-isi>.panel-tab{width:100%;max-width:1200px;box-sizing:border-box;margin-inline:auto}
+    #dash .pusat-panel>h2{font-size:23px;margin:0 0 18px}
+    #dash .pusat-panel>p{max-width:75ch;line-height:1.6}
+    #dash .pusat-panel>form{display:grid;gap:12px;align-content:start}
+    #dash .pusat-panel form label{margin:0;font-size:14px}
+    #dash .pusat-panel form textarea{width:100%;min-height:88px;box-sizing:border-box}
+    #dash .pusat-panel form p:empty{display:none}
+    #dash .pusat-panel .pusat-evaluasi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    #dash .pusat-panel .pusat-evaluasi form,#dash .pusat-panel .pusat-blok{display:grid;gap:12px;min-width:0;padding:18px;background:var(--panel-permukaan,#fff);border:1px solid var(--panel-garis,#e2e8f0);border-radius:var(--ui-card-radius,12px)}
+    #dash .pusat-panel .pusat-evaluasi form h3,#dash .pusat-panel .pusat-blok h3{margin:0;font-size:16px}
+    #dash .pusat-panel .pusat-evaluasi form label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;justify-content:flex-start}
+    #dash .pusat-panel .pusat-evaluasi form button{justify-self:start}
+    #dash .pusat-panel .pusat-daftar{display:grid;gap:10px;margin-block:12px}
+    #dash .pusat-panel .pusat-daftar>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 16px;background:var(--panel-permukaan,#fff);border:1px solid var(--panel-garis,#e2e8f0);border-radius:10px}
+    #dash .pusat-panel .pusat-daftar p{margin:0;font-size:14px;line-height:1.5}
+    #dash .pusat-panel .pusat-blok p{margin:0;line-height:1.6}
+    #dash .panel-tab :is(button[type=submit],button.pusat-aksi,#erapor-simpan,#tema-muat){display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:var(--ui-control-height,44px);padding:10px 16px;border:1px solid var(--warna-gelap,#991b1b)!important;border-radius:var(--ui-radius,10px);background:var(--warna-utama,#b91c1c)!important;color:#fff!important;font:700 14px/1.4 var(--ui-font,system-ui,sans-serif);cursor:pointer}
+    #dash .panel-tab :is(button[type=submit],button.pusat-aksi,#erapor-simpan,#tema-muat):hover:not(:disabled){background:var(--warna-gelap,#991b1b)!important}
+    #dash .panel-tab button:disabled{cursor:not-allowed;opacity:.55}
+    #dash .panel-tab #akun-form{max-width:860px;margin:16px auto;padding:20px;background:var(--panel-permukaan,#fff)}
+    #dash #akun-pilihan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+    #dash #akun-pilihan label{min-width:0}
+    #dash #tab-sandi:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+    #dash #tab-sandi>.box-form-berita{width:100%;max-width:none!important;margin:0!important;box-sizing:border-box;background:var(--panel-permukaan,#fff)}
+    #dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #dash .pusat-panel .pusat-filter{display:flex;align-items:end;flex-wrap:wrap;gap:12px;padding:16px;background:var(--panel-permukaan,#fff);border:1px solid var(--panel-garis,#e2e8f0);border-radius:12px;margin-bottom:16px}
+    #dash .pusat-panel .pusat-filter label{flex:1 1 180px;max-width:280px}
+    @media(max-width:900px){#dash .pusat-panel .pusat-evaluasi,#dash #tab-sandi:not([hidden]){grid-template-columns:1fr}}
+    @media(max-width:640px){#dash #akun-pilihan,#dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:390px){#dash #akun-pilihan{grid-template-columns:1fr}}
     @media(max-width:1200px){#dash .pusat-metrik{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:540px){#dash .pusat-metrik{grid-template-columns:1fr}#dash .pusat-aktivitas{padding:16px}}
   `;
@@ -85,6 +116,7 @@
     document.querySelectorAll('.panel-tab').forEach((x) => (x.hidden = x !== area));
     menu.querySelectorAll('button').forEach((x) => x.classList.toggle('aktif', x === btn));
     area.replaceChildren();
+    window.scrollTo(0,0);
     tambah(area, 'h2', judul[i]);
     const p = tambah(area, 'p', 'Memuat…');
     try {
@@ -92,24 +124,48 @@
       if (id !== seq) return;
       p.remove();
       const tulis = (text) => tambah(area, 'p', text);
+      const daftar = (rows) => {
+        const list = tambah(area, 'div', '');
+        list.className = 'pusat-daftar';
+        for (const [label, detail] of rows) {
+          const row = tambah(list, 'div', '');
+          tambah(row, 'strong', label);
+          tambah(row, 'p', String(detail));
+        }
+        return list;
+      };
+      const blok = (label, text) => {
+        const section = tambah(area, 'section', '');
+        section.className = 'pusat-blok';
+        tambah(section, 'h3', label);
+        tambah(section, 'p', text);
+        return section;
+      };
+      const aksi = (parent, label) => {
+        const b = tambah(parent, 'button', label);
+        b.type = 'button';
+        b.className = 'pusat-aksi';
+        return b;
+      };
       if (i === 4) {
         const form = tambah(area, 'form', '');
+        form.className = 'pusat-filter';
         const select = tambah(tambah(form, 'label', 'Aplikasi '), 'select', '');
         for (const [key, text] of Object.entries({ '': 'Semua', admin: 'Belutmetik', ...nama }))
           tambah(select, 'option', text).value = key;
         select.value = filter.scope || '';
         const aksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
         aksi.value = filter.aksi || '';
-        tambah(form, 'button', 'Terapkan');
+        tambah(form, 'button', 'Terapkan').type = 'submit';
         form.onsubmit = (e) => {
           e.preventDefault();
           filter = { scope: select.value, aksi: aksi.value.trim() };
           buka(i, btn);
         };
         if (!r.data.length) tulis('Belum ada aktivitas tercatat.');
-        for (const x of r.data) tulis([waktu(x.ms), x.scope, x.aktor, x.aksi, x.hasil].join(' · '));
+        daftar(r.data.map(x => [nama[x.scope] || x.scope, [waktu(x.ms), x.aktor, x.aksi, x.hasil].join(' · ')]));
         if (r.data.length === 25)
-          tambah(area, 'button', 'Lebih lama').onclick = () => {
+          aksi(area, 'Lebih lama').onclick = () => {
             filter.sebelum = r.data.at(-1).id;
             buka(i, btn);
           };
@@ -160,21 +216,25 @@
         if (!r.aplikasi.length) tambah(panel, 'p', 'Belum ada aplikasi tercatat.');
       }
       if (i === 1) {
-        for (const x of r.aplikasi) tulis(nama[x.scope] + ' · Aktivitas terakhir ' + waktu(x.ms));
-        tambah(area, 'button', 'Unduh ringkasan').onclick = () =>
+        daftar(r.aplikasi.map(x => [nama[x.scope] || x.scope, 'Aktivitas terakhir: ' + waktu(x.ms) + ' · Sesi berlaku: ' + x.sesi]));
+        aksi(area, 'Unduh ringkasan').onclick = () =>
           unduh(
             r.aplikasi.map(({ scope, ms, sesi }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi })),
             'pemantauan.json',
           );
       }
       if (i === 2) {
-        tulis('Pengaduan berstatus diterima — ' + r.aduan);
-        for (const x of pending) tulis(nama[x.scope] + ' — ' + x.catatan);
+        blok('Pengaduan diterima', String(r.aduan));
+        if (pending.length) daftar(pending.map(x => [nama[x.scope] || x.scope, x.catatan]));
+        else blok('Tindak lanjut', 'Tidak ada tindak lanjut terbuka.');
       }
-      if (i === 3)
+      if (i === 3) {
+        const grid = tambah(area, 'div', '');
+        grid.className = 'pusat-evaluasi';
         for (const x of r.aplikasi) {
-          const form = tambah(area, 'form', '');
-          const label = tambah(form, 'label', nama[x.scope]);
+          const form = tambah(grid, 'form', '');
+          tambah(form, 'h3', nama[x.scope]);
+          const label = tambah(form, 'label', 'Catatan evaluasi');
           const note = tambah(label, 'textarea', '');
           note.maxLength = 1000;
           note.required = true;
@@ -183,6 +243,7 @@
           done.type = 'checkbox';
           done.checked = !!x.selesai;
           const save = tambah(form, 'button', 'Simpan evaluasi');
+          save.type = 'submit';
           const status = tambah(form, 'p', '');
           form.onsubmit = async (e) => {
             e.preventDefault();
@@ -204,10 +265,10 @@
             }
           };
         }
+      }
       if (i === 5) {
         tulis('Sesi berlaku, termasuk perangkat yang sedang tidak digunakan.');
-        tulis('Belutmetik — ' + r.admin);
-        for (const x of r.aplikasi) tulis(nama[x.scope] + ' — ' + x.sesi);
+        daftar([['Belutmetik', r.admin + ' sesi'], ...r.aplikasi.map(x => [nama[x.scope] || x.scope, x.sesi + ' sesi'])]);
       }
       if (i === 5) {
         const sessions = await api('admin_sesi');
@@ -216,7 +277,7 @@
           const row = tulis(
             x.nama + ' · ' + x.jumlah + ' sesi · Berakhir paling lambat ' + waktu(x.akhir) + ' ',
           );
-          const cabut = tambah(row, 'button', 'Cabut semua sesi pegawai');
+          const cabut = aksi(row, 'Cabut semua sesi pegawai');
           cabut.onclick = async () => {
             if (!confirm('Akhiri seluruh sesi dan kode pindah milik ' + x.nama + '?')) return;
             cabut.disabled = true;
@@ -231,7 +292,7 @@
         }
       }
       if (i === 6) {
-        const ekspor = tambah(area, 'button', 'Unduh cadangan BMD saat ini');
+        const ekspor = aksi(area, 'Unduh cadangan BMD saat ini');
         ekspor.onclick = async () => {
           if (!confirm('Berkas berisi data internal. Simpan hanya di penyimpanan privat sekolah. Lanjutkan?'))
             return;
@@ -251,7 +312,10 @@
           (r.cadangan ? 'Cadangan BMD tercatat.' : 'Belum ada cadangan BMD tercatat.') +
             ' Sebelum pemulihan, uji berkas di lingkungan terpisah.',
         );
-      if (i === 7) tulis('Worker merespons dan D1 dapat dibaca. Kuota dan penyimpanan R2 belum diperiksa.');
+      if (i === 7) {
+        blok('Worker dan D1', 'Worker merespons dan D1 dapat dibaca.');
+        daftar([['Kuota Worker', 'Belum diperiksa dari panel'], ['Penyimpanan R2', 'Belum diperiksa dari panel']]);
+      }
     } catch (err) {
       if (id === seq) {
         p.textContent = err.message;
@@ -269,6 +333,11 @@
   });
   tambah(menu, 'div', 'Data dan akses').className = 'pn-kategori';
   menu.append(...existing);
+  for (const btn of existing) btn.addEventListener('click', () => {
+    ++seq;
+    menu.querySelectorAll('button').forEach(b => b.classList.toggle('aktif', b === btn));
+    window.scrollTo(0,0);
+  });
   const awal = () => menu.querySelector('button').click();
   window.addEventListener('pn-login-ok', awal);
   if (!document.querySelector('#dash').hidden) awal();
