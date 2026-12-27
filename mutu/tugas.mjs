@@ -37,7 +37,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
     );
     const konfirmasi = field(f, 'Saya telah memeriksa identitas dan tahun rapor', 'konfirmasi', 'checkbox');
     const terbit = field(f, 'Terbitkan ringkasan di portal', 'terbit', 'checkbox');
-    const btn = el(f, 'button', 'Simpan', { className:'a', disabled: true });
+    const btn = el(f, 'button', 'Simpan', { className:'a', aksi:'utama', disabled: true });
     const msg = el(f, 'p', '', { role: 'alert' });
     let baris,
       permintaan,
@@ -66,7 +66,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
         el(local, 'summary', 'Rekomendasi dan lembar kerja internal');
         el(local, 'p', 'Ditampilkan di perangkat ini. Baris contoh dilewati.');
         const sheet = field(local, 'Sheet', 'sheet', internal, internal[1]);
-        const load = el(local, 'button', 'Baca lembar kerja', { className:'btn-ubah', type: 'button' });
+        const load = el(local, 'button', 'Baca lembar kerja', { className:'btn-ubah', aksi:'pendukung', type: 'button' });
         const result = el(local, 'div');
         load.onclick = async () => {
           load.disabled = true;
