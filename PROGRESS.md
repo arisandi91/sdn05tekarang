@@ -11,7 +11,7 @@ Pembaruan: 27 Desember 2026 (WIB).
 
 ## Standardisasi antarmuka
 
-Basis `main` di `3dd2a99`. Perubahan di `codex/audit-css-ekosistem` tetap lokal. Tidak ada penerbitan atau perubahan Worker, data, autentikasi, atau konfigurasi Cloudflare.
+Basis `main` di `3dd2a99`. Standardisasi telah digabungkan ke main pada `607498d` dan diterbitkan pada seluruh delapan Pages. Tidak ada deployment Worker, migrasi database, atau perubahan konfigurasi Cloudflare.
 
 - `2dcbc7f` dan `04285cc` memusatkan komponen layar di `web/panel-ui.css`, token di `web/tema-bersama.css`, serta kerangka dan ikon di `web/panel.js`. CSS yang disisipkan setelah pemuatan halaman sebelumnya mengalahkan aturan pusat. Aturan sidebar BMD dan Belutmetik, warna portal lama, tombol khusus tiap panel dan pemuatan tema ganda di Surat telah dirapikan.
 - `b5908f0` menyatukan kartu Humas dan Belutmetik, menghapus impor tema ganda dari hasil build Belutmetik, dan memperbaiki label serta tampilan nomor urut Surat ketika data belum tersedia.
@@ -43,11 +43,15 @@ Pada tujuh panel, tinggi kontrol masuk 44 piksel dan header 65 piksel pada deskt
 
 Pada `bf22cf2`, Chromium memuat CSS dari `portal.localhost` untuk `panel.localhost` menggunakan kebijakan `web/_headers`. Kedua aset menghasilkan HTTP 200, lalu 304 setelah pemuatan ulang. Saat token tinggi diubah dalam memori, hanya tema yang diunduh ulang dan tinggi tombol berubah dari 44 menjadi 48 piksel. Tes `tests/cache-ui.py` masuk regresi rutin. Simulasi `tests/perpindahan.py` dan `tests/surat.py` juga lulus, termasuk tujuh pencarian dan tiga respons penerbitan Surat.
 
+## Rilis perbaikan UI
+
+Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belutmetik, Humas, Surat, BMD, BOS, Mutu dan Pelayanan Publik terverifikasi sukses melalui metadata Cloudflare. Semua canonical deployment menggunakan commit `607498d41707d24731e8a4f446ebb3aeb6351f6b`. CI kandidat rilis 52040115724 lulus sintaks, build dan regresi browser/cetak. Tidak ada deployment ulang Worker atau perubahan D1/R2. Deployment Pages otomatis tetap nonaktif untuk koordinasi rilis.
+
 ## Batas bukti dan langkah berikutnya
 
 - Pada 27 Desember 2026 pukul 08.06 WIB, dasbor pemilik menunjukkan 128 dari 100.000 permintaan Worker hari itu. Proksi lingkungan pengujian menolak koneksi HTTPS ke portal dan tujuh subdomain sebelum mencapai situs (CONNECT 403). Status CDN dan Turnstile belum teruji. Draf izin jaringan terbatas menunggu publikasi di pengaturan lingkungan Codex.
 
-- Belum ada CI jarak jauh atau uji produksi untuk cabang ini. Uji lokal tidak memvalidasi Turnstile langsung, unduhan fon eksternal, dokumen asli Surat, atau perilaku cache pada domain aktif.
+- CI GitHub 52040115724 lulus pada kandidat rilis; PR telah digabungkan dan semua deployment Pages terverifikasi sukses. Uji interaktif produksi masih terbuka. Uji lokal tidak memvalidasi Turnstile langsung, unduhan fon eksternal, dokumen asli Surat, atau perilaku cache pada domain aktif.
 - Sebelum peluncuran, verifikasi akses tiap peran, konflik data, cetak Surat, Penjaga e-Rapor, serta rencana pemulihan sesuai ROADMAP.md. Pertahankan data dan paket gratis.
 
 ## Dokumentasi rujukan
