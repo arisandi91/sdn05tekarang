@@ -18,22 +18,38 @@ parser.add_argument(
 migrasi = parser.parse_args().migrasi
 root = Path(__file__).resolve().parents[1] / "dist"
 apps = ["belutmetik", "bmd", "surat", "humas", "layanan", "bos", "mutu"]
-theme = subprocess.check_output(
-    [
-        "node",
-        "--input-type=module",
-        "-e",
-        """
-import {cssTema,bawaan} from './worker/tema.mjs';
-console.log(cssTema({...bawaan,utama:'#164e63',gelap:'#083344',radius:16},'aplikasi')+cssTema(bawaan))
-""",
-    ],
-    text=True,
-)
+default_theme = {
+    "utama": "#b91c1c", "gelap": "#991b1b", "pekat": "#450a0a",
+    "lembut": "#fef2f2", "garis": "#fecaca", "aksen": "#d4a72c",
+    "latar": "#f8fafc", "font": "Inter", "radius": 10,
+}
+blue_theme = {**default_theme, "utama": "#164e63", "gelap": "#083344", "radius": 16}
+theme_state = {
+    "website": {"versi": 0, "tema": default_theme.copy()},
+    "aplikasi": {"versi": 0, "tema": blue_theme.copy()},
+}
+theme_saves = []
+
+
+def render_theme():
+    return subprocess.check_output(
+        ["node", "--input-type=module", "-e", """
+import {cssTema,validasiTema} from './worker/tema.mjs';
+import {readFileSync} from 'node:fs';
+const state=JSON.parse(readFileSync(0,'utf8'));
+for(const {tema} of Object.values(state)) if(!validasiTema(tema)) throw Error('Tema uji tidak valid');
+console.log(Object.entries(state).map(([scope,{tema}])=>cssTema(tema,scope)).join('\\n'));
+"""],
+        input=json.dumps(theme_state), text=True,
+    )
+
+
+theme = render_theme()
 errors = []
 
 
 def route(r):
+    global theme
     u = urlsplit(r.request.url)
     headers = {"Access-Control-Allow-Origin": "*"}
     if migrasi and u.hostname == "challenges.cloudflare.com":
@@ -45,6 +61,20 @@ def route(r):
             return r.fulfill(body=theme, content_type="text/css", headers=headers)
         if r.request.method == "POST" and (r.request.post_data or "").startswith("{"):
             payload = json.loads(r.request.post_data)
+            if payload.get("action") in ("admin_tema_baca", "admin_tema_simpan"):
+                scope = payload.get("scope")
+                if scope not in theme_state or not payload.get("password"):
+                    return r.fulfill(headers=headers, json={"ok": False, "error": "Akses fixture ditolak"})
+                state = theme_state[scope]
+                if payload["action"] == "admin_tema_simpan":
+                    if (payload.get("versi") != state["versi"] or payload.get("konfirmasi") is not True
+                            or len(payload.get("permintaan", "")) != 36):
+                        return r.fulfill(headers=headers, json={"ok": False, "error": "Kontrak simpan tidak valid"})
+                    state["tema"] = payload["tema"]
+                    state["versi"] += 1
+                    theme = render_theme()
+                    theme_saves.append((scope, state["versi"], state["tema"].copy()))
+                return r.fulfill(headers=headers, json={"ok": True, "scope": scope, **state})
             if payload.get("tabel") == "ringkasan" and payload.get("scope") == "humas":
                 return r.fulfill(
                     headers=headers,
@@ -110,6 +140,84 @@ def check(label):
 def style(sel):
     return page.locator(sel).first.evaluate("""e=>{let s=getComputedStyle(e);
         return [s.height,s.fontFamily,s.fontSize,s.borderRadius,s.backgroundColor,s.color]}""")
+
+
+def assert_actions(label, primary, selector=".pn-isi button[data-aksi]:visible"):
+    rows = page.locator(selector).evaluate_all("""es=>es.map(e=>{
+        const s=getComputedStyle(e);
+        return {role:e.dataset.aksi, name:e.textContent.trim(), height:e.getBoundingClientRect().height,
+            font:s.fontSize, radius:s.borderRadius, padding:s.padding, bg:s.backgroundColor, fg:s.color}
+    })""")
+    for row in rows:
+        expected = {
+            "utama": (primary, "rgb(255, 255, 255)"),
+            "sekunder": ("rgb(255, 255, 255)", "rgb(51, 65, 85)"),
+            "pendukung": ("rgb(255, 255, 255)", "rgb(51, 65, 85)"),
+            "hapus": ("rgb(255, 255, 255)", "rgb(153, 27, 27)"),
+        }[row["role"]]
+        assert (row["bg"], row["fg"]) == expected, (label, row, expected)
+        assert row["height"] >= 43.5 and row["font"] == "14px", (label, row)
+
+
+def tema_editor(scope, values=None):
+    page.goto("https://belutmetik.test/")
+    page.evaluate("sessionStorage.sdn05_admin_session='uji'")
+    page.reload()
+    page.locator(".pn-masuk").wait_for(state="hidden")
+    if not page.locator(".pn-sisi").is_visible():
+        page.locator(".pn-ikon").click()
+    page.locator('.pn-menu [data-tab="tab-sandi"]').click()
+    select = page.locator("#tema-cakupan")
+    if select.input_value() != scope:
+        select.select_option(scope)
+    else:
+        page.locator("#tema-muat").click()
+    form = page.locator("#tema-form")
+    form.wait_for()
+    assert form.locator('[name="utama"]').input_value() == theme_state[scope]["tema"]["utama"]
+    if values is None:
+        form.get_by_text("Pratinjau tema awal", exact=True).click()
+        values = default_theme
+    else:
+        for k, v in values.items():
+            form.locator('[name="' + k + '"]').fill(str(v))
+    expected = "rgb(" + ", ".join(str(int(values["utama"][i:i+2], 16)) for i in (1, 3, 5)) + ")"
+    assert style(".pn-contoh-tombol")[4] == expected, "pratinjau tema"
+    app_color = "rgb(" + ", ".join(str(int(theme_state["aplikasi"]["tema"]["utama"][i:i+2], 16))
+                                    for i in (1, 3, 5)) + ")"
+    page.mouse.move(0, 0)
+    assert_actions("editor " + scope, app_color, "#tema-form button[data-aksi]:visible")
+    before = len(theme_saves)
+    page.once("dialog", lambda d: d.accept())
+    form.locator('button[data-aksi="utama"]').click()
+    page.wait_for_function("()=>document.querySelector('#tema-pesan').textContent.includes('diterbitkan')")
+    assert len(theme_saves) == before + 1 and theme_saves[-1][0] == scope
+    assert theme_state[scope]["tema"]["utama"] == values["utama"]
+
+
+def test_theme_editor():
+    # UI nyata -> POST mock berversi -> CSS dari worker/tema.mjs -> muat ulang.
+    tema_editor("aplikasi")
+    for app in apps:
+        page.goto("https://" + app + ".test/" + ("petugas.html" if app == "layanan" else ""))
+        if app == "belutmetik":
+            page.evaluate("sessionStorage.clear()")
+            page.reload()
+        page.locator(".pn-form button").wait_for()
+        assert style(".pn-form button")[4] == "rgb(185, 28, 28)", (app, "tema merah")
+    tema_editor("website", {"utama": "#1e40af"})
+    page.goto("https://web.test/btu.html")
+    assert style("#btn-kirim")[4] == "rgb(30, 64, 175)", "tema website"
+    assert style("#hapus-ttd")[5] == "rgb(153, 27, 27)", "bahaya independen"
+    page.goto("https://bmd.test/")
+    page.locator(".pn-form button").wait_for()
+    assert style(".pn-form button")[4] == "rgb(185, 28, 28)", "cakupan independen"
+    tema_editor("website")
+    tema_editor("aplikasi", {"utama": "#164e63", "gelap": "#083344", "radius": 16})
+    assert theme_state["website"]["tema"] == default_theme
+    assert theme_state["aplikasi"]["tema"] == blue_theme
+    page.evaluate("sessionStorage.clear()")
+    print("Tema editor: empat simpan aktual dengan konfirmasi, dua cakupan independen, tujuh aplikasi merah, nilai awal dipulihkan", flush=True)
 
 
 with sync_playwright() as p:
@@ -180,6 +288,8 @@ with sync_playwright() as p:
             browser.close()
             profile.cleanup()
             continue
+        if width == 1366 and scale == 1.25:
+            test_theme_editor()
         for app in apps:
             try:
                 page.goto("https://" + app + ".test/" + ("petugas.html" if app == "layanan" else ""))
@@ -198,6 +308,8 @@ with sync_playwright() as p:
                 page.locator(".pn-buka-profil").click()
                 page.locator("dialog.pn-profil:visible").wait_for()
                 check(app + " profil")
+                page.mouse.move(0, 0)
+                assert_actions(app + " profil", "rgb(22, 78, 99)", ".pn-profil button[data-aksi]:visible")
                 page.keyboard.press("Escape")
                 menu = page.locator(".pn-menu button")
                 assert page.evaluate("devicePixelRatio") == scale, "zoom"
@@ -232,6 +344,8 @@ with sync_playwright() as p:
                             "3",
                         ]
                     seen.append(label)
+                    page.mouse.move(0, 0)
+                    assert_actions(label, "rgb(22, 78, 99)")
                     check(label)
                     if app == "humas" and page.get_by_text("Tambah", exact=True).count():
                         page.get_by_text("Tambah", exact=True).first.click()
@@ -247,6 +361,7 @@ with sync_playwright() as p:
                   const box=document.createElement('article')
                   box.id='uji-komponen'
                   box.innerHTML='<button class="a">Simpan</button><button class="k">Batal</button><button class="btn-hapus">Hapus</button><label>Nama <input></label><label><input type="checkbox"> Aktif</label>'
+                  box.innerHTML+='<div id="uji-peran"><button class="btn kecil" data-aksi="utama">Uji</button><button class="a" data-aksi="sekunder">Uji</button><button class="k" data-aksi="utama">Uji</button><button class="btn-hapus" data-aksi="pendukung">Uji</button><button class="a" data-aksi="hapus">Uji</button></div>'
                   box.innerHTML+='<div class="sc"><table><thead><tr><th>Nama</th><th>Uraian</th></tr></thead><tbody>'+ '<tr><td>Nama</td><td>'+ 'Keterangan'.repeat(55)+'</td></tr>'+ '<tr><td>Uji</td><td>Isi</td></tr>'.repeat(11)+'</tbody></table></div>'
                   document.querySelector('.pn-isi').prepend(box)
                 }""")
@@ -259,6 +374,12 @@ with sync_playwright() as p:
                     ["rgb(255, 255, 255)", "rgb(51, 65, 85)"],
                     ["rgb(255, 255, 255)", "rgb(153, 27, 27)"],
                 ], actions
+                assert_actions(app + " peran eksplisit", "rgb(22, 78, 99)", "#uji-peran button")
+                sizes = page.locator("#uji-peran button").evaluate_all("""es=>es.map(e=>{
+                    const s=getComputedStyle(e);return [s.height,s.fontSize,s.borderRadius,s.padding]
+                })""")
+                assert all(x == sizes[0] for x in sizes), (app, sizes)
+                assert sizes[0][:3] == ["44px", "14px", "16px"], (app, sizes)
                 assert style("#uji-komponen input")[0] == "44px", style("#uji-komponen input")
                 page.locator("#uji-komponen .pn-page-nav button").last.click()
                 assert page.locator("#uji-komponen tbody tr:visible").count() == 2, "paginasi"
@@ -277,6 +398,9 @@ with sync_playwright() as p:
             app = f.name
             page.goto("https://" + f.parent.name + ".test/" + f.name)
             check(app)
+            if app in ("btu.html", "btk.html", "btkp.html", "cek.html", "pengaduan.html", "lacak.html", "survei.html"):
+                page.mouse.move(0, 0)
+                assert_actions(app, "rgb(185, 28, 28)", "button[data-aksi]:visible")
             if app == "index.html":
                 expected = "#164e63" if f.parent.name == "layanan" else "#b91c1c"
                 assert (
