@@ -45,6 +45,9 @@ jobs:
           export PATH="$RUNNER_TEMP/sdn-test/node_modules/.bin:$PATH"
           export SDN_PRINT_ARTIFACTS="$RUNNER_TEMP/sdn-print"
           bash tests/semua.sh "$RUNNER_TEMP/sdn-test/node_modules/jszip/dist/jszip.min.js" "$RUNNER_TEMP/sdn-test/node_modules/pdfjs-dist/build"
+          bash operasional/build-rilis.sh
+          python3 tests/ui.py
+          python3 tests/ui.py --migrasi
       - name: Simpan bukti cetak sintetis
         if: failure()
         uses: actions/upload-artifact@v4
