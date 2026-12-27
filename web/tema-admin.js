@@ -28,8 +28,8 @@
   function previewNow(){const t=values();preview.style.fontFamily=fonts[t.font];preview.style.borderRadius=t.radius+'px';header.style.background=t.utama;header.style.borderBottom='3px solid '+t.aksen;side.style.background=t.gelap;main.style.background=t.latar;card.style.borderColor=t.garis;card.style.borderRadius=(t.radius+2)+'px';sample.style.background=t.utama;sample.style.borderRadius=t.radius+'px'}
   form.oninput=previewNow;previewNow();
   const info=make(form,'p','Hanya memengaruhi Tema '+labels[scope]+'. Pratinjau tidak mengubah halaman lain. Setelah terbit, muat ulang setelah cache diperbarui (hingga 5 menit). Cetak resmi tidak diubah.');
-  const save=make(form,'button','Simpan dan terapkan');save.type='submit';save.className='btn';
-  const reset=make(form,'button','Pratinjau tema awal');reset.type='button';reset.className='btn kecil';reset.onclick=()=>{for(const [k,v] of Object.entries(defaultTheme))controls[k].value=v;previewNow()};
+  const save=make(form,'button','Simpan dan terapkan');save.type='submit';save.className='btn';save.dataset.aksi='utama';
+  const reset=make(form,'button','Pratinjau tema awal');reset.type='button';reset.className='btn';reset.dataset.aksi='pendukung';reset.onclick=()=>{for(const [k,v] of Object.entries(defaultTheme))controls[k].value=v;previewNow()};
   let requestId=null,last=null;
   form.onsubmit=async e=>{
    e.preventDefault();if(!confirm('Terapkan Tema '+labels[scope]+'? Tema lain tetap.'))return;

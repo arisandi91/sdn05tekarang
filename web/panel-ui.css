@@ -5,7 +5,7 @@
     --ui-section-gap: 24px;
     --ui-action-gap: 8px;
     --ui-control-height: var(--panel-tinggi-kontrol,44px);
-    --ui-action-height: 36px;
+    --ui-action-height: var(--ui-control-height);
     --ui-radius: var(--panel-radius,10px);
     --ui-card-radius: var(--panel-radius-kartu,12px);
     --ui-card-padding: var(--panel-padding-kartu,20px);
@@ -1300,10 +1300,10 @@
   }
 }
 
-/* Tombol aksi. Kelas lama diterima selama migrasi templat. */
+/* Modul tombol aksi: peran semantik terpisah dari ukuran; adaptor lama hanya berdasarkan fungsi. */
 @media screen {
  .layanan-publik button,
- .pn-admin :is(.pn-isi,.modal-tombol,:where(#admin-reset-form)) button:is([data-aksi],.a,.k,.btn,.btn-ubah,.btn-hapus,.pusat-aksi,.bg-tema,[type=submit],[type=reset]):not(.tab-btn,.hidden,[hidden]){
+ .pn-admin :is(.pn-isi,.modal-tombol,.pn-profil,:where(#admin-reset-form)) button:is([data-aksi],.a,.k,.btn,.btn-ubah,.btn-hapus,.pusat-aksi,.bg-tema,[type=submit],[type=reset]):not(.tab-btn,.hidden,[hidden]){
     --aksi-latar:var(--warna-utama);
     --aksi-teks:white;
     --aksi-batas:var(--warna-gelap);
@@ -1314,16 +1314,18 @@
     background:var(--aksi-latar);color:var(--aksi-teks);border:1px solid var(--aksi-batas);
     box-shadow:none;cursor:pointer;white-space:normal;overflow-wrap:anywhere
  }
- .pn-admin :is(.pn-isi,.modal-tombol,:where(#admin-reset-form)) button:is([data-aksi=sekunder],.k,.btn.kecil,.btn-ubah,[type=reset]):not(.tab-btn,.hidden,[hidden]){
+ .layanan-publik button:is([data-aksi=sekunder],[data-aksi=pendukung]),
+ .pn-admin :is(.pn-isi,.modal-tombol,.pn-profil,:where(#admin-reset-form)) button:is([data-aksi=sekunder],[data-aksi=pendukung],.k:not([data-aksi]),.btn-ubah:not([data-aksi]),[type=reset]:not([data-aksi])):not(.tab-btn,.hidden,[hidden]){
    --aksi-latar:white;--aksi-teks:#334155;--aksi-batas:var(--panel-border-control);--aksi-sorot:#e2e8f0
  }
- .pn-admin :is(.pn-isi,.modal-tombol,:where(#admin-reset-form)) button:is([data-aksi=hapus],.btn-hapus):not(.tab-btn,.hidden,[hidden]){
+ .layanan-publik button[data-aksi=hapus],
+ .pn-admin :is(.pn-isi,.modal-tombol,.pn-profil,:where(#admin-reset-form)) button:is([data-aksi=hapus],.btn-hapus:not([data-aksi])):not(.tab-btn,.hidden,[hidden]){
    --aksi-latar:white;--aksi-teks:var(--panel-bahaya);--aksi-batas:#dc2626;--aksi-sorot:#fee2e2
  }
  .layanan-publik button:hover:not(:disabled),
- .pn-admin :is(.pn-isi,.modal-tombol,:where(#admin-reset-form)) button:is([data-aksi],.a,.k,.btn,.btn-ubah,.btn-hapus,.pusat-aksi,.bg-tema,[type=submit],[type=reset]):not(.tab-btn,.hidden,[hidden]):hover:not(:disabled){background:var(--aksi-sorot)}
- .pn-admin .pn-isi :is(td,.tabel-admin) button:is([data-aksi],.a,.k,.btn.kecil,.btn-ubah,.btn-hapus):not(.tab-btn,.hidden,[hidden]){min-height:var(--ui-action-height);padding:7px 11px;font-size:13px;margin:0 4px 4px 0}
- .pn-admin .pn-isi button:disabled,.layanan-publik button:disabled{cursor:not-allowed}
+ .pn-admin :is(.pn-isi,.modal-tombol,.pn-profil,:where(#admin-reset-form)) button:is([data-aksi],.a,.k,.btn,.btn-ubah,.btn-hapus,.pusat-aksi,.bg-tema,[type=submit],[type=reset]):not(.tab-btn,.hidden,[hidden]):hover:not(:disabled){background:var(--aksi-sorot)}
+ .pn-admin .pn-isi :is(td,.tabel-admin) button:is([data-aksi],.a,.k,.btn,.btn-ubah,.btn-hapus):not(.tab-btn,.hidden,[hidden]){margin:0 4px 4px 0}
+ .pn-admin :is(.pn-isi,.pn-profil,.modal-tombol) button:disabled,.layanan-publik button:disabled{cursor:not-allowed;opacity:.6}
   .layanan-publik {margin:0;color:var(--panel-teks);font:16px/1.55 var(--ui-font)}
   .layanan-publik :is(article,fieldset) {min-width:0;background:white;border:1px solid var(--panel-garis);padding:var(--ui-field-gap);border-radius:var(--ui-card-radius);margin:16px 0}
   .layanan-publik legend {font-weight:600;max-width:100%}

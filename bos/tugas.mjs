@@ -45,7 +45,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
         if (k === 'nominal') n.min = 1;
       }
       el(row, 'button', 'Keluarkan dari daftar', {
-        className:'btn-hapus', type: 'button',
+        className:'btn-hapus', aksi:'hapus', type: 'button',
         onclick: () => {
           row.remove();
           permintaan = crypto.randomUUID();
@@ -53,13 +53,13 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
       });
     }
     for (const x of r?.penerimaan?.rincian || []) tambah(x);
-    el(form, 'button', 'Tambah pencairan', { className:'a', type: 'button', onclick: () => tambah() });
+    el(form, 'button', 'Tambah pencairan', { className:'a', aksi:'utama', type: 'button', onclick: () => tambah() });
     el(
       form,
       'p',
       'Catat dana yang benar-benar diterima. Saldo awal dan pemindahan antarrekening tidak dihitung.',
     );
-    const btn = el(form, 'button', 'Simpan privat', {className:'a'});
+    const btn = el(form, 'button', 'Simpan privat', {className:'a', aksi:'utama'});
     const msg = el(form, 'p', '', { role: 'alert' });
     form.oninput = () => (permintaan = crypto.randomUUID());
     form.onsubmit = async (e) => {

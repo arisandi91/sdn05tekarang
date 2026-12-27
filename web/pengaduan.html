@@ -124,7 +124,7 @@
       <label for="isi">Isi Pengaduan / Laporan *</label>
       <textarea id="isi" rows="5" placeholder="Tuliskan kronologi, saran, atau pengaduan Anda secara jelas..." required></textarea>
 
-      <button type="submit" class="btn" id="btn-kirim">Kirim Pengaduan</button>
+      <button type="submit" class="btn" data-aksi="utama" id="btn-kirim">Kirim Pengaduan</button>
     </form>
 
     <p id="pesan"></p>
@@ -134,8 +134,8 @@
       <div class="nomor-tiket-besar" id="tampil-tiket">-</div>
 
       <div class="aksi-tiket">
-        <button type="button" class="btn btn-salin" id="btn-salin">Salin Nomor Tiket</button>
-        <a href="lacak.html" class="btn" id="link-lacak">Lacak Status Pengaduan →</a>
+        <button type="button" class="btn btn-salin" data-aksi="pendukung" id="btn-salin">Salin Nomor Tiket</button>
+        <a href="lacak.html" class="btn" data-aksi="pendukung" id="link-lacak">Lacak Status Pengaduan →</a>
       </div>
 
       <p class="info-lacak" id="ket-kontak">Gunakan nomor tiket di atas pada menu Lacak Pengaduan untuk melihat status dan jawaban resmi sekolah.</p>

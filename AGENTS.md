@@ -55,3 +55,6 @@ Seluruh teks yang terlihat pengguna pada portal utama, Belutmetik dan enam aplik
 
 ## Audit wajib CSS lokal
 Sebelum launching, tuntaskan audit menyeluruh CSS lokal menurut ROADMAP.md. Setiap koreksi komponen umum harus dilakukan pada sumber pusat, bukan override per panel. Inventarisasi inline, style JavaScript, Tailwind, specificity, cascade dan computed style; uji semua menu tujuh panel pada ukuran layar yang ditentukan serta format cetak. Laporkan bukti, bukan asumsi keseragaman.
+
+## Kontrak tombol aksi
+Wajib tentukan peran aksi eksplisit berdasarkan fungsi melalui data-aksi (utama, sekunder, pendukung, hapus). Dilarang menentukan warna berdasarkan ukuran, label, atau posisi tombol. Semua tombol aksi formulir/tabel memakai ukuran bersama minimal 44 px; migrasikan kelas lama secara bertahap. Uji tema merah dan tema alternatif melalui alur pengaturan Belutmetik dengan fixture lokal sebelum rilis.

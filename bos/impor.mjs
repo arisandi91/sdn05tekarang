@@ -11,7 +11,7 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
   const bulanan = field(f, 'Buku Pembantu Rincian Objek Belanja bulanan (PDF)', 'bulanan', 'file');
   rkas.accept = bulanan.accept = '.pdf';
   bulanan.multiple = true;
-  const cek = el(f, 'button', 'Periksa dokumen', { type: 'button' });
+  const cek = el(f, 'button', 'Periksa dokumen', { type: 'button', aksi:'pendukung' });
   const pesan = el(f, 'div', '', { role: 'status' });
   const konfirmasi = field(
     f,
@@ -20,7 +20,7 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca }) {
     'checkbox',
   );
   const terbit = field(f, 'Terbitkan ringkasan yang diperiksa', 'terbit', 'checkbox');
-  const save = el(f, 'button', 'Simpan', { disabled: true });
+  const save = el(f, 'button', 'Simpan', { disabled: true, aksi:'utama' });
   let data,
     permintaan,
     seq = 0;

@@ -22,14 +22,14 @@
       <label class="${judul}">Penerima (satu nama per baris; lebih dari satu menjadi .1, .2)<textarea name="penerima" rows="4" required class="input-baku"></textarea></label>
       <label class="${judul}">Nomor sisipan (terisi sendiri jika tanggalnya mundur)<input type="number" name="sisipan" min="1" class="input-baku" readonly></label>
       <p id="info-mundur" class="text-xs text-amber-700 font-semibold"></p>
-      <button class="${merah}">Ambil nomor dan catat</button>
+      <button data-aksi="utama" class="${merah}">Ambil nomor dan catat</button>
       <pre id="hasil-manual" class="text-xs font-bold whitespace-pre-wrap"></pre>
     </form>
     <form id="form-scan" class="${kartu}">
       <h2 class="text-lg font-extrabold">Unggah hasil pindai surat yang telah ditandatangani</h2>
       <label class="${judul}">Surat tanpa hasil pindai<select name="id" id="pilih-scan" required class="input-baku"></select></label>
       <label class="${judul}">Berkas (PDF/JPG/PNG)<input type="file" id="file-scan" accept=".pdf,image/*" required class="input-baku"></label>
-      <button class="${merah}">Unggah hasil pindai</button>
+      <button data-aksi="utama" class="${merah}">Unggah hasil pindai</button>
     </form>
   </div></section>`);
 
@@ -106,7 +106,7 @@
       const tabel = 'es_' + id;
       data.forEach((r, i) => {
         const sel = rows[i].cells[rows[i].cells.length - 1];
-        [['✏️', 'Ubah', () => {
+        [['✏️', 'Ubah', 'sekunder', () => {
           const baru = {};
           for (const k of kolom) {
             const v = prompt(k.replace('_', ' '), teks(r[k]));
@@ -114,15 +114,15 @@
             baru[k] = v;
           }
           proses('Menyimpan...', () => kirim({ action: 'es_ubah', tabel, id: r.id, versiData: r.versiData, data: baru }));
-        }], ['🗑️', 'Hapus', () => {
+        }], ['🗑️', 'Hapus', 'hapus', () => {
           const label = teks(r.Nomor_Surat || r.No_Agenda || r.Kode_Arsip);
           if (confirm('Hapus ' + label + '? Data di database ikut terhapus dan tidak bisa dikembalikan.'))
             proses('Menghapus...', () => kirim({ action: 'es_hapus', tabel, id: r.id, versiData: r.versiData }));
-        }]].forEach(([ikon, judulTombol, aksiTombol]) => {
+        }]].forEach(([ikon, judulTombol, peran, aksiTombol]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = ikon;
-          b.dataset.aksi = judulTombol === 'Hapus' ? 'hapus' : 'sekunder';
+          b.dataset.aksi = peran;
           b.title = judulTombol;
           b.setAttribute('aria-label', judulTombol);
           b.className = 'px-2 py-1 rounded bg-slate-100 cursor-pointer';

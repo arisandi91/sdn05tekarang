@@ -86,10 +86,11 @@
         tambah(section, 'p', text);
         return section;
       };
-      const aksi = (parent, label) => {
+      const aksi = (parent, label, peran) => {
         const b = tambah(parent, 'button', label);
         b.type = 'button';
         b.className = 'pusat-aksi';
+        b.dataset.aksi = peran;
         return b;
       };
       if (i === 4) {
@@ -101,7 +102,7 @@
         select.value = filter.scope || '';
         const filterAksi = tambah(tambah(form, 'label', 'Tindakan '), 'input', '');
         filterAksi.value = filter.aksi || '';
-        tambah(form, 'button', 'Terapkan').type = 'submit';
+        const terapkan=tambah(form, 'button', 'Terapkan');terapkan.type='submit';terapkan.dataset.aksi='utama';
         form.onsubmit = (e) => {
           e.preventDefault();
           filter = { scope: select.value, aksi: filterAksi.value.trim() };
@@ -110,7 +111,7 @@
         if (!r.data.length) tulis('Belum ada aktivitas tercatat.');
         daftar(r.data.map(x => [nama[x.scope] || x.scope, [waktu(x.ms), x.aktor, x.aksi, x.hasil].join(' · ')]));
         if (r.data.length === 25)
-          aksi(area, 'Lebih lama').onclick = () => {
+          aksi(area, 'Lebih lama', 'pendukung').onclick = () => {
             filter.sebelum = r.data.at(-1).id;
             buka(i, btn);
           };
@@ -162,7 +163,7 @@
       }
       if (i === 1) {
         daftar(r.aplikasi.map(x => [nama[x.scope] || x.scope, 'Aktivitas terakhir: ' + waktu(x.ms) + ' · Sesi berlaku: ' + x.sesi]));
-        aksi(area, 'Unduh ringkasan').onclick = () =>
+        aksi(area, 'Unduh ringkasan', 'pendukung').onclick = () =>
           unduh(
             r.aplikasi.map(({ scope, ms, sesi }) => ({ aplikasi: nama[scope], terakhir: waktu(ms), sesi })),
             'pemantauan.json',
@@ -189,6 +190,7 @@
           done.checked = !!x.selesai;
           const save = tambah(form, 'button', 'Simpan evaluasi');
           save.type = 'submit';
+          save.dataset.aksi = 'utama';
           const status = tambah(form, 'p', '');
           form.onsubmit = async (e) => {
             e.preventDefault();
@@ -222,7 +224,7 @@
           const row = tulis(
             x.nama + ' · ' + x.jumlah + ' sesi · Berakhir paling lambat ' + waktu(x.akhir) + ' ',
           );
-          const cabut = aksi(row, 'Cabut semua sesi pegawai');
+          const cabut = aksi(row, 'Cabut semua sesi pegawai', 'hapus');
           cabut.onclick = async () => {
             if (!confirm('Akhiri seluruh sesi dan kode pindah milik ' + x.nama + '?')) return;
             cabut.disabled = true;
@@ -237,7 +239,7 @@
         }
       }
       if (i === 6) {
-        const ekspor = aksi(area, 'Unduh cadangan BMD saat ini');
+        const ekspor = aksi(area, 'Unduh cadangan BMD saat ini', 'pendukung');
         ekspor.onclick = async () => {
           if (!confirm('Berkas berisi data internal. Simpan hanya di penyimpanan privat sekolah. Lanjutkan?'))
             return;

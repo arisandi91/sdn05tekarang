@@ -29,13 +29,13 @@
         const i=make(make(item,'label',label),'input');i.name=k;i.value=x[k];i.required=true;
         if(k==='jumlah'){i.type='number';i.min=0;i.max=100000;i.step=1;}
       }
-      const del=make(item,'button','Hapus baris');del.type='button';del.className='btn-ubah';del.onclick=()=>{item.remove();ubah();};
+      const del=make(item,'button','Hapus baris');del.type='button';del.className='btn';del.dataset.aksi='hapus';del.onclick=()=>{item.remove();ubah();};
     }
     for(const x of initial.sarpras||[])row(x);
-    const add=make(f,'button','Tambah sarana');add.type='button';add.className='btn kecil';add.onclick=()=>{if(list.children.length<100){row();ubah();}};
+    const add=make(f,'button','Tambah sarana');add.type='button';add.className='btn';add.dataset.aksi='utama';add.onclick=()=>{if(list.children.length<100){row();ubah();}};
     const preview=make(f,'section');preview.className='box-form-berita';
     const label=make(f,'label','Saya telah memeriksa data publik.');const confirmInput=make(label,'input');confirmInput.type='checkbox';confirmInput.required=true;
-    const save=make(f,'button','Simpan dan terbitkan');save.type='submit';save.className='btn';
+    const save=make(f,'button','Simpan dan terbitkan');save.type='submit';save.className='btn';save.dataset.aksi='utama';
     function values(){
       return {...Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value.trim()])),sarpras:[...list.children].map(n=>({nama:n.querySelector('[name=nama]').value.trim(),jumlah:Number(n.querySelector('[name=jumlah]').value),satuan:n.querySelector('[name=satuan]').value.trim()}))};
     }
