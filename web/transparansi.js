@@ -45,20 +45,20 @@
             if (d.versiRkas) tambah(card, 'p', 'RKAS per Tahap · Versi ' + d.versiRkas);
             for (const [label, n] of [
               ['Pagu', d.pagu],
-              ['Penerimaan aktual', d.penerimaan.total],
+              ['Penerimaan aktual', d.penerimaan?.total],
               ['Realisasi kumulatif', d.realisasi],
               ['Sisa anggaran', d.sisa],
             ])
               tambah(card, 'p', label + ' — ' + uang(n));
-            for (const x of d.penerimaan.rincian)
+            for (const x of (d.penerimaan?.rincian||[]))
               tambah(card, 'div', x.tanggal + ' · Tahap ' + x.tahap + ' · ' + uang(x.nominal));
             const details = tambah(card, 'details');
             tambah(
               details,
               'summary',
-              'Realisasi bulanan · ' + d.bulan.filter((x) => x.realisasi != null).length + ' dari 12 bulan',
+              'Realisasi bulanan · ' + (d.bulan||[]).filter((x) => x.realisasi != null).length + ' dari 12 bulan',
             );
-            for (const x of d.bulan)
+            for (const x of (d.bulan||[]))
               tambah(
                 details,
                 'p',

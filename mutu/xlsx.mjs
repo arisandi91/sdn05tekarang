@@ -39,14 +39,17 @@ export async function matriks(file, nama = '2. LAPORAN RAPOR') {
     : [];
   const metadata = { npsn: [], pembaruan: '' };
   const rows = privat ? [] : Array.from({ length: 7 }, () => []);
+  const nomorBaris=new Set();
   for (const row of nodes(await xml('xl/' + target), 'row')) {
     const idx = Number(row.getAttribute('r'));
 
-    if (!Number.isInteger(idx) || idx > 10000) throw Error('Nomor baris tidak valid.');
+    if (!Number.isInteger(idx) || idx<1 || idx > 10000 || nomorBaris.has(idx)) throw Error('Nomor baris tidak valid atau ganda.');
+    nomorBaris.add(idx);
     const values = [];
     for (const cell of nodes(row, 'c')) {
       const m = /^([A-Z])\d+$/.exec(cell.getAttribute('r'));
       if (!m) continue;
+      if(Number(cell.getAttribute('r').slice(1))!==idx)throw Error('Alamat sel tidak sesuai baris.');
       const type = cell.getAttribute('t'),
         v = nodes(cell, 'v')[0]?.textContent ?? '';
       values[m[1].charCodeAt(0) - 65] =

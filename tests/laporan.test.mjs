@@ -151,3 +151,13 @@ test('ETag publik berubah setelah terbit, tidak berubah saat simpan privat', asy
   assert.equal(x.status, 200);
   assert.notEqual(x.headers.get('ETag'), tag);
 });
+
+test('Pemantauan pusat membaca ringkasan bersarang dan membedakan nol dari belum tersedia',async t=>{
+ const {call,env,verify,sql}=await sekolah(t);
+ env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+ const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+ sql.prepare("INSERT INTO versi_data VALUES('bos','2026/BOS Reguler',1,1,'super',?,'sintetis')").run(JSON.stringify({terbit:false,ringkasan:{pagu:900,realisasi:0,penerimaan:{total:null},lengkap:false}}));
+ const r=await call({action:'admin_pusat',password});
+ const x=r.aplikasi.find(x=>x.scope==='bos').ringkasan.laporan[0];
+ assert.equal(x.pagu,900);assert.equal(x.realisasi,0);assert.equal(x.penerimaan,null);assert.equal(x.lengkap,false);
+});

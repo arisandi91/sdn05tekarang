@@ -61,3 +61,25 @@ test('PDF teks, penomoran, jumlah cetak, validasi ulang D1 dan batas publik', as
   assert.equal(r.sidik, undefined);
   assert.equal(r.penerimaan.total, null);
 });
+
+test('RKAS ARKAS dengan nomor urut, total sebelum tahap, kode rekening lanjutan, dan halaman tanda tangan',()=>{
+ const asli=[
+ 'KERTAS KERJA RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS) PER TAHAP',
+ header,'TAHUN ANGGARAN : 2026','Tahap : I dan II','A. PENERIMAAN',
+ '4.3.1.01. BOSP Reguler 900','Total Penerimaan 900','B. BELANJA',
+ 'Rincian Perhitungan Tahap','No. Kode Kode Uraian Jumlah','Urut Rekening Program Volume Satuan Tarif Harga 1 2',
+ '1. 02. Standar 900 300 600','2. 02. 03. Program 900 300 600',
+ '3. 02. 03. 01. Kegiatan 900 300 600','4. 5.1.02.01.01. 02. 03. 01. Barang contoh 9 unit 100 900 300 600','0001',
+ 'Jumlah 900 300 600','Kertas Kerja perTahap - NPSN : 30100630, Nama Sekolah : SDN 05 Tekarang Halaman 1 dari 2'
+ ].join('\n');
+ const akhir='Kepala Sekolah\nKertas Kerja perTahap - NPSN : 30100630, Nama Sekolah : SDN 05 Tekarang Halaman 2 dari 2';
+ const doc=rkasPdf([asli,akhir],sumber);
+ assert.deepEqual(doc.totalBelanja,{total:900,tahap1:300,tahap2:600});
+ assert.equal(doc.baris[3].rekening,'5.1.02.01.01.0001');
+ assert.equal(doc.baris.length,4);
+ assert.throws(()=>rkasPdf([asli,akhir],'BOS Kinerja'));
+ assert.throws(()=>rkasPdf([asli.replace('4. 5.1','5. 5.1'),akhir],sumber));
+ assert.throws(()=>rkasPdf([asli.replace('\n0001',''),akhir],sumber));
+ assert.throws(()=>rkasPdf([asli],sumber));
+ assert.throws(()=>rkasPdf([asli.replace('Jumlah 900 300 600','Jumlah 901 300 600'),akhir],sumber));
+});
