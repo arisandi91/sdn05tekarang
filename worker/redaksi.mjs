@@ -21,12 +21,9 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
     return { ok: true, data };
   }
   if (actor && scope === 'humas' && action === 'operasi_baca' && t === 'dokumentasi') {
-    const { results } = await db
-      .prepare(
-        "SELECT judul,gambar,'Berita' asal FROM berita WHERE gambar LIKE 'https://%' UNION ALL SELECT judul,gambar,'Slider' asal FROM slider WHERE gambar LIKE 'https://%' LIMIT 100",
-      )
-      .all();
-    return { ok: true, data: results };
+    const kini=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+    const {results}=await db.prepare("SELECT judul,gambar,'Berita' asal,CASE WHEN lower(COALESCE(NULLIF(status,''),'Terbit'))='terbit' AND (tanggal NOT GLOB '????-??-??' OR tanggal<=? OR tanggal IS NULL) THEN 1 ELSE 0 END publik FROM berita WHERE gambar LIKE 'https://%' UNION ALL SELECT judul,gambar,'Slider' asal,CASE WHEN aktif=1 THEN 1 ELSE 0 END publik FROM slider WHERE gambar LIKE 'https://%' LIMIT 100").bind(kini).all();
+    return {ok:true,data:actor.humas===1?results:results.filter(x=>x.publik===1)};
   }
   if (!actor || !Object.hasOwn(daftar, scope) || !daftar[scope].includes(t))
     return gagal('Akses tidak tersedia.');

@@ -760,7 +760,7 @@
           const tdFoto = el('td');
           if (b.gambar) {
             const im = el('img');
-            im.src = b.gambar;
+            tampilMediaAdmin(im,b.gambar);
             im.alt = 'Foto';
             tdFoto.append(im);
           } else {
@@ -806,7 +806,7 @@
             $('b-foto-file').value = '';
             $('b-gambar').value = b.gambar || '';
             if (b.gambar) {
-              $('img-pratinjau-foto').src = b.gambar;
+              tampilMediaAdmin($('img-pratinjau-foto'),b.gambar);
               $('wadah-pratinjau-foto').hidden = false;
             } else {
               $('wadah-pratinjau-foto').hidden = true;
@@ -1405,7 +1405,7 @@
         $('s-list').replaceChildren();
         for(const d of r.data){
           const row=document.createElement('tr');row.insertCell().textContent=d.urutan;
-          const img=document.createElement('img');img.src=d.gambar;img.alt='';img.width=100;img.loading='lazy';
+          const img=document.createElement('img');tampilMediaAdmin(img,d.gambar);img.alt='';img.width=100;img.loading='lazy';
           row.insertCell().append(img);row.insertCell().textContent=d.judul;row.insertCell().textContent=d.aktif?'Aktif':'Nonaktif';
           const edit=document.createElement('button');edit.type='button';edit.className='btn-ubah';edit.dataset.aksi='sekunder';edit.textContent='Ubah';edit.onclick=()=>{versiSlider=d.versi||'';$('s-id').value=d.id;$('s-judul').value=d.judul;$('s-urutan').value=d.urutan;$('s-aktif').checked=!!d.aktif;$('s-foto').value='';};
           const del=document.createElement('button');del.type='button';del.className='btn-hapus';del.dataset.aksi='hapus';del.textContent='Hapus';del.onclick=async()=>{if(!confirm('Hapus slide?'))return;try{await adminApi('admin_slider_hapus',{password:getPassword(),id:d.id,versi:d.versi});await muatSlider();}catch(e){$('s-pesan').textContent=e.message;}};
@@ -1481,17 +1481,31 @@ function olahDapodik(sheets){
   return {people,stats:{l,p,rombel:kelas.length,periode:(pd.find(x=>String(x.A||'').startsWith('Tanggal Unduh:'))?.A||'').replace('Tanggal Unduh:','').trim().slice(0,10)}};
 }
 
-    let dpPayload=null;
+    // Media draf tetap tersedia melalui sesi admin; jangan menaruh token dalam URL.
+    function tampilMediaAdmin(img,url){
+      if(!url)return;
+      img.src=url;
+      img.onerror=async()=>{
+        img.onerror=null;
+        try{
+          const u=new URL(url);
+          if(!u.searchParams.has('media')&&!u.searchParams.has('gambar'))return;
+          const r=await adminApi('admin_media',{password:getPassword(),url});
+          if(img.getAttribute('src')===url&&/^data:image\/(png|jpeg|webp);base64,/.test(r.data))img.src=r.data;
+        }catch{}
+      };
+    }
+    let dpPayload=null,dpSeq=0;
     const dpInputs=['dp-guru','dp-tendik','dp-siswa','dp-profil'];
-    for(const id of dpInputs)$(id).onchange=()=>{dpPayload=null;$('dp-save').disabled=true;$('dp-review').hidden=true;$('dp-result').textContent='';};
-    $('dp-preview').onclick=async()=>{try{
+    for(const id of dpInputs)$(id).onchange=()=>{++dpSeq;dpPayload=null;$('dp-save').disabled=true;$('dp-review').hidden=true;$('dp-result').textContent='';};
+    $('dp-preview').onclick=async()=>{const seq=++dpSeq;try{
       $('dp-review').hidden=false;$('dp-result').textContent='Memeriksa berkas…';$('dp-save').disabled=true;dpPayload=null;const sheets={};const files=dpInputs.map(id=>$(id).files[0]);if(files.some(f=>!f))throw Error('Lengkapi keempat berkas Excel.');
       for(const f of files){const a=await bacaDapodik(f);for(const [k,v] of Object.entries(a)){if(sheets[k])throw Error('Sheet ganda: '+k);sheets[k]=v;}}
-      const data=olahDapodik(sheets),r=await adminApi('admin_dapodik_preview',{password:getPassword(),data});dpPayload=data;
+      const data=olahDapodik(sheets),r=await adminApi('admin_dapodik_preview',{password:getPassword(),data});if(seq!==dpSeq)return;dpPayload={data,preview:r.sidikPreview,permintaan:crypto.randomUUID()};
       $('dp-result').textContent=data.people.length+' personel · '+(data.stats.l+data.stats.p)+' siswa · '+data.stats.rombel+' rombel\n'+r.preview.map(x=>x.status+' — '+x.nama+' · '+x.jabatan).join('\n')+'\nMaster lama tanpa metadata: '+r.legacy;
       $('dp-save').disabled=false;
-    }catch(e){$('dp-result').textContent=e.message;}};
-    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
+    }catch(e){if(seq===dpSeq)$('dp-result').textContent=e.message;}};
+    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),...dpPayload});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
     let aplikasiAkses=[];

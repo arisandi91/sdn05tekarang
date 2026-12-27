@@ -47,3 +47,29 @@ test('pengaduan menyimpan tiket privat dan pelacakan membutuhkan verifikasi',asy
  const l=await call(q);assert.equal(l.ok,true);assert.equal(l.data.nama,undefined);assert.equal(l.data.kontak,undefined);
  assert.equal((await call('lacak&tiket='+r.tiket)).ok,false);
 });
+
+test('media draf dan personel nonaktif tidak publik; akses privat hanya oleh pengelola yang sah',async t=>{
+ const {call,sql,env,login,verify}=await sekolah(t);
+ const key='berita/'+crypto.randomUUID()+'.png',url='https://local.invalid/?media='+encodeURIComponent(key);
+ const bytes=Uint8Array.from(atob(png.split(',')[1]),c=>c.charCodeAt(0));
+ env.MEDIA={async get(k){if(k!==key)return null;return {body:bytes,httpMetadata:{contentType:'image/png'},arrayBuffer:async()=>bytes.buffer}}};
+ const get=()=>worker.fetch(new Request(url),env);
+ sql.prepare("INSERT INTO berita(id,gambar,status,tanggal) VALUES('draf',?,'Draf','2026-01-01')").run(url);
+ assert.equal((await get()).status,404);
+ const pin=await login('humas');
+ const read={action:'operasi_media',scope:'humas',pin,url};
+ assert.equal((await call(read)).data,png);
+ sql.exec("UPDATE akun_pegawai SET humas=2");
+ assert.equal((await call(read)).ok,false);
+ assert.equal((await call({action:'operasi_baca',scope:'humas',pin,tabel:'dokumentasi'})).data.length,0);
+ sql.exec("UPDATE berita SET status='Terbit',tanggal='2099-12-31'");
+ assert.equal((await get()).status,404);
+ sql.exec("UPDATE berita SET tanggal='2020-01-01'");
+ assert.equal((await get()).status,200);
+ sql.exec("UPDATE berita SET status='Draf'");
+ assert.equal((await get()).status,404);
+ env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+ const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+ assert.equal((await call({action:'admin_media',password,url})).data,png);
+ assert.equal((await call({action:'admin_media',password,url:'https://local.invalid/?media=berita%2F'+crypto.randomUUID()+'.png'})).ok,false);
+});
