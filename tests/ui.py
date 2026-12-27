@@ -158,15 +158,25 @@ with sync_playwright() as p:
                 assert page.locator(".panel-tab:visible").count() == 1
             print(width, scale, app, menu.count(), flush=True)
             if width == 768:
-                # Lima aplikasi menyediakan salinan lokal dua berkas CSS.
-                page.route("https://sdn05tekarang.sch.id/*.css", lambda r: r.abort())
-                for app in ("belutmetik", "humas", "bos", "mutu", "layanan"):
-                    page.goto("https://" + app + ".test/" + ("petugas.html" if app == "layanan" else ""))
-                    page.wait_for_function("""()=>['tema-bersama.css','panel-ui.css'].every(name=>
-                        [...document.styleSheets].some(s=>s.href===location.origin+'/'+name))""")
-                    assert style(".pn-form button")[4] == "rgb(22, 78, 99)", app
-                    check(app + " cadangan")
-                    print(app, "CSS cadangan", flush=True)
+                # Uji hasil build sungguhan: CSS pusat gagal, kosong, atau lama.
+                for mode in ("gagal", "kosong", "lama"):
+                    def pusat(r):
+                        if mode == "gagal":
+                            return r.abort()
+                        return r.fulfill(content_type="text/css", body="" if mode == "kosong" else ":root{--panel-radius:10px}")
+                    page.route("https://sdn05tekarang.sch.id/*.css*", pusat)
+                    for app in apps:
+                        page.goto("https://" + app + ".test/" + ("petugas.html" if app == "layanan" else ""))
+                        page.locator(".pn-masuk:visible").wait_for()
+                        page.wait_for_function("""()=>['tema-bersama.css','panel-ui.css'].every(name=>
+                            [...document.styleSheets].some(s=>s.href&&new URL(s.href).origin===location.origin&&new URL(s.href).pathname==='/'+name))""")
+                        assert page.locator(".pn-masuk").evaluate("e=>getComputedStyle(e).display") == "grid", (app, mode)
+                        assert page.locator(".pn-merek img").bounding_box()["width"] <= 140, (app, mode)
+                        assert page.locator(".pn-form input[type=password]").bounding_box()["height"] >= 40, (app, mode)
+                        assert style(".pn-form button")[4] == "rgb(22, 78, 99)", (app, mode)
+                        check(app + " CSS pusat " + mode)
+                        print(app, "CSS cadangan", mode, flush=True)
+                    page.unroute("https://sdn05tekarang.sch.id/*.css*", pusat)
             browser.close()
             profile.cleanup()
             continue
