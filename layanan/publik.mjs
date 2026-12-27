@@ -44,6 +44,7 @@ async function buka() {
   const saran = add(add(f, 'label', 'Kritik dan saran (opsional)'), 'textarea', '', { maxLength: 1000 });
   const target = add(f, 'div');
   const submit = add(f, 'button', 'Kirim jawaban', { disabled: true });
+  submit.dataset.aksi = 'utama';
   await new Promise((resolve, reject) =>
     add(document.head, 'script', '', {
       src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
