@@ -246,7 +246,7 @@
       const daftar = await window.ambilDataPublik('aplikasi');
       if (!daftar.length) return;
       const kotak = document.createElement('div');
-      kotak.style.gridColumn = '1 / -1';
+      kotak.className = 'portal-aplikasi';
       kotak.innerHTML = '<div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Aplikasi Sekolah</div>';
       daftar.forEach(x => {
         const a = document.createElement('a');
@@ -255,7 +255,6 @@
         a.target = '_blank';
         a.rel = 'noopener';
         a.className = 'hover:text-white transition';
-        a.style.cssText = 'display:inline-block;margin:10px 24px 0 0';
         kotak.append(a);
       });
       grid.append(kotak);
