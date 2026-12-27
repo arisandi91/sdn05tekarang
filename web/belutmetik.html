@@ -468,7 +468,7 @@
       <section class="box-form-berita" id="dp-review" hidden>
         <h2>2. Tinjau hasil impor</h2>
         <pre id="dp-result" aria-live="polite"></pre>
-        <label class="data-check"><input type="checkbox" id="dp-reset"> Ganti data induk pegawai lama yang belum dikelola Belutmetik</label>
+        <p>Data induk pegawai lama yang tidak cocok dipertahankan untuk pemeriksaan.</p>
         <p class="data-hint">Gelar, foto, personel manual dan arsip Kelola Surat tidak dihapus.</p>
         <button type="button" class="btn" id="dp-save" disabled data-aksi="utama">Simpan impor</button>
       </section>
@@ -1491,7 +1491,7 @@ function olahDapodik(sheets){
       $('dp-result').textContent=data.people.length+' personel · '+(data.stats.l+data.stats.p)+' siswa · '+data.stats.rombel+' rombel\n'+r.preview.map(x=>x.status+' — '+x.nama+' · '+x.jabatan).join('\n')+'\nMaster lama tanpa metadata: '+r.legacy;
       $('dp-save').disabled=false;
     }catch(e){$('dp-result').textContent=e.message;}};
-    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload,reset:$('dp-reset').checked});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
+    $('dp-save').onclick=async()=>{if(!dpPayload||!confirm('Simpan impor? Data manual dan gelar dipertahankan.'))return;$('dp-save').disabled=true;try{const r=await adminApi('admin_dapodik_simpan',{password:getPassword(),data:dpPayload});$('dp-result').textContent='Impor tersimpan: '+r.jumlah+' personel. Tinjau penyesuaian siswa dan aktifkan data portal.';dpPayload=null;await muatStatDapodik();}catch(e){$('dp-result').textContent=e.message;$('dp-save').disabled=false;}};
     async function muatStatDapodik(){const r=await adminApi('admin_dapodik_stat',{password:getPassword()});const s=r.stats;$('dp-current').textContent=s?'Dapodik: '+s.l+' L + '+s.p+' P · '+s.rombel+' rombel':'Belum ada impor statistik.';$('dp-l').value=s?.tambahanL||0;$('dp-p').value=s?.tambahanP||0;}
     $('dp-adjust').onclick=async()=>{try{await adminApi('admin_dapodik_tambahan',{password:getPassword(),l:Number($('dp-l').value),p:Number($('dp-p').value)});await muatStatDapodik();$('dp-pesan').textContent='Penyesuaian tersimpan.';}catch(e){$('dp-pesan').textContent=e.message;}};
     let aplikasiAkses=[];

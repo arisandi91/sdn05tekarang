@@ -3,7 +3,7 @@
 Panduan operasional, bukan persetujuan atau bukti deployment. Ikuti AGENTS.md, SPEC-KEAMANAN.md dan PANDUAN-CADANGAN.md.
 
 ## Gerbang wajib
-- HEAD kandidat dan CI final sukses; tinjau diff PR #9, audit fitur/keamanan/bahasa yang masih terbuka.
+- HEAD kandidat dan CI final sukses; tinjau diff PR kandidat terkini, audit fitur/keamanan/bahasa yang masih terbuka.
 - Kuota Worker aktual aman; jangan mengakses endpoint produksi sebelum 27 Desember 2026 pukul 07.00 WIB. Tidak menaikkan paket.
 - Pastikan titik pemulihan D1 masih berlaku, inventaris R2 terbaru dan dokumen Google asli tersedia. Sesuai keputusan pemilik 27 Desember 2026, cadangan independen dan uji pemulihan terpisah dijadwalkan setelah rilis; risiko residual tetap ada.
 - Persetujuan rilis pemilik. Jangan menyimpan secret, token, dokumen sekolah atau dump SQL ke Git.
@@ -15,7 +15,7 @@ Jalankan `bash operasional/build-rilis.sh` dari checkout bersih pada commit kand
 1. Catat deployment dan konfigurasi aktif dari API pengelolaan; periksa ulang apabila berbeda dari catatan sebelumnya.
 2. Setelah gerbang terpenuhi, nonaktifkan deployment produksi otomatis dan preview ketiga Pages lama tanpa mengubah deployment yang sedang melayani. Lima Pages baru sudah nonaktif. Verifikasi pengaturan sebelum merge.
 3. Merge kandidat yang telah lulus ke main tanpa force push. Verifikasi SHA main dan CI. Jangan memicu deployment dari revisi lama atau cabang yang berbeda.
-4. Unggah versi Worker baru tanpa mengaktifkan traffic bila API mendukung version upload. Validasi metadata, nama modul, binding, secret tetap tersedia. Aktifkan versi kandidat hanya setelah gerbang terpenuhi; uji kompatibilitas endpoint lama secara terbatas. Hentikan bila gagal.
+4. Unggah versi Worker baru tanpa mengaktifkan traffic bila API mendukung version upload. Validasi metadata, nama modul, binding, secret tetap tersedia. Aktifkan versi kandidat hanya setelah gerbang terpenuhi. Kandidat PR #14 mengubah kontrak simpan/pelacakan publik (Turnstile, UUID) dan admin_update (versi baris). Siapkan delapan Pages dari SHA yang sama; lakukan rilis portal/Belutmetik/Layanan dan Worker dalam jendela pemeliharaan terkoordinasi. Verifikasi hostname dan action Turnstile, refresh paksa klien lama, serta akses privat tanda tangan. Klien lama harus gagal tertutup, bukan melewati verifikasi. Jangan mengembalikan Worker lama secara otomatis karena akan membuka kembali jalur yang diperketat. Hentikan bila gagal; keputusan rollback memerlukan penilaian keamanan/data.
 5. Alihkan root dan build tiga proyek Pages lama ke root repositori, perintah build bersama, output dist/web, dist/surat, dist/bmd. Pertahankan salinan esurat/ dalam Git.
 6. Rilis delapan Pages dari SHA main yang sama secara terkontrol; jangan mengaktifkan otomatis dan sekaligus memicu deployment manual ganda. Dahulukan portal dan Belutmetik, lalu aplikasi lain. Periksa status build/deployment, custom domain, HTTPS, CSS fallback, login/pindah, izin, data dan cetak. Tidak membuat transaksi atau survei palsu di produksi.
 7. Setelah penerimaan, aktifkan deployment produksi otomatis dari main dengan preview nonaktif untuk menghemat build. Catat konfigurasi dan deployment baru. Jangan hapus jalur lama sebelum pengganti terbukti bekerja.

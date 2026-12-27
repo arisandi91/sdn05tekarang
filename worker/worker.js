@@ -450,6 +450,7 @@ async function aksi(b, asal) {
     await simpanSetelan('dapodik_stat',JSON.stringify({...s,tambahanL:b.l,tambahanP:b.p}));return {ok:true};
   }
   if (a === 'admin_dapodik_preview'||a === 'admin_dapodik_simpan'){
+    if(a==='admin_dapodik_simpan'&&b.reset===true)return gagal('Data induk lama dipertahankan. Penghapusan memerlukan pemeriksaan dan persetujuan tersendiri.');
     const {plan,legacy,stats}=await rencanaDapodik(b.data);
     if(a==='admin_dapodik_preview')return {ok:true,preview:plan.map(({x,o})=>({nama:x.nama,jabatan:x.jabatan,status:o?'Perbarui':'Baru'})),legacy:legacy.length};
     const sql=[];
@@ -461,7 +462,7 @@ async function aksi(b, asal) {
       sql.push(db.prepare('INSERT OR REPLACE INTO personel_meta VALUES(?,?,?,?,?,?,?)').bind(id,x.kelompok,o?.foto||'',o?.tugas||x.tugas,o?.urutan||99,o?.publik??1,'Dapodik'));
       sql.push(db.prepare('INSERT OR REPLACE INTO personel_dapodik VALUES(?,?,?,?)').bind(id,x.nip,x.nuptk,x.status));
     }
-    if(b.reset===true)for(const o of legacy)sql.push(db.prepare('DELETE FROM master_pegawai WHERE id=?').bind(o.id));
+    // Data induk yang tidak cocok tidak dihapus dalam impor.
     const s=JSON.parse(await setelan('dapodik_stat')||'null');
     sql.push(db.prepare('INSERT OR REPLACE INTO setelan VALUES(?,?)').bind('dapodik_stat',JSON.stringify({...stats,tambahanL:s?.tambahanL||0,tambahanP:s?.tambahanP||0})));
     await db.batch(sql);return {ok:true,jumlah:plan.length};
@@ -748,23 +749,23 @@ async function kelolaSurat(p, a, asal) {
       return { ok: true, ...d };
     }
     if(p.tabel==='es_pegawai')throw Error('Kelola personel melalui Belutmetik.');
-    const kolom = MASTER[p.tabel];
+    const kolom = Object.hasOwn(MASTER,p.tabel)?MASTER[p.tabel]:null;
     if (!kolom) throw Error('Tabel tidak dikenali.');
     const lama = p.id ? await ambil(p.tabel, p.id) : null;
     if (p.id && !lama) throw Error('Data tidak ditemukan. Segarkan halaman.');
     if(p.tabel==='es_atur'&&['NAMA_KEPSEK','NIP_KEPSEK','PANGKAT_KEPSEK'].includes(lama?.Key))throw Error('Data kepala sekolah dikelola melalui Belutmetik.');
     if (a === 'es_master_hapus') {
       if (p.tabel === 'es_atur') throw Error('Pengaturan sistem tidak bisa dihapus.');
-      await tulisAgenda(db.prepare('DELETE FROM '+tabelD1(p.tabel)+' WHERE id=?').bind(p.id),p.id);
-      return { ok: true };
+      const izin=izinSurat(),hasil=await tulisAgenda(db.prepare('DELETE FROM '+tabelD1(p.tabel)+' WHERE id=? AND '+izin.sql).bind(p.id,...izin.args),p.id);
+      return hasil.meta?.changes?{ok:true}:konflikAgenda();
     }
     if (p.tabel === 'es_atur' && !lama) throw Error('Pilih pengaturan yang akan diubah.');
     const r = lama || { id: crypto.randomUUID() };
     for (const k of kolom) if (p.data?.[k] !== undefined) r[k] = String(p.data[k]).trim();
     if (p.tabel === 'es_kamus') r.ID_Template_Docs = (r.ID_Template_Docs || '').match(/\/d\/([\w-]+)/)?.[1] || r.ID_Template_Docs || '';
     if (p.tabel !== 'es_atur' && !r[kolom[0]]) throw Error('Nama wajib diisi.');
-    await tulisAgenda(sisipBaris(p.tabel,r,'timpa'),r.id);
-    return { ok: true, id: r.id };
+    const izin=izinSurat(),hasil=await tulisAgenda(sisipBaris(p.tabel,r,'timpa',izin.sql,izin.args),r.id);
+    return hasil.meta?.changes?{ok:true,id:r.id}:konflikAgenda();
   }
   if (a === 'es_hapus' || a === 'es_ubah') {
     if(!Object.hasOwn(BOLEH,p.tabel))throw Error('Tabel tidak dikenali.');

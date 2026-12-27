@@ -127,3 +127,7 @@ Semua tombol aksi formulir dan tabel mengikuti modul pusat web/panel-ui.css, tin
 Jarak layar dipadatkan melalui token pusat, tanpa memperkecil kontrol aksi 44 px, font isian 16 px atau format cetak. Tabel layar menggunakan sel 6 × 10 px, header kontras lembut, zebra ringan, dan baris tindakan tetap mengikuti tinggi kontrol. Kartu metrik ringkas: empat kolom layar lebar, dua kolom HP kecuali layar sangat sempit. Form Humas/Layanan dengan beberapa field memakai dua kolom desktop dan satu kolom HP; textarea/unggah selebar formulir. Pertahankan header, identitas, tema dinamis, izin dan navigasi. Kandidat menunggu peninjauan visual pemilik sebelum merge/produksi.
 
 Daftar operasional Humas dan Pelayanan Publik memakai baris kartu kompak: judul, tanggal/status dalam satu kelompok, deskripsi tetap lengkap, aksi sejajar di kanan desktop dan di bawah isi pada HP. Form kelola/tambah dibuka di atas daftar, tidak di bagian bawah. Status menggunakan lencana semantik dan bukan warna tema tombol.
+
+
+## Penerimaan Modern Compact
+Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produksi dilakukan terpisah setelah gerbang rilis. Kontrol aksi mengikuti fungsi dan tema, bukan ukuran, sesuai kontrak UI.

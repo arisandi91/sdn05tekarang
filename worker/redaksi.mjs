@@ -154,7 +154,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
             return gagal('Periksa tanggal dan sifat pengumuman.');
         } else {
           fields.tanggal ||= new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-          if (!tanggal(fields.tanggal)) return gagal('Periksa tanggal berita.');
+          if (!tanggal(fields.tanggal) && fields.tanggal!==old?.tanggal) return gagal('Periksa tanggal berita.');
           fields.ringkasan = fields.isi.replace(/\s+/g, ' ').slice(0, 165);
           fields.gambar = d.foto ? await foto(d.foto, t) : old?.gambar || '';
         }
