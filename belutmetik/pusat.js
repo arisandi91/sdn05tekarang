@@ -86,10 +86,11 @@
         tambah(section, 'p', text);
         return section;
       };
-      const aksi = (parent, label) => {
+      const aksi = (parent, label, peran = 'pendukung') => {
         const b = tambah(parent, 'button', label);
         b.type = 'button';
         b.className = 'pusat-aksi';
+        b.dataset.aksi = peran;
         return b;
       };
       if (i === 4) {
@@ -189,6 +190,7 @@
           done.checked = !!x.selesai;
           const save = tambah(form, 'button', 'Simpan evaluasi');
           save.type = 'submit';
+          save.dataset.aksi = 'utama';
           const status = tambah(form, 'p', '');
           form.onsubmit = async (e) => {
             e.preventDefault();
@@ -222,7 +224,7 @@
           const row = tulis(
             x.nama + ' · ' + x.jumlah + ' sesi · Berakhir paling lambat ' + waktu(x.akhir) + ' ',
           );
-          const cabut = aksi(row, 'Cabut semua sesi pegawai');
+          const cabut = aksi(row, 'Cabut semua sesi pegawai', 'hapus');
           cabut.onclick = async () => {
             if (!confirm('Akhiri seluruh sesi dan kode pindah milik ' + x.nama + '?')) return;
             cabut.disabled = true;
