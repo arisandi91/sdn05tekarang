@@ -1069,17 +1069,30 @@ return {
           if(!attempt)return out(gagal('Terlalu banyak percobaan. Coba kembali dalam 15 menit.'));
           if(personal){
             if(typeof b.password_lama!=='string'||b.password_lama.length>1024||personal.hash!==await hashSandi(b.password_lama,personal.hash.split(':')[1]))return out(gagal('Kata sandi lama tidak sesuai.'));
-            const changed=await run('UPDATE akun_pegawai SET hash=?,versi=? WHERE id=? AND versi=?',await hashSandi(b.password_baru),crypto.randomUUID(),personal.id,personal.versi);
-            if(!changed.meta?.changes)return out(gagal('Akun berubah. Masuk kembali.'));
-            await db.batch([db.prepare('DELETE FROM akun_sesi WHERE id=?').bind(personal.id),db.prepare('DELETE FROM akun_pindah WHERE id=?').bind(personal.id)]);
+            const hash=await hashSandi(b.password_baru),versi=crypto.randomUUID(),digest=await sha('pegawai:'+scope+':'+b.pin);
+            const guard="EXISTS(SELECT 1 FROM akun_sesi s JOIN master_pegawai p ON p.id=s.id JOIN personel_meta m ON m.id=s.id WHERE s.token=? AND s.scope=? AND s.expires>? AND s.id=akun_pegawai.id AND s.versi=akun_pegawai.versi AND UPPER(COALESCE(p.Status_Aktif,'YA'))='YA' AND m.kelompok IN ('pimpinan','guru','tendik'))";
+            const sudah='EXISTS(SELECT 1 FROM akun_pegawai WHERE id=? AND versi=?)';
+            const [changed]=await db.batch([
+              db.prepare('UPDATE akun_pegawai SET hash=?,versi=? WHERE id=? AND versi=? AND '+roleScope(scope)+' IN (1,2) AND '+guard).bind(hash,versi,personal.id,personal.versi,digest,scope,Date.now()),
+              audit(db,personal,scope,'ubah_sandi','','berhasil',true),
+              db.prepare('DELETE FROM akun_sesi WHERE id=? AND versi=? AND '+sudah).bind(personal.id,personal.versi,personal.id,versi),
+              db.prepare('DELETE FROM akun_pindah WHERE id=? AND versi=? AND '+sudah).bind(personal.id,personal.versi,personal.id,versi),
+              db.prepare('DELETE FROM admin_attempts WHERE ip=? AND '+sudah).bind(ip,personal.id,versi)
+            ]);
+            if(!changed.meta?.changes)return out(gagal('Akun atau sesi berubah. Masuk kembali.'));
           }else{
             const k='pw',lama=await setelan(k)||'';
             if(!await cekSandi(b.password_lama))return out(gagal('Kata sandi lama tidak sesuai.'));
-            const changed=await run("INSERT OR REPLACE INTO setelan(k,v) SELECT ?,? WHERE COALESCE((SELECT v FROM setelan WHERE k=?),'')=?",k,await hashSandi(b.password_baru),k,lama);
-            if(!changed.meta?.changes)return out(gagal('Kata sandi sudah berubah. Masuk kembali.'));
-            await run('DELETE FROM admin_sessions');
+            const hash=await hashSandi(b.password_baru),digest=await sha(b.pin);
+            const [changed]=await db.batch([
+              db.prepare("INSERT OR REPLACE INTO setelan(k,v) SELECT ?,? WHERE COALESCE((SELECT v FROM setelan WHERE k=?),'')=? AND EXISTS(SELECT 1 FROM admin_sessions WHERE token=? AND expires>?)").bind(k,hash,k,lama,digest,Date.now()),
+              audit(db,admin,'admin','ubah_sandi','','berhasil',true),
+              db.prepare('DELETE FROM admin_sessions WHERE changes()=1'),
+              db.prepare('DELETE FROM admin_attempts WHERE ip=? AND (SELECT v FROM setelan WHERE k=?)=?').bind(ip,k,hash)
+            ]);
+            if(!changed.meta?.changes)return out(gagal('Kata sandi atau sesi berubah. Masuk kembali.'));
           }
-          await run('DELETE FROM admin_attempts WHERE ip=?',ip);return out({ok:true});
+          return out({ok:true});
         }
         if (['surat_ganti_password','esurat_ganti_password','bmd_ganti_password'].includes(a)) return out(gagal('Gunakan menu profil untuk mengubah kata sandi pribadi.'));
         if (/^(humas|surat|esurat|bmd|bos|mutu|layanan)_(login|logout)$/.test(a)) {
