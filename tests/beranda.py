@@ -78,6 +78,7 @@ with sync_playwright() as pw:
             heading=page.locator("main h1").first
             expect(heading).to_be_visible()
             assert 26 <= float(heading.evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32, (route,width)
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route,width)
+            overflow=page.evaluate("""() => Array.from(document.querySelectorAll('body *')).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)})).filter(x=>x.right>innerWidth+1).slice(0,15)""")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route,width,overflow)
     print("Portal: delapan halaman, tiga lebar layar")
     browser.close()

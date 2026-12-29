@@ -59,7 +59,11 @@ with sync_playwright() as pw:
             page.locator('#btn-bulan-depan').click()
         expect(page.locator('#judul-bulan-masehi')).to_have_text('Mei 2027')
         expect(page.locator('#grid-kalender .sel-kalender')).to_have_count(42)
-        assert page.locator('.kalender-board').bounding_box()['y'] + page.locator('.kalender-board').bounding_box()['height'] <= 768
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_function("scrollY===0")
+        boxes={s:page.locator(s).bounding_box() for s in ["#main-header",".kalender-intro",".kalender-toolbar",".kalender-board","#grid-kalender"]}
+        print("Kalender desktop",boxes,flush=True)
+        assert boxes[".kalender-board"]["y"] + boxes[".kalender-board"]["height"] <= 768, boxes
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size(dict(width=390,height=840))
         page.goto('https://portal.test/pengumuman.html?id=2')

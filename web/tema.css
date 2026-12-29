@@ -238,3 +238,29 @@ body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-ite
  }
  @media(max-width:360px){.trans-metrics,.trans-indikator{grid-template-columns:1fr}}
 }
+
+@media screen {
+ body[data-halaman] main,body[data-halaman] main .halaman-panel,body[data-halaman] main .portal-content{min-width:0;width:100%;box-sizing:border-box}
+ body[data-halaman="profil"] main :is(.grid,.flex)>*{min-width:0;overflow-wrap:anywhere}
+ body[data-halaman="profil"] .profil-sumber{flex-wrap:wrap}
+ body[data-halaman="profil"] .profil-sumber>a{flex:0 1 auto;max-width:100%}
+ body[data-halaman="profil"] .portal-content>div.bg-white{padding:16px}
+ body[data-halaman="profil"] .divide-y>div{padding-block:9px}
+ body[data-halaman="kalender"] .kalender-content{max-width:1080px;padding-block:16px;gap:10px}
+ body[data-halaman="kalender"] .kalender-intro{align-items:center}
+ body[data-halaman="kalender"] .kalender-intro>div:first-child{flex:1 1 0;min-width:0}
+ body[data-halaman="kalender"] .kalender-toolbar{flex-wrap:wrap;gap:6px}
+ body[data-halaman="kalender"] .kalender-toolbar>div{min-width:0}
+ body[data-halaman="kalender"] #grid-kalender{grid-template-columns:repeat(7,minmax(0,1fr))}
+ body[data-halaman="kalender"] .sel-kalender{min-width:0}
+ @media(min-width:1024px){
+  body[data-halaman="kalender"] .kalender-today{padding:6px 10px}
+  body[data-halaman="kalender"] .kalender-toolbar{padding:6px 10px}
+  body[data-halaman="kalender"] .kalender-month{padding:5px 12px}
+  body[data-halaman="kalender"] .sel-kalender{min-height:52px;padding:3px 8px}
+  body[data-halaman="kalender"] .sel-kalender .h-7{height:21px}
+  body[data-halaman="kalender"] .sel-kalender .mt-1{margin-top:1px}
+  body[data-halaman="kalender"] .sel-kalender [class*="text-[10px]"]{line-height:1.2}
+ }
+ @media(max-width:767px){body[data-halaman="kalender"] .kalender-intro{align-items:stretch}}
+}
