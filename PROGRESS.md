@@ -91,3 +91,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Konfigurasi kategori/ikon katalog di Belutmetik, migrasi kolom tambahan dengan nilai default otomatis, autentikasi pegawai menggabungkan pembacaan profil aktif dengan sesi. Tes regresi filter/privasi cetak, UI kembali/cetak, menu portal responsif ditambahkan. PR #20 menunggu CI; tidak ada klaim lulus sebelum hasil tersedia.
 
 - CI awal #20 menemukan dua regresi kontrak tes: PDF masih mengharuskan unggah ulang bulan lama, dan tes Transparansi memilih summary pertama (kini menu Aplikasi). Perbaiki ekspektasi untuk perilaku yang diminta dan lingkup selector; jalankan CI kembali.
+
+- Parser kandidat diuji offline dengan matriks dari XLSX Rapor Pendidikan sekolah yang diberikan pemilik: 6/6 indikator utama terbaca; dokumen asli tidak masuk Git. CI d0535e9: 108/108 unit test, build delapan Pages lulus. Regresi browser gagal pada setup stub window.print (Playwright mengevaluasi fungsi sebelum report dibuat); perbaiki setup tanpa melewati uji cetak.

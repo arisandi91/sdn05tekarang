@@ -89,7 +89,7 @@ with sync_playwright() as p:
             page.fill("main [name=cari]","Legalisir")
             page.get_by_role("button",name="Terapkan filter").click()
             expect(page.get_by_role("button",name="Detail",exact=True)).to_be_visible()
-            page.evaluate("window.print=()=>{window.cetakUji=document.querySelector('.pn-cetak-tamu').textContent}")
+            page.evaluate("() => { window.print=()=>{window.cetakUji=document.querySelector('.pn-cetak-tamu').textContent;}; }")
             page.get_by_role("button",name="Cetak buku tamu").click()
             page.wait_for_function("window.cetakUji?.includes('Tamu Uji')")
             page.get_by_text("Rekap SKM",exact=True).click()
