@@ -102,3 +102,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Komponen pusat: header workspace, toolbar filter, kartu KPI/indikator/bulan, zona berkas berbahasa Indonesia, konfirmasi, form penerimaan, panel rincian dan halaman publik responsif. BMD: seksi rincian terbuka. Menu Aplikasi internal/portal memakai tombol aria-expanded. Tes browser diperbarui untuk dua unggahan PDF terpisah (RKAS dahulu lalu pembelanjaan), kontrol rincian, skor XLSX dan tampilan layanan publik. Pengujian CI belum berjalan.
 
 - Audit sumber menemukan disclosure pada IKM internal; diganti kontrol eksplisit dengan aria-controls, tanpa membuka respons privat otomatis. Sidebar seluruh panel menggunakan permukaan netral dengan aksen tema aktif dan identitas pita merah tetap dipertahankan. CI dijalankan ulang.
+
+- Kandidat portal compact: seluruh delapan halaman portal utama memakai ukuran dan jarak bersama; kalender, hero, footer, kartu layanan dan Transparansi dipadatkan, nomor versi publikasi disembunyikan, CSS/JS diberi versi cache baru. Pengujian ukuran judul, tampilan kalender 1366×768 dan grid enam indikator ditambahkan. Belum dinyatakan lulus sebelum CI.

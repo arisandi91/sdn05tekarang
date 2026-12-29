@@ -53,6 +53,11 @@ with sync_playwright() as pw:
         page.locator('#btn-bulan-depan').click()
         expect(month).to_contain_text('Belum ada agenda')
         assert calls['kalender_list'] == 2
+        page.set_viewport_size(dict(width=1366,height=768))
+        assert float(page.locator('main h1').evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32
+        assert page.locator('.kalender-board').bounding_box()['y'] + page.locator('.kalender-board').bounding_box()['height'] <= 768
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size(dict(width=390,height=840))
         page.goto('https://portal.test/pengumuman.html?id=2')
         expect(page.locator('#daftar h2')).to_have_text('Berita 2')
         expect(page.locator('#daftar')).to_contain_text('Batas 2 Januari 2027')

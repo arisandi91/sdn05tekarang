@@ -25,10 +25,10 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
   <link rel="stylesheet" href="tailwind-beranda.css">
-  <link rel="stylesheet" href="tema.css?v=11">
+  <link rel="stylesheet" href="tema.css?v=12">
 
   <script src="data-sekolah.js?v=10" defer></script>
-  <script src="layout.js?v=13" defer></script>
+  <script src="layout.js?v=14" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
@@ -70,7 +70,7 @@
     .bg-visi-tema { border:0!important; }
     .bg-visi-tema .text-emas { color:#e4c995!important; }
     #beranda-visi { color:#fff;font-family:var(--font-tema);font-weight:400;font-size:clamp(19px,2.5vw,28px);line-height:1.6; }
-    main h2 { font-family:var(--font-tema);font-weight:400!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.025em; }
+    main h2 { font-family:var(--font-tema);font-weight:400!important;font-size:clamp(19px,2vw,24px)!important;letter-spacing:-.025em; }
     main .rounded-2xl, main .rounded-xl { border-radius:5px; }
     main .shadow-xs, main .shadow-2xs, main .shadow-md { box-shadow:none; }
     main .bg-gradient-to-r, main .bg-gradient-to-br { background-image:none; }
@@ -82,15 +82,15 @@
   </style>
 <style>
 body[data-halaman="beranda"]{--tema:var(--warna-utama);--tema-gelap:var(--warna-gelap);--tema-latar:var(--panel-latar,#f8fafc);--gradasi-footer:var(--warna-utama);--gradasi-visi:var(--warna-utama)}
-.school-hero{position:relative;isolation:isolate;min-height:clamp(300px,calc(100svh - 110px),480px);display:flex;align-items:flex-end;background:var(--warna-pekat);overflow:hidden}
+.school-hero{position:relative;isolation:isolate;min-height:clamp(240px,48svh,340px);display:flex;align-items:flex-end;background:var(--warna-pekat);overflow:hidden}
 .school-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .school-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#190c0cbd,transparent 85%);z-index:-1}
 .school-welcome{width:min(1152px,100%);margin:0 auto;padding:28px 24px;color:white}
-body[data-halaman="beranda"] main .school-welcome h1{font:800 clamp(32px,5vw,60px)/1.12 var(--font-tema);color:white;margin:0 0 16px}
+body[data-halaman="beranda"] main .school-welcome h1{font:750 clamp(26px,3vw,32px)/1.2 var(--font-tema);color:white;margin:0 0 16px}
 .school-welcome a{display:inline-block;background:var(--warna-utama);color:white;padding:12px 20px;border-radius:6px;font-weight:700}
 body[data-halaman="beranda"] main h2{font-family:var(--font-tema);font-weight:800!important;letter-spacing:-.035em}
 body[data-halaman="beranda"] main .rounded-2xl{border-radius:12px}body[data-halaman="beranda"] main .rounded-xl{border-radius:8px}
-body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-size:clamp(16px,2vw,21px);color:#374151}.vision-home{background:var(--warna-lembut);border-block:1px solid var(--warna-garis)}.vision-home blockquote{font-weight:500}
+body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-size:clamp(15px,1.5vw,18px);color:#374151}.vision-home{background:var(--warna-lembut);border-block:1px solid var(--warna-garis)}.vision-home blockquote{font-weight:500}
 #wadah-berita-beranda article:hover{box-shadow:0 8px 24px #202b3515;transform:translateY(-3px)}
 @media(max-width:640px){.school-welcome{padding:28px 20px}}
 @media(prefers-reduced-motion:reduce){#wadah-berita-beranda article:hover{transform:none}}
@@ -110,7 +110,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
         <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
       </div>
       <!-- KABAR TERBARU, KALENDER PENDIDIKAN & SEKILAS INFO SEKOLAH -->
-      <div class="max-w-6xl mx-auto px-4 py-10 sm:py-12 space-y-6">
+      <div class="max-w-6xl mx-auto px-4 portal-content space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             
@@ -271,7 +271,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
 
       <!-- KUTIPAN VISI SEKOLAH -->
       <div class="vision-home">
-        <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10 text-center">
+        <div class="max-w-4xl mx-auto px-4 portal-content text-center">
           <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-tema mb-2">
             <span>Visi Sekolah</span>
           </div>
@@ -282,7 +282,7 @@ body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-siz
       </div>
 
       <!-- AKSES CEPAT LAYANAN DIGITAL -->
-      <div class="bg-slate-200/60 border-t border-slate-300/60 py-12">
+      <div class="bg-slate-200/60 border-t border-slate-300/60 portal-content">
         <div class="max-w-6xl mx-auto px-4">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
             <div>

@@ -19,7 +19,7 @@ def respond(route):
                  pagu=1000, penerimaan=dict(total=None,rincian=[]), realisasi=0,sisa=1000,
                  bulan=[dict(bulan=i,realisasi=0 if i==1 else None) for i in range(1,13)]),
             dict(scope="skm",tahun=2026,periode="2026-S1",versi=1,ms=2,indeks=80,mutu="B",jumlah=10,rata=[3.2]*9),
-            dict(scope="mutu",tahun=2025,versi=3,ms=2,indikator=[],belumTersedia=["A.1"])
+            dict(scope="mutu",tahun=2025,versi=3,ms=2,indikator=[dict(nama=n,sekarang=dict(nilai=70,satuan="persen"),sebelumnya=dict(nilai=60,satuan="persen")) for n in ["Literasi","Numerasi","Karakter","Kualitas pembelajaran","Iklim keamanan","Iklim kebinekaan"]],belumTersedia=[])
         ]})
     route.abort()
 
@@ -36,6 +36,9 @@ with sync_playwright() as p:
     for w in [390,768,1024,1366]:
         page.set_viewport_size(dict(width=w,height=800))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
+        assert len(page.locator(".trans-indikator").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ')")) == (3 if w>=800 else 2)
+        assert float(page.locator("main h1").evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32
+    assert "Versi " not in page.locator("#laporan").inner_text()
     page.select_option("#tahun","2025")
     expect(page.locator('article')).to_have_count(1)
     browser.close()

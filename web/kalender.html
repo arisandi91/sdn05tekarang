@@ -22,21 +22,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="tailwind-portal.css">
-  <link rel="stylesheet" href="tema.css?v=11">
+  <link rel="stylesheet" href="tema.css?v=12">
 
   <script src="data-sekolah.js?v=10"></script>
-  <script src="layout.js?v=13" defer></script>
+  <script src="layout.js?v=14" defer></script>
   <script src="app.js?v=5" defer></script>
 
   <style>
-    .sel-kalender {
-      min-height: 68px;
-    }
-    @media (min-width: 640px) {
-      .sel-kalender {
-        min-height: 92px;
-      }
-    }
+    .sel-kalender { min-height: 60px; }
   </style>
 </head>
 <body data-halaman="kalender" class="min-h-screen flex flex-col">
@@ -45,17 +38,17 @@
 
   <main class="flex-1 overflow-x-clip">
     <section class="halaman-panel">
-      <div class="max-w-5xl mx-auto px-4 py-8 sm:py-12 space-y-6">
+      <div class="max-w-5xl mx-auto px-4 portal-content kalender-content">
 
         <!-- Judul & Penunjuk Hari Ini (Masehi + Hijriah) -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="kalender-intro flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Agenda &amp; Jadwal Akademik</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Kalender Pendidikan</h1>
             <p class="text-slate-600 mt-1.5 text-sm sm:text-base">Jadwal kegiatan belajar, periode ulangan/asesmen, hari libur sekolah, serta penanggalan Hijriah.</p>
           </div>
 
-          <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-2xs flex items-center justify-between md:justify-end gap-4 shrink-0">
+          <div class="kalender-today bg-white border border-slate-200 rounded-2xl flex items-center justify-between md:justify-end gap-3 shrink-0">
             <div>
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Hari Ini</div>
               <div id="info-hari-ini-masehi" class="text-xs sm:text-sm font-extrabold text-slate-900">Memuat tanggal...</div>
@@ -68,7 +61,7 @@
         </div>
 
         <!-- Bar Filter Kategori & Legenda Bentuk -->
-        <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="kalender-toolbar bg-white border border-slate-200/90 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1.5" id="grup-filter-kalender">
             <button type="button" data-filter="semua" class="btn-filter px-3 py-1.5 rounded-xl text-xs font-bold bg-tema text-white transition cursor-pointer">
               Semua Agenda
@@ -100,9 +93,9 @@
           </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+        <div class="kalender-board bg-white border border-slate-200 rounded-2xl overflow-hidden">
           <!-- Navigasi Bulan -->
-          <div class="px-4 py-3.5 sm:px-6 sm:py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="kalender-month bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-2">
             <button type="button" id="btn-bulan-lalu" aria-label="Bulan Sebelumnya" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 hover:border-tema text-slate-700 hover:text-tema flex items-center justify-center font-bold transition cursor-pointer shrink-0">
               ←
             </button>
@@ -122,7 +115,7 @@
           </div>
 
           <!-- Nama Hari (Senin - Minggu) -->
-          <div class="grid grid-cols-7 bg-slate-100/80 border-b border-slate-200 text-center text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-600 py-2.5">
+          <div class="grid grid-cols-7 bg-slate-100/80 border-b border-slate-200 text-center text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-600 kalender-weekdays">
             <div>Sen</div>
             <div>Sel</div>
             <div>Rab</div>
@@ -338,7 +331,7 @@
                     ${escapeHtml(hijriahLuar.teks)}
                   </div>
                 </div>
-                <div class="w-full mt-1"></div>
+                <div class="w-full"></div>
               </button>
             `;
             continue;
