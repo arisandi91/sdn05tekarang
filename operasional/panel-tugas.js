@@ -19,8 +19,14 @@ const field = (parent, label, key, type = 'text', value = '') => {
   });
   if (Array.isArray(type)) for (const v of type) el(n, 'option', v, { value: v });
   else if (type !== 'textarea') n.type = type;
-  if (type === 'checkbox') n.checked = !!value;
-  else if (type !== 'file') n.value = value ?? '';
+  if (type === 'checkbox') {n.checked=!!value;wrap.classList.add('pn-check-field');wrap.prepend(n);}
+  else if (type === 'file') {
+    wrap.classList.add('pn-file-field');
+    const choice=el(wrap,'span','',{className:'pn-file-choice',ariaHidden:'true'});
+    el(choice,'b','Pilih berkas');
+    const name=el(choice,'span','Belum ada berkas dipilih');
+    n.addEventListener('change',()=>{name.textContent=n.files.length===1?n.files[0].name:n.files.length?n.files.length+' berkas dipilih':'Belum ada berkas dipilih';});
+  } else n.value = value ?? '';
   return n;
 };
 async function call(action, extra = {}, navigationSignal) {
@@ -57,11 +63,13 @@ function buka(tabel, offset = 0, filter) {
   if(filter)filters.set(tabel,filter);
   const id = ++seq;
   const uiCall=(action,extra={})=>call(action,extra,/(?:_baca|_list|_riwayat|_ringkasan|_media|_tanda_tangan)$/.test(action)?controller.signal:undefined);
-  for (const b of nav.children) b.classList.toggle('on', b.dataset.p === tabel);
+  for (const b of nav.children){const active=b.dataset.p===tabel;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
   const area = document.createElement('section');
   main.replaceChildren(area);
-  el(area, 'h1', menu[tabel]);
-  const status = el(area, 'div', 'Memuat…', { role: 'status' });
+  area.className='pn-page';
+  const head=el(area,'div','',{className:'pn-page-heading'});
+  el(head,'h1',menu[tabel]);
+  const status = el(head, 'div', 'Memuat…', { role: 'status',className:'pn-page-status' });
   const ulang = () => {
     if (seq === id) buka(tabel, offset);
   };

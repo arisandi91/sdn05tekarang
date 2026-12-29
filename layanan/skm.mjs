@@ -81,9 +81,10 @@ export function periodeWIB(ms) {
 }
 export async function panelIKM({ area, status, edit, call, el, field }) {
   const now = periodeWIB(Date.now());
-  const y = field(area, 'Tahun', 'tahun', 'number', now.slice(0, 4));
-  const s = field(area, 'Periode', 'periode', ['S1', 'S2', 'Tahunan'], now.slice(-2));
-  const box = el(area, 'article');
+  const toolbar=el(area,'div','',{className:'pn-filter-bar'});
+  const y = field(toolbar, 'Tahun', 'tahun', 'number', now.slice(0, 4));
+  const s = field(toolbar, 'Periode', 'periode', ['S1', 'S2', 'Tahunan'], now.slice(-2));
+  const box = el(area, 'article','',{className:'pn-section-card'});
   let seq = 0;
   async function baca() {
     const id = ++seq;
@@ -104,8 +105,11 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
     }
     if(typeof dikecualikan==='number')el(box,'p','Respons dikecualikan: '+dikecualikan);
     if(edit&&konfigurasi){
-      const detail=el(box,'details');el(detail,'summary','Periksa respons privat');
-      const daftar=el(detail,'div');
+      const detail=el(box,'section','',{className:'pn-section-card'});
+      el(detail,'h3','Pemeriksaan respons privat');
+      const toggle=el(detail,'button','Periksa respons privat',{type:'button',aksi:'sekunder'});
+      const daftar=el(detail,'div','',{className:'pn-disclosure-body',hidden:true,id:'respons-privat'});
+      toggle.setAttribute('aria-controls',daftar.id);toggle.setAttribute('aria-expanded','false');
       let offset=0,loaded=false;
       async function muat(){
         const r=await call('skm_respons',{periode,offset});if(id!==seq)return;
@@ -132,9 +136,11 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
         if(offset)el(daftar,'button','Sebelumnya',{aksi:'pendukung',onclick:()=>pindah(Math.max(0,offset-20))});
         if(r.berikut)el(daftar,'button','Berikutnya',{aksi:'pendukung',onclick:()=>pindah(offset+20)});
       }
-      detail.ontoggle=()=>{if(detail.open&&!loaded){loaded=true;muat().catch(e=>{loaded=false;status.textContent=e.message;});}};
+      toggle.onclick=()=>{daftar.hidden=!daftar.hidden;toggle.setAttribute('aria-expanded',String(!daftar.hidden));toggle.textContent=daftar.hidden?'Periksa respons privat':'Tutup respons privat';if(!daftar.hidden&&!loaded){loaded=true;muat().catch(e=>{loaded=false;status.textContent=e.message;});}};
     }
     if (!hasil) return;
+    const metrik=el(box,'div','',{className:'pn-kpi-grid'});
+    for(const [label,value] of [['Indeks kepuasan masyarakat',hasil.indeks],['Mutu pelayanan',hasil.mutu],['Respons valid',hasil.jumlah]]){const card=el(metrik,'article','',{className:'pn-kpi'});el(card,'span',label);el(card,'strong',String(value));}
     el(box, 'strong', 'Prioritas evaluasi — ' + unsur[hasil.prioritas][0]);
     hasil.rata.forEach((v, i) =>
       el(box, 'p', unsur[i][0] + ' · ' + v + ' · Jumlah jawaban 1–4 — ' + hasil.distribusi[i].join(', ')),

@@ -1,10 +1,15 @@
 export function riwayat({ box, el, call, edit, versi, baca, tahun, sumber }) {
   if (!versi) return;
-  const details = el(box, 'details');
-  el(details, 'summary', 'Riwayat dan pemulihan publikasi');
-  const panel = el(details, 'div');
-  details.ontoggle = async () => {
-    if (!details.open || panel.childElementCount) return;
+  const section=el(box,'section','',{className:'pn-section-card'});
+  el(section,'h2','Riwayat dan pemulihan publikasi');
+  const toggle=el(section,'button','Lihat riwayat',{type:'button',aksi:'sekunder'});
+  const panel=el(section,'div','',{hidden:true,className:'pn-disclosure-body'});
+  panel.id='riwayat-publikasi';toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
+  toggle.onclick = async () => {
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+    toggle.textContent=panel.hidden?'Lihat riwayat':'Tutup riwayat';
+    if(panel.hidden||panel.childElementCount)return;
     const msg = el(panel, 'p', 'Memuat…');
     try {
       const { data } = await call('laporan_riwayat', { tahun, sumber });
@@ -14,7 +19,7 @@ export function riwayat({ box, el, call, edit, versi, baca, tahun, sumber }) {
       for (const x of data) {
         const p = el(
           panel,
-          'p',
+          'article',
           'Versi ' +
             x.versi +
             ' · ' +

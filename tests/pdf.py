@@ -15,6 +15,7 @@ def make(lines):
     c.save()
     return dict(name="dokumen.pdf",mimeType="application/pdf",buffer=buf.getvalue())
 
+saved=[]
 def respond(r):
     u=urlsplit(r.request.url)
     if u.hostname=="panel.test":
@@ -22,7 +23,11 @@ def respond(r):
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
     if u.hostname=="sdn05-api.arisandi91.workers.dev":
-        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=0,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],aplikasi=[])))
+        b=r.request.post_data_json if r.request.method=="POST" else {}
+        if b.get("action")=="laporan_simpan":
+            saved.append(b["data"])
+        ringkasan=dict(pagu=1000,bulan=[]) if saved else None
+        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=len(saved),ringkasan=ringkasan,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],aplikasi=[])))
     r.abort()
 
 with sync_playwright() as p:
@@ -32,17 +37,40 @@ with sync_playwright() as p:
     page.add_init_script("sessionStorage.bos_session='uji'")
     page.route("**/*",respond)
     page.goto("https://panel.test/index.html")
-    page.get_by_text("Impor PDF").click()
+    page.get_by_role("button",name="Unggah Pembelanjaan",exact=True).click()
+    expect(page.get_by_text("Anggaran belum tersedia")).to_be_visible()
+    page.get_by_role("button",name="Buka Unggah ARKAS").click()
+    expect(page.locator("[name=bulanan]")).to_have_count(0)
     year=page.input_value('[name=tahun]')
     ident=["NPSN : 30100630","Nama Sekolah : SDN 05 Tekarang"]
     page.set_input_files('[name=rkas]',make(["KERTAS KERJA RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS) PER TAHAP",
         *ident,"TAHUN ANGGARAN : "+year,"Tahap : I DAN II","Total Penerimaan 1.000",
         "Kode Uraian Tahap I Tahap II Jumlah","01 A 600 400 1.000","01.01 B 600 400 1.000",
         "01.01.01 C 600 400 1.000","01.01.01 5.1.2 Contoh 600 400 1.000","Jumlah Belanja 600 400 1.000","1/1"]))
+    page.fill('[name=tanggalPengesahan]',year+"-01-01")
+    page.get_by_text("Periksa dokumen").click()
+    expect(page.locator('.pn-preview')).to_contain_text("Rp1.000")
+    expect(page.locator('.pn-preview')).to_contain_text("Realisasi tidak wajib")
+    expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
+    page.check('[name=konfirmasi]')
+    page.get_by_role("button",name="Simpan",exact=True).click()
+    expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
+    expect(page.locator('.pn-preview')).to_be_empty()
+    assert saved and saved[0]["rkas"] and saved[0]["bulanan"]==[]
+    page.get_by_role("button",name="Unggah Pembelanjaan",exact=True).click()
+    expect(page.locator("[name=rkas]")).to_have_count(0)
+    expect(page.locator("[name=tanggalPengesahan]")).to_have_count(0)
     page.set_input_files('[name=bulanan]',make(["BUKU PEMBANTU RINCIAN OBJEK BELANJA",
         "Bulan Januari Tahun "+year,*ident,"Anggaran Belanja : Rp 1.000",
         "Tanggal No BKU Uraian Realisasi Jumlah Sisa Anggaran",
         "05-01-"+year+" B1 Privat 250 250 750","Total Realisasi 250","1/1"]))
     page.get_by_text("Periksa dokumen").click()
-    expect(page.locator('main form [role=status]')).to_contain_text("Realisasi Rp250")
+    expect(page.locator('.pn-preview')).to_contain_text("Rp250")
+    page.check('[name=konfirmasi]')
+    page.get_by_role("button",name="Simpan",exact=True).click()
+    expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
+    expect(page.locator('.pn-preview')).to_be_empty()
+    assert len(saved)==2 and saved[1]["rkas"] is None and len(saved[1]["bulanan"])==1
+    page.get_by_role("button",name="Input Penerimaan Dana",exact=True).click()
+    expect(page.locator("[name=rkas],[name=bulanan]")).to_have_count(0)
     browser.close()

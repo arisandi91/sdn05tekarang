@@ -5,16 +5,21 @@ import { renderVisiMisi } from './form-visi-misi.mjs';
 export const menu = { rapor: 'Rapor Pendidikan', visi_misi: 'Visi dan Misi' };
 export async function render({ area, status, edit, call, el, field, ulang, tabel }) {
   if (tabel === 'visi_misi') return renderVisiMisi({ area, status, edit, call, el, field });
-  const y = field(area, 'Tahun rapor', 'tahun', 'number', new Date().getFullYear());
-  const box = el(area, 'section');
-  function tampil(r, parent) {
-    const angka = (x) => (x.nilai == null ? 'Belum tersedia' : x.nilai + (x.satuan === 'persen' ? '%' : ''));
-    for (const x of r.indikator) {
-      el(parent, 'p', x.nama + ' — ' + angka(x.sekarang) + ' · Sebelumnya ' + angka(x.sebelumnya));
-      if (x.capaian) el(parent, 'div', x.capaian);
-      if (x.perubahan) el(parent, 'div', 'Keterangan perubahan dari sumber — ' + x.perubahan);
+  const toolbar=el(area,'div','',{className:'pn-filter-bar'});
+  const y = field(toolbar, 'Tahun rapor', 'tahun', 'number', new Date().getFullYear());
+  const box = el(area, 'section','',{className:'pn-workspace'});
+  function tampil(r,parent) {
+    const angka=x=>x?.nilai==null?'Belum tersedia':x.nilai.toLocaleString('id-ID')+(x.satuan==='persen'?'%':'');
+    const grid=el(parent,'div','',{className:'pn-indicator-grid'});
+    for(const x of r.indikator){
+      const card=el(grid,'article','',{className:'pn-indicator'});
+      el(card,'h3',x.nama);
+      el(card,'strong',angka(x.sekarang),{className:'pn-score'});
+      if(x.capaian){const cap=el(card,'span',x.capaian,{className:'pn-capaian'});cap.dataset.level=/^baik\b/i.test(x.capaian)?'baik':/^sedang\b/i.test(x.capaian)?'sedang':'netral';}
+      const row=el(card,'div','',{className:'pn-value-row'});el(row,'span','Tahun sebelumnya');el(row,'strong',angka(x.sebelumnya));
+      if(x.perubahan)el(card,'p',x.perubahan,{className:'pn-trend'});
     }
-    if (r.belumTersedia.length) el(parent, 'p', 'Belum tersedia — ' + r.belumTersedia.join(', '));
+    if(r.belumTersedia.length)el(parent,'p','Indikator belum tersedia: '+r.belumTersedia.join(', '),{className:'pn-intro'});
   }
   let seq = 0;
   async function baca() {
@@ -27,13 +32,15 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
     riwayat({ box, el, call, edit, versi, baca, tahun });
     if (ringkasan) tampil(ringkasan, box);
     if (!edit) return;
-    const f = el(box, 'form');
-    const file = field(f, 'Rapor Pendidikan XLSX', 'file', 'file');
+    const f = el(box, 'form','',{className:'pn-section-card pn-upload-flow'});
+    el(f,'h2','Unggah Rapor Pendidikan');
+    const zone=el(f,'div','',{className:'pn-upload-zone'});
+    const file = field(zone, 'Rapor Pendidikan XLSX', 'file', 'file');
     file.accept = '.xlsx';
     const preview = el(
       f,
-      'article',
-      'Pilih berkas untuk meninjau enam indikator utama. Berkas tetap di perangkat.',
+      'div',
+      'Pilih berkas untuk meninjau enam indikator utama. Berkas tetap di perangkat.',{className:'pn-preview',role:'status'},
     );
     const konfirmasi = field(f, 'Saya telah memeriksa identitas dan tahun rapor', 'konfirmasi', 'checkbox');
     const terbit = field(f, 'Terbitkan ringkasan di portal', 'terbit', 'checkbox');
@@ -42,8 +49,10 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
     let baris,
       permintaan,
       read = 0;
+    konfirmasi.onchange=()=>{btn.disabled=!baris||!konfirmasi.checked;};
     file.onchange = async () => {
       const ticket = ++read;
+      baris=null;
       btn.disabled = true;
       konfirmasi.checked = terbit.checked = false;
       preview.replaceChildren();
@@ -54,7 +63,8 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
           { '2. LAPORAN RAPOR': rows },
           { tahun, namaSekolah: 'SDN 05 Tekarang', konfirmasiIdentitas: true },
         );
-        el(preview, 'strong', rows[0][0]);
+        el(preview, 'h3', 'Pratinjau hasil impor');
+        el(preview,'p',rows[0][0],{className:'pn-intro'});
         el(
           preview,
           'div',
@@ -62,10 +72,14 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
         );
         if (metadata.pembaruan) el(preview, 'div', metadata.pembaruan);
         tampil(r, preview);
-        const local = el(preview, 'details');
-        el(local, 'summary', 'Rekomendasi dan lembar kerja internal');
+        const localCard=el(preview,'section','',{className:'pn-section-card'});
+        el(localCard,'h3','Rekomendasi dan lembar kerja internal');
+        const toggle=el(localCard,'button','Buka lembar kerja internal',{aksi:'sekunder',type:'button'});
+        const local=el(localCard,'div','',{hidden:true,className:'pn-disclosure-body'});
+        local.id='lembar-kerja-internal';toggle.setAttribute('aria-controls',local.id);toggle.setAttribute('aria-expanded','false');
+        toggle.onclick=()=>{local.hidden=!local.hidden;toggle.setAttribute('aria-expanded',String(!local.hidden));toggle.textContent=local.hidden?'Buka lembar kerja internal':'Tutup lembar kerja internal';};
         el(local, 'p', 'Ditampilkan di perangkat ini. Baris contoh dilewati.');
-        const sheet = field(local, 'Sheet', 'sheet', internal, internal[1]);
+        const sheet = field(local, 'Lembar kerja', 'sheet', internal, internal[1]);
         const load = el(local, 'button', 'Baca lembar kerja', { className:'btn-ubah', aksi:'pendukung', type: 'button' });
         const result = el(local, 'div');
         load.onclick = async () => {
@@ -104,7 +118,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
               : [row[0], '', '', row[3], '', '', row[6]],
         );
         permintaan = crypto.randomUUID();
-        btn.disabled = false;
+        btn.disabled = !konfirmasi.checked;
       } catch (err) {
         preview.textContent = err.message;
       }

@@ -1,9 +1,10 @@
 import { riwayat } from './riwayat.mjs';
-export const menu = { ringkas: 'Ringkasan BOS', impor: 'Impor PDF', penerimaan: 'Penerimaan Aktual' };
+export const menu = { ringkas: 'Ringkasan BOS', rkas: 'Unggah ARKAS', belanja: 'Unggah Pembelanjaan', penerimaan: 'Input Penerimaan Dana' };
 export async function render({ area, status, tabel, edit, el, field, call }) {
-  const y = field(area, 'Tahun anggaran', 'tahun', 'number', new Date().getFullYear());
-  const s = field(area, 'Sumber dana', 'sumber', ['BOS Reguler', 'BOS Kinerja'], 'BOS Reguler');
-  const box = el(area, 'section');
+  const toolbar=el(area,'div','',{className:'pn-filter-bar'});
+  const y = field(toolbar, 'Tahun anggaran', 'tahun', 'number', new Date().getFullYear());
+  const s = field(toolbar, 'Sumber dana', 'sumber', ['BOS Reguler', 'BOS Kinerja'], 'BOS Reguler');
+  const box = el(area, 'section','',{className:'pn-workspace'});
   const uang = (x) => (x == null ? 'Belum tersedia' : 'Rp' + x.toLocaleString('id-ID'));
   let seq = 0;
   async function baca() {
@@ -14,18 +15,22 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     const { versi, ringkasan: r } = await call('laporan_baca', { tahun, sumber });
     if (id !== seq) return;
     status.textContent = versi ? 'Versi tersimpan: ' + versi : 'Belum ada laporan.';
-    if(tabel!=='ringkas') el(box, 'h2', 'Penerimaan aktual · ' + uang(r?.penerimaan?.total));
-    if (tabel === 'impor' && edit)
-      return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca });
+    if (['rkas','belanja'].includes(tabel)) {
+      if (!edit) { el(box,'p','Anda memiliki akses baca. Unggah dokumen memerlukan izin Pengelola.');return; }
+      return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode:tabel });
+    }
     if (tabel === 'ringkas') {
-      riwayat({ box, el, call, edit, versi, baca, tahun, sumber });
-      const grid=el(box,'div','',{className:'pusat-metrik'});
+      el(box,'p','Pantau anggaran, dana yang diterima, dan realisasi berdasarkan dokumen yang telah disimpan.',{className:'pn-intro'});
+      const grid=el(box,'div','',{className:'pn-kpi-grid'});
       for(const [label,value] of [['Pagu RKAS',r?.pagu],['Penerimaan aktual',r?.penerimaan?.total],['Realisasi belanja',r?.realisasi],['Sisa anggaran',r?.sisa]]){
-        const card=el(grid,'article','',{className:'pusat-metrik-kartu'});
+        const card=el(grid,'article','',{className:'pn-kpi'});
         el(card,'span',label);el(card,'strong',uang(value));
       }
-      const tahap=el(box,'article');el(tahap,'h2','Alokasi anggaran per tahap');
-      for(const [label,value] of [['Tahap I',r?.tahap?.tahap1],['Tahap II',r?.tahap?.tahap2]])el(tahap,'p',label+' — '+uang(value));
+      const tahap=el(box,'article','',{className:'pn-section-card'});el(tahap,'h2','Alokasi anggaran per tahap');
+      for(const [label,value] of [['Tahap I',r?.tahap?.tahap1],['Tahap II',r?.tahap?.tahap2]]) {
+ const line=el(tahap,'div','',{className:'pn-value-row'});el(line,'span',label);el(line,'strong',uang(value));
+ if(value!=null&&r?.pagu>0)el(tahap,'progress','',{value,max:r.pagu,ariaLabel:label});
+}
       if(r?.revisi)el(tahap,'p','RKAS '+r.revisi.jenis+' · '+r.revisi.tanggal);
       if(r?.pagu>0&&r?.realisasi!=null){
         const p=el(box,'article');el(p,'h2','Realisasi terhadap pagu');
@@ -37,18 +42,21 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
       el(box,'p',months.filter(x=>x.realisasi!=null).length+' dari 12 bulan tersedia. Bulan nihil berbeda dari belum tersedia.');
       const monthGrid=el(box,'div','',{className:'pn-bos-bulan'});
       for(const x of months){const card=el(monthGrid,'article');el(card,'span',new Date(Date.UTC(2026,x.bulan-1,1)).toLocaleDateString('id-ID',{month:'short',timeZone:'UTC'}));el(card,'strong',uang(x.realisasi));}
+      riwayat({ box, el, call, edit, versi, baca, tahun, sumber });
       return;
     }
+    el(box,'p','Penerimaan aktual · '+uang(r?.penerimaan?.total),{className:'pn-intro'});
     if (!edit) {
       for (const x of r?.penerimaan?.rincian || [])
         el(box, 'p', x.tanggal + ' · Tahap ' + x.tahap + ' · ' + uang(x.nominal));
       return;
     }
-    const form = el(box, 'form');
+    const form = el(box, 'form','',{className:'pn-section-card'});
+    el(form,'h2','Daftar pencairan dana');
     const daftar = el(form, 'div');
     let permintaan = crypto.randomUUID();
     function tambah(x = {}) {
-      const row = el(daftar, 'article');
+      const row = el(daftar, 'article','',{className:'pn-receipt-row'});
       for (const [k, type, title] of [
         ['tanggal', 'date', 'Tanggal diterima'],
         ['tahap', ['1', '2'], 'Tahap'],

@@ -10,7 +10,7 @@ from shutil import which
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
@@ -439,6 +439,16 @@ with sync_playwright() as p:
             app = f.name
             page.goto("https://" + f.parent.name + ".test/" + f.name)
             check(app)
+            expect(page.locator("main details,main summary")).to_have_count(0)
+            if f.parent.name=="layanan":
+                expect(page.locator(".lp-service-card")).not_to_have_count(0)
+                toggle=page.locator(".lp-service-card").first.get_by_role("button")
+                toggle.click()
+                expect(toggle).to_have_attribute("aria-expanded","true")
+                expect(page.locator(".lp-service-detail").first).to_be_visible()
+                toggle.click()
+                expect(page.locator(".lp-service-detail").first).to_be_hidden()
+                screenshot("layanan","publik",width,scale)
             if app in ("btu.html", "btk.html", "btkp.html", "cek.html", "pengaduan.html", "lacak.html", "survei.html"):
                 page.mouse.move(0, 0)
                 assert_actions(app, "rgb(185, 28, 28)", "button[data-aksi]:visible")

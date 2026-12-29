@@ -32,6 +32,6 @@ with sync_playwright() as p:
     expect(page.locator("fieldset")).to_have_count(9)
     for i in range(9):
         page.check(f'input[name=u{i}][value="4"]')
-    page.locator("button").click()
+    page.get_by_role("button",name="Kirim jawaban").click()
     expect(page.locator("#pesan")).to_contain_text("telah diterima")
     browser.close()

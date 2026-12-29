@@ -10,6 +10,18 @@
     parent.append(el);
     return el;
   };
+  function disclosure(card,title){
+    const box=tambah(card,'section');box.className='trans-detail';
+    const button=tambah(box,'button',title);button.type='button';button.dataset.aksi='sekunder';button.setAttribute('aria-expanded','false');
+    const panel=tambah(box,'div');panel.className='trans-detail-body';panel.id='rincian-'+crypto.randomUUID();panel.hidden=true;button.setAttribute('aria-controls',panel.id);
+    button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));button.textContent=panel.hidden?title:'Tutup rincian';};
+    return panel;
+  }
+  function metrics(card,items){
+    const grid=tambah(card,'div');grid.className='trans-metrics';
+    for(const [label,value] of items){const cell=tambah(grid,'div');cell.className='trans-metric';tambah(cell,'span',label);tambah(cell,'strong',value);}
+    return grid;
+  }
   try {
     const r = await fetch(window.DATA_SEKOLAH.apiLink + '?action=transparansi', {
       signal: AbortSignal.timeout(15000),
@@ -43,21 +55,10 @@
           );
           if (scope === 'bos') {
             if (d.versiRkas) tambah(card, 'p', 'RKAS per Tahap · Versi ' + d.versiRkas);
-            for (const [label, n] of [
-              ['Pagu', d.pagu],
-              ['Penerimaan aktual', d.penerimaan?.total],
-              ['Realisasi kumulatif', d.realisasi],
-              ['Sisa anggaran', d.sisa],
-            ])
-              tambah(card, 'p', label + ' — ' + uang(n));
+            metrics(card,[['Pagu',d.pagu],['Penerimaan aktual',d.penerimaan?.total],['Realisasi kumulatif',d.realisasi],['Sisa anggaran',d.sisa]].map(([label,n])=>[label,uang(n)]));
             for (const x of (d.penerimaan?.rincian||[]))
               tambah(card, 'div', x.tanggal + ' · Tahap ' + x.tahap + ' · ' + uang(x.nominal));
-            const details = tambah(card, 'details');
-            tambah(
-              details,
-              'summary',
-              'Realisasi bulanan · ' + (d.bulan||[]).filter((x) => x.realisasi != null).length + ' dari 12 bulan',
-            );
+            const details=disclosure(card,'Lihat realisasi bulanan · '+(d.bulan||[]).filter(x=>x.realisasi!=null).length+' dari 12 bulan');
             for (const x of (d.bulan||[]))
               tambah(
                 details,
@@ -73,8 +74,7 @@
             );
           } else if (scope === 'skm') {
             tambah(card, 'p', 'IKM ' + d.indeks + ' · Mutu ' + d.mutu + ' · ' + d.jumlah + ' respons');
-            const details = tambah(card, 'details');
-            tambah(details, 'summary', 'Nilai rata-rata per unsur');
+            const details=disclosure(card,'Lihat nilai rata-rata per unsur');
             const unsur = [
               'Persyaratan',
               'Prosedur',
@@ -88,8 +88,8 @@
             ];
             d.rata.forEach((v, i) => tambah(details, 'p', unsur[i] + ' — ' + v));
           } else {
-            for (const x of d.indikator)
-              tambah(card, 'p', x.nama + ' — ' + angka(x.sekarang) + ' · Sebelumnya ' + angka(x.sebelumnya));
+            const grid=metrics(card,d.indikator.map(x=>[x.nama,angka(x.sekarang)]));
+            d.indikator.forEach((x,i)=>{tambah(grid.children[i],'small','Sebelumnya '+angka(x.sebelumnya));if(x.perubahan)tambah(grid.children[i],'small',x.perubahan);});
             if (d.belumTersedia.length)
               tambah(card, 'small', 'Belum tersedia — ' + d.belumTersedia.join(', '));
           }

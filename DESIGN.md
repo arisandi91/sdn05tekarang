@@ -131,3 +131,7 @@ Daftar operasional Humas dan Pelayanan Publik memakai baris kartu kompak: judul,
 
 ## Penerimaan Modern Compact
 Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produksi dilakukan terpisah setelah gerbang rilis. Kontrol aksi mengikuti fungsi dan tema, bukan ukuran, sesuai kontrak UI.
+
+## Penyempurnaan UI 29 Desember 2026
+- Halaman laporan memakai kartu nilai, keterangan terpisah, indikator status yang terbaca, grid responsif dan kontrol yang jelas. Nilai tidak tersedia tidak disamakan dengan nol. Formulir unggah menampilkan zona pilih berkas, tahap kerja, pratinjau, konfirmasi, dan tindakan simpan yang jelas. Tidak menggunakan segitiga disclosure bawaan browser: gunakan tombol eksplisit dengan aria-expanded serta panel terkontrol, atau seksi terbuka dengan judul.
+- BOS: Ringkasan BOS, Unggah ARKAS, Unggah Pembelanjaan, Input Penerimaan Dana. Masing-masing alur independen sesuai kontrak penyimpanan; realisasi memerlukan pagu yang sudah tersimpan. Pelayanan Publik: kartu standar layanan, tombol rincian, navigasi dan survei yang jelas. Semua komponen layar memakai token pusat, tidak mengubah format cetak.
