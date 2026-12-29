@@ -79,7 +79,7 @@ body[data-halaman] #slot-footer footer a { color:#fff; }
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
 @media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
 
-body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(30px,4vw,46px);line-height:1.15;color:#202b35; }
+body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(26px,2.5vw,32px);line-height:1.2;color:#202b35; }
 body[data-halaman="berita"] #wadah-daftar-berita { gap:24px; }
 body[data-halaman="berita"] #wadah-daftar-berita > * { min-width:0;overflow-wrap:anywhere; }
 body[data-halaman="berita"] #wadah-daftar-berita > article { border-top:3px solid var(--warna-utama); }
@@ -137,7 +137,7 @@ body[data-halaman="berita"] #wadah-daftar-berita>article,body[data-halaman="laya
 @media(prefers-reduced-motion:reduce){.portal-pengumuman-track{animation:none!important}.portal-pengumuman-window{overflow:auto!important}}
 
 body[data-halaman="pengumuman"] main{padding-block:24px}
-body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,4vw,36px)}
+body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,2.5vw,32px)}
 .umum-card{background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--warna-utama,#b91c1c);border-radius:12px;padding:20px;overflow-wrap:anywhere}
 .umum-card h2{font-size:clamp(19px,2.5vw,24px);line-height:1.35}
 .umum-sifat{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:4px 10px;margin-bottom:8px;font-size:12px;font-weight:700}
@@ -189,7 +189,7 @@ body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-ite
  body[data-halaman] #main-header .portal-aplikasi-toggle{min-height:38px;padding:6px 9px}
  body[data-halaman] .portal-footer-grid{padding-block:22px;gap:20px;font-size:13px}
  body[data-halaman] .portal-footer-grid ul li a{font-size:13px;line-height:1.5}
- body[data-halaman] .portal-footer-grid ul.space-y-1\\.5>li~li{margin-top:4px}
+ body[data-halaman] .portal-footer-grid ul>li~li{margin-top:4px}
  body[data-halaman] .umum-card{padding:16px}
  body[data-halaman="layanan"] main a.group{padding:14px;gap:12px}
  body[data-halaman="layanan"] main a.group>div:first-child{display:flex;gap:10px;align-items:flex-start}

@@ -55,6 +55,10 @@ with sync_playwright() as pw:
         assert calls['kalender_list'] == 2
         page.set_viewport_size(dict(width=1366,height=768))
         assert float(page.locator('main h1').evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32
+        for _ in range(3):
+            page.locator('#btn-bulan-depan').click()
+        expect(page.locator('#judul-bulan-masehi')).to_have_text('Mei 2027')
+        expect(page.locator('#grid-kalender .sel-kalender')).to_have_count(42)
         assert page.locator('.kalender-board').bounding_box()['y'] + page.locator('.kalender-board').bounding_box()['height'] <= 768
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size(dict(width=390,height=840))

@@ -68,5 +68,13 @@ with sync_playwright() as pw:
         expect(title).to_have_css("font-family", "Inter, system-ui, sans-serif")
     assert not errors, errors
     assert calls == {"": 1, "slider_list": 1, "berita_list": 1, "kalender_list": 1, "pengumuman_list": 1, "data_portal": 1}, calls
-    print("Beranda lulus pada tiga lebar layar", calls)
+    for width in (1366,768,390):
+        page.set_viewport_size(dict(width=width,height=768))
+        for route in ("profil","berita","pengumuman","kalender","layanan","transparansi","kontak"):
+            page.goto("http://portal.test/"+route+".html")
+            heading=page.locator("main h1").first
+            expect(heading).to_be_visible()
+            assert 26 <= float(heading.evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32, (route,width)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route,width)
+    print("Portal: delapan halaman, tiga lebar layar")
     browser.close()
