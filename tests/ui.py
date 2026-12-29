@@ -336,6 +336,33 @@ with sync_playwright() as p:
                 menu = page.locator(".pn-menu button")
                 assert page.evaluate("devicePixelRatio") == scale, "zoom"
                 assert page.locator(".pn-atas").bounding_box()["height"] <= 117, "header"
+                pindah = page.locator(".pn-atas .pn-pindah-toggle")
+                pindah.wait_for(state="visible")
+                assert abs(pindah.bounding_box()["height"] - 44) < 0.5, (app, "tinggi pemilih aplikasi")
+                ikon = pindah.locator("svg").bounding_box()
+                assert abs(ikon["width"] - 18) < 0.5 and abs(ikon["height"] - 18) < 0.5, (app, ikon)
+                if app == "surat":
+                    # Regresi: loader api.js lama mengambil panel.js pusat dengan cache berbeda.
+                    assert page.evaluate("""()=>{
+                        const urls=[...document.scripts].map(s=>s.src).filter(Boolean).map(s=>new URL(s));
+                        const panel=urls.filter(u=>u.pathname==='/panel.js');
+                        const api=urls.find(u=>u.pathname==='/api.js');
+                        const css=[...document.querySelectorAll('link[rel=stylesheet]')].map(e=>new URL(e.href))
+                            .find(u=>u.origin===location.origin&&u.pathname==='/panel-ui.css');
+                        const v=css?.searchParams.get('v');
+                        return !!v&&panel.length===1&&panel[0].origin===location.origin&&
+                            panel[0].searchParams.get('v')===v&&api?.searchParams.get('v')?.endsWith('-'+v);
+                    }"""), "loader dan CSS Surat berbeda rilis"
+                    # CSS pusat tetap menata markup details/summary dari versi cache lama.
+                    ukuran = page.evaluate("""()=>{
+                        const d=document.createElement('details');d.className='pn-pindah';
+                        const s=document.createElement('summary');
+                        s.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 3h7v7H3z"/></svg> Aplikasi';
+                        d.append(s);document.querySelector('.pn-atas').append(d);
+                        const h=s.getBoundingClientRect().height, w=s.querySelector('svg').getBoundingClientRect().width;
+                        d.remove();return [h,w];
+                    }""")
+                    assert all(abs(a-b)<0.5 for a,b in zip(ukuran,[44,18])), ("pemilih lama", ukuran)
                 signature = login, style(".pn-atas")[1:], style(".pn-sisi")[4]
                 if not baseline:
                     baseline = signature
