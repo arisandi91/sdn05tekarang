@@ -104,3 +104,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Audit sumber menemukan disclosure pada IKM internal; diganti kontrol eksplisit dengan aria-controls, tanpa membuka respons privat otomatis. Sidebar seluruh panel menggunakan permukaan netral dengan aksen tema aktif dan identitas pita merah tetap dipertahankan. CI dijalankan ulang.
 
 - Kandidat portal compact: seluruh delapan halaman portal utama memakai ukuran dan jarak bersama; kalender, hero, footer, kartu layanan dan Transparansi dipadatkan, nomor versi publikasi disembunyikan, CSS/JS diberi versi cache baru. Pengujian ukuran judul, tampilan kalender 1366×768 dan grid enam indikator ditambahkan. Belum dinyatakan lulus sebelum CI.
+
+- Pengujian geometris menemukan harness Beranda/Kalender tidak memuat Tailwind hasil build (body margin 8px, logo tanpa batas dan grid kalender tidak aktif). Gunakan CSS kompilasi yang sama dengan tes Transparansi, tanpa melonggarkan batas tinggi dan overflow. Tambahkan penataan flex/min-width untuk profil serta minimum tinggi sel kalender 52px desktop.

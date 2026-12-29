@@ -1,4 +1,5 @@
 """Kalender dan pengumuman tanpa akses jaringan produksi."""
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlsplit
@@ -11,6 +12,8 @@ web = root / 'web'
 def respond(route):
     url = urlsplit(route.request.url)
     if url.hostname == 'portal.test':
+        if url.path == '/tailwind-portal.css':
+            return route.fulfill(path=sys.argv[1])
         path = (web / url.path.lstrip('/')).resolve()
         if path.is_relative_to(web) and path.is_file():
             return route.fulfill(path=path)

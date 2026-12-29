@@ -1,4 +1,5 @@
 """Uji beranda lokal dengan seluruh jaringan dicegat."""
+import sys
 from collections import Counter
 from pathlib import Path
 from shutil import which
@@ -14,6 +15,8 @@ audit_portal = False
 def respond(route):
     url = urlsplit(route.request.url)
     if url.hostname == "portal.test":
+        if url.path == "/tailwind-portal.css":
+            return route.fulfill(path=sys.argv[1])
         path = (WEB / (url.path.strip("/") or "index.html")).resolve()
         if path.is_relative_to(WEB) and path.is_file():
             return route.fulfill(path=path)
