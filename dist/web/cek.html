@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Keaslian Surat — SDN 05 Tekarang</title>
+<link rel="stylesheet" href="tema-bersama.css">
+<style>
+body{margin:0;color:#0f172a}
+header{background:var(--tema);color:#fff;border-bottom:3px solid var(--panel-aksen-terang);padding:14px 16px;text-align:center}
+header a{color:#fff;font-weight:800;text-decoration:none}
+main{max-width:460px;margin:20px auto;padding:0 16px}
+.kartu{background:#fff;border-radius:var(--panel-radius-kartu);padding:20px;margin-bottom:16px;box-shadow:0 4px 14px #0f172a14}
+h1{font-size:20px;margin:0 0 12px}
+input,button,label.tombol{box-sizing:border-box;width:100%;padding:12px;border-radius:var(--panel-radius);font:inherit;margin-top:8px}
+input{border:1px solid var(--panel-border-control)}
+video{width:100%;margin-top:8px;border-radius:var(--panel-radius)}
+:focus-visible{outline:3px solid var(--warna-utama);outline-offset:3px}
+button,label.tombol{display:block;border:0;background:var(--tema);color:#fff;font-weight:700;text-align:center;cursor:pointer}
+dt{font-size:12px;color:#64748b;margin-top:10px}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="./">SDN 05 Tekarang</a></header>
+<main>
+  <div class="kartu">
+    <h1>Cek Keaslian Surat Sekolah</h1>
+    <input id="nomor" placeholder="Nomor surat, contoh 400.3.5/001/SDN.05/2026" aria-label="Nomor surat">
+    <button id="periksa" data-aksi="utama">Periksa Nomor</button>
+    <button id="kamera" data-aksi="pendukung">Pindai dengan kamera</button>
+    <video id="video" playsinline muted hidden></video>
+    <label class="tombol" data-aksi="pendukung">Pilih foto QR<input id="foto" type="file" accept="image/*" hidden></label>
+  </div>
+  <div class="kartu" id="hasil" role="status" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const API = 'https://sdn05-api.arisandi91.workers.dev/';
+const $ = id => document.getElementById(id);
+function tampil(judul, data = {}) {
+  const h = $('hasil'), dl = document.createElement('dl'), b = document.createElement('b');
+  b.textContent = judul;
+  for (const [k, v] of Object.entries(data)) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v; dl.append(dt, dd);
+  }
+  h.replaceChildren(b, dl);
+  h.hidden = false;
+}
+async function cek(param) {
+  tampil('Memeriksa...');
+  try {
+    const h = await (await fetch(API + '?' + new URLSearchParams({ action: 'cek_surat', ...param }))).json();
+    if (h.ok) tampil('✓ Surat terdaftar di agenda sekolah. Cocokkan isinya dengan surat di tangan Anda.', h.data);
+    else tampil(h.error ? 'Pemeriksaan gagal. Coba lagi.' : '✕ Surat tidak ditemukan di agenda sekolah.');
+  } catch (e) { tampil('Gagal terhubung. Coba lagi.'); }
+}
+$('periksa').onclick = () => $('nomor').value.trim() && cek({ nomor: $('nomor').value });
+$('nomor').onkeydown = e => { if (e.key === 'Enter') $('periksa').click(); };
+const kanvas = document.createElement('canvas');
+const pena = kanvas.getContext('2d', { willReadFrequently: true });
+// membaca sebagian gambar (sx, sy, sw, sh) pada lebar tertentu
+function baca(sumber, sx, sy, sw, sh, lebar) {
+  kanvas.width = lebar; kanvas.height = Math.round(lebar * sh / sw);
+  pena.drawImage(sumber, sx, sy, sw, sh, 0, 0, kanvas.width, kanvas.height);
+  const qr = jsQR(pena.getImageData(0, 0, kanvas.width, kanvas.height).data, kanvas.width, kanvas.height);
+  const m = qr && qr.data.match(/[?&](?:kode|cek)=([0-9a-f]{16})/);
+  return m && m[1];
+}
+let aliran;
+function matikan() {
+  aliran?.getTracks().forEach(t => t.stop());
+  aliran = null;
+  $('video').hidden = true;
+  $('kamera').textContent = 'Pindai dengan kamera';
+}
+function pindai() {
+  if (!aliran) return;
+  const v = $('video');
+  if (v.videoWidth) {
+    const w = v.videoWidth, h = v.videoHeight;
+    const kode = baca(v, 0, 0, w, h, Math.min(w, 1000)) || baca(v, w / 4, h / 4, w / 2, h / 2, 700);
+    if (kode) { matikan(); return cek({ kode }); }
+  }
+  setTimeout(pindai, 200);
+}
+$('kamera').onclick = async () => {
+  if (aliran) return matikan();
+  try {
+    aliran = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
+    $('video').srcObject = aliran;
+    $('video').hidden = false;
+    await $('video').play();
+    $('kamera').textContent = 'Tutup kamera';
+    tampil('Arahkan kamera ke QR sampai memenuhi sebagian layar.');
+    pindai();
+  } catch (e) { matikan(); tampil('Kamera tidak bisa dibuka. Izinkan akses kamera atau pilih foto.'); }
+};
+$('foto').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  matikan();
+  tampil('Membaca foto...');
+  await new Promise(r => setTimeout(r, 50));
+  try {
+    const g = await createImageBitmap(file);
+    const W = g.width, H = g.height;
+    let kode = null;
+    for (const lebar of [800, 1400, 2200]) if (!kode) kode = baca(g, 0, 0, W, H, Math.min(lebar, W));
+    // QR kecil pada foto satu halaman: periksa per bagian
+    for (let y = 0; y < 4 && !kode; y++)
+      for (let x = 0; x < 4 && !kode; x++) kode = baca(g, x * W / 5, y * H / 5, W * 0.4, H * 0.4, 900);
+    if (kode) cek({ kode });
+    else tampil('QR tidak terbaca. Foto lebih dekat ke QR, atau ketik nomor surat.');
+  } catch (err) { tampil('Foto tidak bisa dibaca.'); }
+};
+$('foto').removeAttribute('capture');
+const awal = new URLSearchParams(location.search).get('kode');
+if (awal) cek({ kode: awal });
+</script>
+</body>
+</html>

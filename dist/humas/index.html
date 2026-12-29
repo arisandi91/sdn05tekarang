@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id" data-tema="aplikasi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Kelola Humas · SDN 05 Tekarang</title>
+    <script src="jembatan.js" data-scope="humas"></script>
+    
+    
+    <style>
+      @media print {
+        button,
+        form,
+        .pn-pita,
+        .pn-atas,
+        .pn-sisi,
+        #kunci {
+          display: none !important;
+        }
+        body {
+          background: white;
+          color: black;
+        }
+        main {
+          padding: 0;
+        }
+        main article {
+          border: none;
+        }
+        main h1:before {
+          content: 'SDN 05 Tekarang · ';
+        }
+      }
+    </style>
+  <link rel="stylesheet" href="tema-bersama.css?v=ea9d796f699150a1"><link rel="stylesheet" href="https://sdn05tekarang.sch.id/tema-bersama.css?v=ea9d796f699150a1">
+<link rel="stylesheet" href="panel-ui.css?v=ea9d796f699150a1"><link rel="stylesheet" href="https://sdn05tekarang.sch.id/panel-ui.css?v=ea9d796f699150a1">
+</head>
+  <body data-tugas="humas">
+    <header><span id="sync"></span><button id="keluar">Keluar</button></header>
+    <nav></nav>
+    <main inert></main>
+    <div id="kunci">
+      <form>
+        <div>Akses Internal Sekolah</div>
+        <h1>Kelola Humas</h1>
+        <p>Masuk dengan akun pegawai.</p>
+        <label for="login-nip">Nama pengguna / NIP / NUPTK</label
+        ><input id="login-nip" autocomplete="username" autocapitalize="none" />
+        <label for="kpin">Kata sandi</label
+        ><input type="password" id="kpin" autocomplete="current-password" />
+        <div id="widget"></div>
+        <button id="buka">Masuk →</button>
+        <p id="kmsg" role="status"></p>
+      </form>
+    </div>
+    <script src="akses.js"></script>
+    <script src="panel.js?v=ea9d796f699150a1"></script>
+    
+    <script type="module" src="panel-tugas.js"></script>
+  </body>
+</html>
