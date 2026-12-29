@@ -49,7 +49,7 @@ test('PDF teks, penomoran, jumlah cetak, validasi ulang D1 dan batas publik', as
   doc.bulan = 2;
   doc.tanggal = '';
   doc.baris = [];
-  doc.totalTercetak = 0;
+  doc.totalTercetak = null; // ARKAS nihil tidak mencetak total.
   // Februari dapat diimpor sendiri; Januari yang telah disimpan tetap dipertahankan.
   assert.equal((await call(b)).versi, 2);
   assert.equal((await call(b)).versi, 2); // retry idempoten
