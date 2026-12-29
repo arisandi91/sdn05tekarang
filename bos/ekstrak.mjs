@@ -84,9 +84,16 @@ export function rincianPdf(pages, sumber) {
   const lines = baris(pages),
     teks = lines.join('\n');
   const meta = identitasBelanja(teks, ident);
-  if (!/Tanggal\s+No\.?\s+BKU\s+Uraian\s+Realisasi\s+Jumlah\s+Sisa Anggaran/i.test(teks))
-    throw Error('Urutan kolom Buku Pembantu tidak dikenali.');
-  const totalTercetak = rp(satu(lines, /^(?:Jumlah|Total)(?: Realisasi)?\s*:?\s*(?:Rp\.? )?([\d.,]+)$/i)[1]);
+  const kolom=/^Tanggal\s+No\.?\s+BKU\s+Uraian\s+Realisasi\s+Jumlah\s+Sisa Anggaran$/i;
+  const kepala=lines.findIndex(s=>kolom.test(s));
+  if(kepala<0)throw Error('Urutan kolom Buku Pembantu tidak dikenali.');
+  const polaTotal=/^(?:Jumlah|Total)(?: Realisasi)?\s*:?\s*(?:Rp\.? )?([\d.,]+)$/i;
+  const totals=lines.map(s=>s.match(polaTotal)).filter(Boolean);
+  // ARKAS tidak mencetak Jumlah pada buku nihil. Jangan menyamakan
+  // PDF terpotong/gagal ekstraksi dengan dokumen nihil yang lengkap.
+  let totalTercetak=null;
+  if(totals.length>1)throw Error('Total cetak ambigu.');
+  if(totals.length===1)totalTercetak=rp(totals[0][1]);
   const rows = [];
   for (const line of lines) {
     if (!/^\d{2}-\d{2}-\d{4}\b/.test(line)) continue;
@@ -101,6 +108,17 @@ export function rincianPdf(pages, sumber) {
       jumlah: rp(a.at(-2)),
       sisa: rp(a.at(-1)),
     });
+  }
+  if(rows.length===0){
+    const tail=lines.slice(kepala+1);
+    const tanda=tail.findIndex(s=>/^Menyetujui\s*,?(?:\s|$)/i.test(s));
+    const tandaTangan=tanda>=0&&tail.slice(tanda).some(s=>/\bKepala Sekolah\b/i.test(s))&&tail.slice(tanda).some(s=>/\bBendahara\b/i.test(s));
+    // Tabel kosong harus diikuti bagian pengesahan, tanpa baris yang tidak terbaca.
+    const isi=tanda>=0?tail.slice(0,tanda):tail;
+    if(pages.length!==1||!tandaTangan||isi.some(s=>!polaTotal.test(s))||(totalTercetak!==null&&totalTercetak!==0))
+      throw Error('Bulan nihil belum dapat dipastikan. Periksa tabel dan halaman pengesahan pada PDF asli.');
+  }else if(totalTercetak===null){
+    throw Error('Total cetak tidak ditemukan pada laporan yang berisi transaksi.');
   }
   const doc = {
     ...meta,

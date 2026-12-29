@@ -63,9 +63,11 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mod
       for(const [label,value] of metrics){const card=el(grid,'article','',{className:'pn-kpi'});el(card,'span',label);el(card,'strong',uang(value));}
       if(planMode)el(pesan,'p','Realisasi tidak wajib diunggah pada tahap ini.');
       else{
+        const nihil=docs.filter(d=>d.baris.length===0).map(d=>bulan[d.bulan-1]);
+        if(nihil.length)el(pesan,'p','Nihil transaksi (Rp0): '+nihil.join(', ')+'. Bulan yang belum diunggah tetap berstatus belum tersedia.');
         el(pesan,'h3','Cakupan laporan bulanan');
         const rows=el(pesan,'div','',{className:'pn-month-grid'});
-        for(const x of rekap.bulan){const card=el(rows,'div','',{className:'pn-month-cell'});el(card,'span',bulan[x.bulan-1]);el(card,'strong',uang(x.realisasi));}
+        for(const x of rekap.bulan){const card=el(rows,'div','',{className:'pn-month-cell'});el(card,'span',bulan[x.bulan-1]);el(card,'strong',x.realisasi===0?'Rp0 · Nihil':uang(x.realisasi));}
       }
       konfirmasi.focus({preventScroll:true});
     }catch(err){if(id===seq)pesan.textContent=err.message;}

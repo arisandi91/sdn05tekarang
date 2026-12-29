@@ -71,6 +71,18 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
     expect(page.locator('.pn-preview')).to_be_empty()
     assert len(saved)==2 and saved[1]["rkas"] is None and len(saved[1]["bulanan"])==1
+    page.set_input_files('[name=bulanan]',make(["BUKU PEMBANTU RINCIAN OBJEK BELANJA",
+        "Bulan Februari Tahun "+year,*ident,"Anggaran Belanja : Rp 1.000",
+        "Tanggal No BKU Uraian Realisasi Jumlah Sisa Anggaran",
+        "Menyetujui, Kec. Contoh, 28 Februari "+year,"Kepala Sekolah Bendahara,",
+        "Nama sintetis","Buku Rincian Pembatu Objek Februari "+year+" Halaman 1 dari 1"]))
+    page.get_by_text("Periksa dokumen").click()
+    expect(page.locator('.pn-preview')).to_contain_text("Nihil transaksi (Rp0): Februari")
+    expect(page.locator('.pn-preview')).to_contain_text("Rp0 · Nihil")
+    page.check('[name=konfirmasi]')
+    page.get_by_role("button",name="Simpan",exact=True).click()
+    expect(page.locator('.pn-preview')).to_be_empty()
+    assert len(saved)==3 and saved[2]["bulanan"][0]["baris"]==[] and saved[2]["bulanan"][0]["totalTercetak"] is None
     page.get_by_role("button",name="Input Penerimaan Dana",exact=True).click()
     expect(page.locator("[name=rkas],[name=bulanan]")).to_have_count(0)
     browser.close()
