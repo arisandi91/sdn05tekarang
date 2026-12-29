@@ -1,5 +1,5 @@
 # Belutmetik — pusat kendali eksklusif Super Admin
-Target belutmetik/ dan belutmetik.sdn05tekarang.sch.id. Migrasi aplikasi yang ada, bukan membuat panel admin kedua. Tidak ada akun kepala sekolah, pengawas atau operator di Belutmetik. Kepala sekolah mengakses enam aplikasi operasional melalui akun pribadi, sesuai izin. Rujuk ARCHITECTURE.md dan SPEC-KEAMANAN.md.
+Aplikasi belutmetik/ dan domain belutmetik.sdn05tekarang.sch.id; sumber halaman bersama web/belutmetik.html dibangun oleh belutmetik/bangun.mjs. Migrasi aplikasi yang ada, bukan membuat panel admin kedua. Tidak ada akun kepala sekolah, pengawas atau operator di Belutmetik. Kepala sekolah mengakses enam aplikasi operasional melalui akun pribadi, sesuai izin. Rujuk ARCHITECTURE.md dan SPEC-KEAMANAN.md.
 
 ## Menu baseline
 | Kelompok | Menu |

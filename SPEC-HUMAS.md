@@ -1,5 +1,5 @@
 # Kelola Humas — spesifikasi awal disepakati
-Target humas/, humas.sdn05tekarang.sch.id. Memindahkan pengelolaan konten dari Belutmetik ke aplikasi tugas pegawai, bukan mengganti portal publik atau menyalin data.
+Sumber humas/, domain humas.sdn05tekarang.sch.id. Memindahkan pengelolaan konten dari Belutmetik ke aplikasi tugas pegawai, bukan mengganti portal publik atau menyalin data.
 
 ## Menu
 Ringkasan; Berita; Pengumuman; Kalender; Slider; Dokumentasi. Informasi media sosial dikelola sesuai kebutuhan konten, pertahankan tautan/username asli. Dokumentasi adalah pengembangan bertahap, gunakan penyimpanan yang sudah ada jika sesuai.
