@@ -8,6 +8,8 @@ import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
 import {bacaProfil,simpanProfil} from './profil-sekolah.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin,penjagaMutasi} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
+// Naikkan versi bila ada perubahan DDL/migrasi, supaya isolate baru tidak mengulang seluruh DDL.
+const versiStrukturDB = '20261229-1';
 export default {fetch(req,env){return aplikasi(env).fetch(req,env)}};
 function aplikasi(env){
 const db=env.DB;
@@ -42,6 +44,12 @@ const sisipBaris = (t, r, akhiran = '', guard = '', args = []) => {
 const hapusBaris = (t, id) => run(`DELETE FROM "${tabelD1(t)}" WHERE id = ?`, id);
 // membuat tabel terpisah dan memindahkan isi tabel "data" lama satu kali
 async function siapkan() {
+  // Penanda hanya ditulis sesudah SEMUA migrasi berhasil. Database kosong tetap disiapkan.
+  try {
+    if ((await semua("SELECT v FROM setelan WHERE k='struktur_db_versi'"))[0]?.v === versiStrukturDB) return;
+  } catch(err) {
+    if(!/no such table:\s*setelan/i.test(String(err?.message||err)))throw err;
+  }
   const semuaTabel = [...Object.keys(K), ...Object.keys(KOLOM_ES)];
   await db.batch([
     ...semuaTabel.map(t => `CREATE TABLE IF NOT EXISTS "${tabelD1(t)}" (urut INTEGER PRIMARY KEY, id TEXT UNIQUE, ${kolomD1(t).slice(1).map(x => `"${x}" TEXT`)})`),
@@ -80,12 +88,19 @@ async function siapkan() {
     }
   }
   await run('CREATE UNIQUE INDEX IF NOT EXISTS akun_username ON akun_pegawai(username COLLATE NOCASE) WHERE username IS NOT NULL');
-  if (!(await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) return;
-  const lama = await semua('SELECT tabel, id, isi FROM data ORDER BY urut');
-  await db.batch([
-    ...lama.filter(x => semuaTabel.includes(x.tabel)).map(x => sisipBaris(x.tabel, { ...JSON.parse(x.isi), id: x.id }, 'abaikan')),
-    db.prepare('ALTER TABLE data RENAME TO data_cadangan')
-  ]);
+  if ((await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) {
+    try {
+      const lama = await semua('SELECT tabel, id, isi FROM data ORDER BY urut');
+      await db.batch([
+        ...lama.filter(x => semuaTabel.includes(x.tabel)).map(x => sisipBaris(x.tabel, { ...JSON.parse(x.isi), id: x.id }, 'abaikan')),
+        db.prepare('ALTER TABLE data RENAME TO data_cadangan')
+      ]);
+    } catch(err) {
+      // Isolate lain mungkin telah menuntaskan migrasi atomik yang sama.
+      if ((await semua("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'data'")).length) throw err;
+    }
+  }
+  await run("INSERT INTO setelan(k,v) VALUES('struktur_db_versi',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v",versiStrukturDB);
 }
 // Satu inisialisasi struktur per isolate dan binding D1; kegagalan dapat dicoba ulang.
 
