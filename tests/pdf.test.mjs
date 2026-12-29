@@ -50,9 +50,9 @@ test('PDF teks, penomoran, jumlah cetak, validasi ulang D1 dan batas publik', as
   doc.tanggal = '';
   doc.baris = [];
   doc.totalTercetak = 0;
-  assert.equal((await call(b)).ok, false);
-  b.data.bulanan.push(rincianPdf([book, akhir], sumber));
+  // Februari dapat diimpor sendiri; Januari yang telah disimpan tetap dipertahankan.
   assert.equal((await call(b)).versi, 2);
+  assert.equal((await call(b)).versi, 2); // retry idempoten
   const [r] = (await call('transparansi')).data;
   assert.equal(r.sisa, 750);
   assert.equal(r.versiRkas, 1);

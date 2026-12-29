@@ -29,9 +29,9 @@ with sync_playwright() as p:
     page.route("**/*",respond)
     page.goto("https://portal.test/transparansi.html")
     expect(page.locator('article')).to_have_count(3)
-    page.locator("summary").first.click()
-    expect(page.locator("details").first).to_contain_text("Januari — Rp0")
-    expect(page.locator("details").first).to_contain_text("Februari — Belum tersedia")
+    page.locator("article summary").first.click()
+    expect(page.locator("article details").first).to_contain_text("Januari — Rp0")
+    expect(page.locator("article details").first).to_contain_text("Februari — Belum tersedia")
     expect(page.locator("article").filter(has_text="2026-S1")).to_contain_text("IKM 80")
     for w in [390,768,1024,1366]:
         page.set_viewport_size(dict(width=w,height=800))
