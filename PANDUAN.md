@@ -32,7 +32,7 @@ Jika tampilan rusak setelah rilis, catat commit dan aplikasi terdampak. Di Cloud
 Rollback Pages tidak memulihkan database atau Worker. Untuk Worker, periksa versi aktif, binding, perubahan skema dan kompatibilitas data bersama pemilik sebelum memilih versi yang diketahui baik. Jangan menimpa D1 atau R2 untuk memperbaiki tampilan. Pastikan kuota Worker tersedia sebelum uji aplikasi produksi.
 
 ## Rancangan akses baru (belum aktif)
-Belutmetik target domain belutmetik.sdn05tekarang.sch.id hanya untuk Super Admin. Akun dan Hak Akses akan memberikan Tidak Ada/Pemantau/Pengelola pada Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu. Kepala sekolah masuk menggunakan akun pegawai sendiri dan pindah antar aplikasi berizin; Belutmetik tidak tersedia. Super Admin dapat pindah ke semua aplikasi dan kembali melalui verifikasi ulang tanpa akun tambahan. Gunakan prosedur aktif saat ini sampai migrasi terverifikasi; jangan menguji akun, sandi, atau domain produksi baru tanpa izin.
+Belutmetik target domain belutmetik.sdn05tekarang.sch.id hanya untuk Super Admin. Akun dan Hak Akses akan memberikan Tidak Ada/Pemantau/Pengelola pada Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu. Kepala sekolah masuk menggunakan akun pegawai sendiri dan pindah antar aplikasi berizin; Belutmetik tidak tersedia. Super Admin dapat pindah ke semua aplikasi dan kembali melalui verifikasi ulang tanpa akun tambahan. Gunakan prosedur aktif saat ini sampai migrasi terverifikasi; jangan mengubah akun atau sandi nyata tanpa izin. Smoke GET domain dan verifikasi metadata rilis rutin diizinkan menurut AGENTS.md.
 
 ## Uji penerimaan PR #9 sebelum peluncuran
 

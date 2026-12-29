@@ -1,6 +1,6 @@
 # Audit kesiapan rilis — kandidat PR #14
 
-Audit terhadap sumber dan pengujian lokal, bukan penerimaan produksi. Modern Compact sudah disetujui dan digabung pada main 4aedf42 (PR #13). PR #14 tetap menunggu persetujuan pemilik. Data produksi, konfigurasi, secret, deployment dan paket biaya tidak diubah.
+Audit terhadap sumber dan pengujian lokal, bukan penerimaan produksi. Modern Compact sudah disetujui dan digabung pada main 4aedf42 (PR #13). Pada saat audit awal, PR #14 belum dirilis dan data produksi, konfigurasi, secret, deployment serta paket biaya belum diubah. PR #14 kemudian dirilis (lihat adendum). Audit ini merupakan catatan historis, bukan aturan izin rilis saat ini.
 
 | Area | Bukti/perbaikan lokal | Gerbang residual |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Audit terhadap sumber dan pengujian lokal, bukan penerimaan produksi. Modern Com
 | BOS | Guard publikasi, parser/rekonsiliasi sintetis, penerimaan aktual | Dokumen asli ARKAS/RKAS dan rincian objek belanja setiap format, halaman tanda tangan, bulan nihil secara privat |
 | Mutu | Guard publikasi, parser dan visi-misi sintetis | Rapor/PBD asli, rekomendasi dan tahun/periode |
 | Portal/Transparansi | UI, tema, fallback, cache HTTP lokal, whitelist dan agregat, koreksi publikasi | Tautan/domain aktual, data profil dan sosial, SEO, cakupan dan audit bahasa manual final |
-| Infrastruktur | Build delapan Pages dan paket Worker; deployment otomatis nonaktif berdasarkan pemeriksaan sebelumnya | Kuota/tagihan belum terkonfirmasi (billing:read ditolak); metadata aktif, D1 recovery point, inventaris R2/Google, kompatibilitas rollback dan izin rilis perlu dicek ulang |
+| Infrastruktur | Build delapan Pages dan paket Worker; deployment otomatis nonaktif berdasarkan pemeriksaan sebelumnya | Kuota/tagihan belum terkonfirmasi (billing:read ditolak); metadata aktif, D1 recovery point, inventaris R2/Google, kompatibilitas rollback perlu dicek ulang sesuai cakupan; izin rilis rutin sudah diberikan |
 
 ## Perubahan kandidat
 - 6478f3f: versi dan audit mutasi Layanan lama, render teks aman dan URL Surat, regresi XSS.
@@ -25,10 +25,10 @@ Audit terhadap sumber dan pengujian lokal, bukan penerimaan produksi. Modern Com
 ## Bukti dan batas
 CI #164 (52138478191) dan #165 (52138839758) lulus. CI terhadap HEAD terakhir tetap wajib; hasil dilampirkan pada PR. Fixtures sintetis tidak membuktikan akses Google, Turnstile produksi, tata naskah dokumen asli, atau perilaku pengguna nyata. Tidak ada alasan menghapus data, aset lama atau dokumen asli pada audit ini. Daftar residual dalam tabel adalah pekerjaan terbuka, bukan klaim semuanya selesai.
 
-## Persetujuan
-1. Tinjau dan setujui commit kandidat PR #14 hanya setelah CI final sukses.
-2. Persetujuan merge tidak berarti persetujuan deployment Worker maupun Pages.
-3. Sebelum rilis, periksa kuota, titik pemulihan, inventaris dan konfigurasi Turnstile; jadwalkan uji penerimaan dengan pemilik, gunakan dokumen asli hanya secara privat. Ikuti operasional/PANDUAN-RILIS.md. Bila perlu, mintakan keputusan pemilik mengenai rekonsiliasi Surat/Google dan pengganti survei lama. Jangan melakukan transaksi palsu di produksi.
+## Gerbang rilis (diperbarui 29 Desember 2026)
+1. Tinjau commit kandidat dan pastikan CI relevan sukses.
+2. Izin berkelanjutan mencakup merge main, deployment rutin Worker/Pages terdampak, serta verifikasi; tidak perlu persetujuan ulang. Ikuti AGENTS.md untuk pengecualian berisiko.
+3. Periksa kuota, titik pemulihan, inventaris dan Turnstile sesuai cakupan risiko; jadwalkan UAT dengan pemilik, gunakan dokumen asli secara privat. Ikuti operasional/PANDUAN-RILIS.md. Rekonsiliasi data Surat/Google yang berisiko serta penghapusan survei lama memerlukan keputusan pemilik. Jangan melakukan transaksi palsu di produksi.
 
 ## Adendum 28 Desember — paket #15–18
 PR #14 telah dirilis pada 47de7e7 (8 Pages Direct Upload, Worker aktif). PR #15 dan #16 telah merge dengan CI #173/#174 sukses. PR #17 memperketat konflik impor dan privasi media; PR #18 menambahkan marker commit dan verifikasi GET. Lihat PROGRESS.md untuk rincian dan bukti.
