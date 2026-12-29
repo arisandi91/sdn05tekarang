@@ -1,0 +1,33 @@
+name: Prepare approved Pages assets (no Cloudflare credentials)
+on:
+  push:
+    branches: [release/assets-d162793]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SDN05_RELEASE_SHA: d1627930971951cbecaa5e3aed31cd9b09b2658d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify approved source and build outside Cloudflare
+        run: |
+          git diff --exit-code d1627930971951cbecaa5e3aed31cd9b09b2658d HEAD -- . ':(exclude).github/workflows/prepare-approved-assets.yml'
+          bash operasional/build-rilis.sh
+          npm install --prefix "$RUNNER_TEMP/pages-hash" --ignore-scripts --no-audit --no-fund --save-exact @noble/hashes@1.8.0 mime-types@2.1.35
+          PAGES_HASH_DIR="$RUNNER_TEMP/pages-hash" node operasional/manifest-pages.mjs
+      - name: Publish generated static assets to staging branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f dist/worker dist/web dist/belutmetik dist/humas dist/layanan dist/surat dist/bmd dist/bos dist/mutu release-manifest.json release-payload
+          git diff --cached --stat
+          git commit -m 'Build approved main d162793 (no deployment)'
+          git push origin HEAD:refs/heads/release/assets-d162793
