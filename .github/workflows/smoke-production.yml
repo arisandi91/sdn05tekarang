@@ -1,0 +1,16 @@
+name: Verify production cbad580 (GET only)
+on:
+  push:
+    branches: [release/verify-cbad580]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node operasional/diagnostik-rilis-cbad580.mjs
