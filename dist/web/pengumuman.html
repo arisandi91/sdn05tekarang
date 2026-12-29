@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengumuman — SDN 05 Tekarang</title>
+  <link rel="canonical" href="https://sdn05tekarang.sch.id/pengumuman.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="SDN 05 Tekarang">
+  <meta property="og:title" content="Pengumuman — SDN 05 Tekarang">
+  <meta property="og:description" content="Pengumuman resmi SDN 05 Tekarang.">
+  <meta property="og:url" content="https://sdn05tekarang.sch.id/pengumuman.html">
+  <meta property="og:image" content="https://sdn05tekarang.sch.id/gedung.webp">
+  <meta name="description" content="Pengumuman resmi SDN 05 Tekarang.">
+  <link id="favicon-utama" rel="icon" href="img/logo.webp">
+  <link rel="shortcut icon" href="img/logo.webp">
+  <link rel="apple-touch-icon" href="img/logo.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="tailwind-portal.css">
+  <link rel="stylesheet" href="tema.css?v=12">
+
+  <script src="data-sekolah.js?v=10"></script>
+  <script src="layout.js?v=14" defer></script>
+</head>
+<body data-halaman="pengumuman" class="min-h-screen flex flex-col">
+  <div id="slot-header"></div>
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 portal-content space-y-4">
+    <h1 class="text-2xl font-extrabold">Pengumuman</h1>
+    <div id="daftar" aria-live="polite">Memuat pengumuman...</div>
+    <nav id="navigasi-pengumuman" aria-label="Navigasi pengumuman" hidden><button type="button" id="umum-prev">‹ Sebelumnya</button><span id="umum-pos" role="status"></span><button type="button" id="umum-next">Berikutnya ›</button></nav>
+  </main>
+  <div id="slot-footer"></div>
+  <script>
+    (async()=>{
+      const q=id=>document.getElementById(id),wadah=q('daftar'),nav=q('navigasi-pengumuman'),prev=q('umum-prev'),next=q('umum-next');
+      let rows=[],pos=0;
+      const tanggal=v=>new Date(v+'T12:00:00Z').toLocaleDateString('id-ID',{dateStyle:'long',timeZone:'Asia/Pontianak'});
+      const el=(tag,t,cls)=>{const n=document.createElement(tag);n.textContent=t;if(cls)n.className=cls;return n;};
+      function render(){
+        if(!rows.length){wadah.textContent='Tidak ada pengumuman aktif.';nav.hidden=true;return;}
+        const x=rows[pos],card=el('article','','umum-card');
+        if(x.sifat&&x.sifat!=='Biasa')card.append(el('span',x.sifat,'umum-sifat '+(x.sifat==='Segera'?'segera':'')));
+        card.append(el('h2',x.judul),el('p','Diposting '+tanggal(x.tanggal)+(x.batas?' · Batas '+tanggal(x.batas):''),'umum-meta'),el('p',x.isi,'umum-isi'));
+        wadah.replaceChildren(card);nav.hidden=rows.length<=1;prev.disabled=pos===0;next.disabled=pos===rows.length-1;q('umum-pos').textContent=(pos+1)+' dari '+rows.length;
+      }
+      function pindah(n){pos=Math.max(0,Math.min(rows.length-1,n));render();const url=new URL(location.href);url.searchParams.set('id',rows[pos].id);history.replaceState(null,'',url);}
+      prev.onclick=()=>pindah(pos-1);next.onclick=()=>pindah(pos+1);
+      try{const j=await window.ambilDataPublik('pengumuman_list');rows=j.data;pos=Math.max(0,rows.findIndex(x=>String(x.id)===new URLSearchParams(location.search).get('id')));render();}
+      catch(e){wadah.textContent='Pengumuman gagal dimuat. Coba muat ulang halaman.';nav.hidden=true;}
+    })();
+  </script>
+</body>
+</html>
