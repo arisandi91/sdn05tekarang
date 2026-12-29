@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDN 05 Tekarang - Portal Resmi Sekolah</title>
+  <link rel="canonical" href="https://sdn05tekarang.sch.id/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="SDN 05 Tekarang">
+  <meta property="og:title" content="SDN 05 Tekarang - Portal Resmi Sekolah">
+  <meta property="og:description" content="Portal resmi SDN 05 Tekarang, Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas. Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan.">
+  <meta property="og:url" content="https://sdn05tekarang.sch.id/">
+  <meta property="og:image" content="https://sdn05tekarang.sch.id/gedung.webp">
+  <meta name="description" content="Portal resmi SDN 05 Tekarang, Desa Tekarang, Kecamatan Tekarang, Kabupaten Sambas. Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan.">
+  <link id="favicon-utama" rel="icon" href="img/logo.webp">
+  <link rel="shortcut icon" href="img/logo.webp">
+  <link rel="apple-touch-icon" href="img/logo.webp">
+  <link rel="preload" as="image" href="gedung.webp" fetchpriority="high">
+
+  <!-- Font Inter (Non-blocking untuk Mobile) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+
+  <link rel="stylesheet" href="tailwind-beranda.css">
+  <link rel="stylesheet" href="tema.css?v=11">
+
+  <script src="data-sekolah.js?v=10" defer></script>
+  <script src="layout.js?v=13" defer></script>
+  <script src="app.js?v=5" defer></script>
+
+  <style>
+    .agenda-libur { border-left: 4px solid #e11d48; }
+    .agenda-ulangan { border-left: 4px solid #f59e0b; }
+    .agenda-kegiatan { border-left: 4px solid #059669; }
+  </style>
+
+  <style>
+    /* Editorial identity — scoped to homepage for safe incremental rollout. */
+    body[data-halaman="beranda"] { --tema:var(--warna-utama); --tema-gelap:var(--warna-gelap); --merah-utama:var(--warna-utama); --merah-gelap:var(--warna-gelap); --gradasi-hero:#f5f3ee; --gradasi-visi:#202b35; --gradasi-footer:var(--warna-utama); background:#fff; color:#202b35; }
+    body[data-halaman="beranda"] .halaman-panel { animation:none; }
+    #main-header { background:#fff; backdrop-filter:none; box-shadow:none; }
+    #main-header > div:first-child { height:58px; }
+    #main-header > div:first-child > a > div:first-child { width:42px;height:42px; }
+    #main-header nav a { border-radius:0; padding:10px 8px; font-size:12px; }
+    #main-header nav a.bg-tema { background:transparent!important;color:var(--warna-utama);border-bottom:2px solid var(--warna-utama);box-shadow:none; }
+    #main-header button { border-radius:4px; }
+    .editorial-hero { background:#f5f3ee; border-bottom:1px solid #dedbd3; }
+    .editorial-wrap { max-width:1152px;margin:auto;padding:64px 24px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center; }
+    .editorial-kicker { font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--warna-utama);display:flex;align-items:center;gap:12px; }
+    .editorial-kicker::before { content:"";width:28px;height:2px;background:var(--warna-utama); }
+    .editorial-hero h1 { font-family:var(--font-tema);font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.03;letter-spacing:-.045em;margin:22px 0;color:#202b35; }
+    .editorial-lead { font-size:16px;line-height:1.8;color:#46525d;max-width:530px; }
+    .editorial-actions { display:flex;flex-wrap:wrap;gap:12px;margin-top:28px; }
+    .editorial-actions a { display:inline-flex;align-items:center;gap:12px;padding:13px 20px;font-weight:600;font-size:14px;border:1px solid var(--warna-utama);border-radius:3px; }
+    .editorial-primary { background:var(--warna-utama);color:#fff; }
+    .editorial-primary:hover { background:var(--warna-gelap); }
+    .editorial-secondary { color:var(--warna-utama); }
+    .editorial-secondary:hover { background:#ebe5df; }
+    .editorial-photo { margin:0;min-width:0; }
+    .editorial-frame { aspect-ratio:4/3;position:relative;overflow:hidden;background:#e5dfd5; }
+    .editorial-frame img { width:100%;height:100%;object-fit:cover; }
+    .editorial-photo figcaption { display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#53616b;border-bottom:1px solid #c8c4ba;padding:12px 0; }
+    .editorial-pillars { max-width:1152px;margin:auto;padding:0 24px 32px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px; }
+    .editorial-pillars > div { border-top:1px solid #c8c4ba;padding-top:16px; }
+    .editorial-pillars strong { display:block;font-size:14px;color:#202b35;margin-bottom:5px; }
+    .editorial-pillars p { font-size:13px;color:#53616b;line-height:1.5; }
+    .bg-visi-tema { border:0!important; }
+    .bg-visi-tema .text-emas { color:#e4c995!important; }
+    #beranda-visi { color:#fff;font-family:var(--font-tema);font-weight:400;font-size:clamp(19px,2.5vw,28px);line-height:1.6; }
+    main h2 { font-family:var(--font-tema);font-weight:400!important;font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.025em; }
+    main .rounded-2xl, main .rounded-xl { border-radius:5px; }
+    main .shadow-xs, main .shadow-2xs, main .shadow-md { box-shadow:none; }
+    main .bg-gradient-to-r, main .bg-gradient-to-br { background-image:none; }
+    main .bg-slate-200\/60 { background:#f5f3ee; }
+    main a:focus-visible, #main-header a:focus-visible, #main-header button:focus-visible { outline:3px solid #b69b65;outline-offset:3px; }
+    @media(max-width:767px){ .editorial-wrap{grid-template-columns:1fr;padding:40px 20px 24px;gap:28px;} .editorial-pillars{padding:0 20px 28px;grid-template-columns:1fr;gap:12px;} .editorial-pillars > div{padding-top:10px;} #main-header > div:first-child{height:56px;} }
+    @media(min-width:768px) and (max-width:1023px){ #main-header nav{gap:0;} #main-header nav a{font-size:10px;padding:8px 5px;} }
+    @media(prefers-reduced-motion:reduce){ body[data-halaman="beranda"] *,body[data-halaman="beranda"] *::before,body[data-halaman="beranda"] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important;} }
+  </style>
+<style>
+body[data-halaman="beranda"]{--tema:var(--warna-utama);--tema-gelap:var(--warna-gelap);--tema-latar:var(--panel-latar,#f8fafc);--gradasi-footer:var(--warna-utama);--gradasi-visi:var(--warna-utama)}
+.school-hero{position:relative;isolation:isolate;min-height:clamp(300px,calc(100svh - 110px),480px);display:flex;align-items:flex-end;background:var(--warna-pekat);overflow:hidden}
+.school-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.school-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#190c0cbd,transparent 85%);z-index:-1}
+.school-welcome{width:min(1152px,100%);margin:0 auto;padding:28px 24px;color:white}
+body[data-halaman="beranda"] main .school-welcome h1{font:800 clamp(32px,5vw,60px)/1.12 var(--font-tema);color:white;margin:0 0 16px}
+.school-welcome a{display:inline-block;background:var(--warna-utama);color:white;padding:12px 20px;border-radius:6px;font-weight:700}
+body[data-halaman="beranda"] main h2{font-family:var(--font-tema);font-weight:800!important;letter-spacing:-.035em}
+body[data-halaman="beranda"] main .rounded-2xl{border-radius:12px}body[data-halaman="beranda"] main .rounded-xl{border-radius:8px}
+body[data-halaman="beranda"] #beranda-visi{font-family:var(--font-tema);font-size:clamp(16px,2vw,21px);color:#374151}.vision-home{background:var(--warna-lembut);border-block:1px solid var(--warna-garis)}.vision-home blockquote{font-weight:500}
+#wadah-berita-beranda article:hover{box-shadow:0 8px 24px #202b3515;transform:translateY(-3px)}
+@media(max-width:640px){.school-welcome{padding:28px 20px}}
+@media(prefers-reduced-motion:reduce){#wadah-berita-beranda article:hover{transform:none}}
+</style>
+</head>
+<body data-halaman="beranda" class="min-h-screen flex flex-col">
+
+  <div id="slot-header"></div>
+
+  <main class="flex-1 overflow-x-clip">
+    <section class="halaman-panel">
+
+      <div class="school-hero">
+        <img id="hero-gambar" src="gedung.webp" alt="Gedung sekolah" width="800" height="600" fetchpriority="high" decoding="async">
+        <div id="slider-kontrol" hidden><button type="button" id="slide-prev" aria-label="Foto sebelumnya">‹</button><button type="button" id="slide-next" aria-label="Foto berikutnya">›</button><button type="button" id="slide-pause" aria-label="Jeda tayangan foto">Ⅱ</button></div>
+        <div id="hero-placeholder" class="hidden"></div>
+        <div class="school-welcome"><h1 id="hero-judul">Selamat datang!</h1><a href="profil.html">Mengenal sekolah →</a></div>
+      </div>
+      <!-- KABAR TERBARU, KALENDER PENDIDIKAN & SEKILAS INFO SEKOLAH -->
+      <div class="max-w-6xl mx-auto px-4 py-10 sm:py-12 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Kabar Sekolah</h2>
+          </div>
+          <a href="berita.html" class="self-start sm:self-auto py-2 text-sm font-bold text-tema hover:underline inline-flex items-center gap-1">
+            <span>Lihat Semua Berita</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <!-- 3 ARTIKEL BERITA TERBARU (OTOMATIS MUNCUL JIKA ADA BERITA TERBIT) -->
+        <div id="wadah-berita-beranda" class="hidden grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- WIDGET RINGKAS KALENDER PENDIDIKAN & PENANGGALAN HIJRIAH -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-tema">Kalender Pendidikan</span>
+                <span id="beranda-tgl-hijriah" class="px-2.5 py-0.5 rounded-full bg-emas-lembut border border-emas text-emas text-[11px] font-bold">
+                  Memuat Hijriah...
+                </span>
+              </div>
+              <h3 id="beranda-tgl-masehi" class="text-base sm:text-lg font-extrabold text-slate-900">
+                Agenda &amp; Jadwal Akademik Sekolah
+              </h3>
+            </div>
+            <a href="kalender.html" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-tema-lembut border border-slate-200 hover-border-tema text-tema text-xs font-bold transition inline-flex items-center gap-1.5 shrink-0">
+              <span>Buka Kalender Lengkap</span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <div id="wadah-agenda-beranda" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+              Memuat agenda terdekat dari kalender pendidikan...
+            </div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Kolom Kiri: Linimasa Facebook Otomatis -->
+          <div class="lg:col-span-7 min-w-0 bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-5 shadow-xs">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                </span>
+                <span class="text-sm font-bold text-slate-800 truncate">Facebook</span>
+              </div>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">Otomatis</span>
+            </div>
+
+            <div id="wadah-fb-beranda" class="w-full max-w-full flex justify-center overflow-hidden rounded-xl bg-slate-50 min-h-[540px]">
+              <iframe id="iframe-fb-beranda"
+              title="Linimasa Facebook SDN 05 Tekarang"
+              loading="lazy"
+              src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsdn05tekarang&tabs=timeline&width=300&height=560&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
+              width="300" height="560" class="max-w-full portal-sosial" scrolling="no" frameborder="0"
+              allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+              </iframe>
+            </div>
+
+            <p class="text-xs text-slate-600 mt-3 text-center">
+              Jika linimasa tidak tampil di peramban, buka langsung <a id="link-fb-bawah" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener" class="text-tema font-semibold underline">Halaman Facebook SDN 05 Tekarang</a>.
+            </p>
+          </div>
+
+          <!-- Kolom Kanan: Identitas Ringkas, Media Sosial, & Jam Operasional -->
+          <div class="lg:col-span-5 min-w-0 space-y-4">
+
+            <div class="p-5 rounded-2xl bg-white border border-amber-200/80 shadow-xs space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-slate-900 text-base">Sekilas Sekolah</h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-emas-lembut border border-emas text-emas text-xs font-bold">Negeri</span>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">NPSN</span>
+                  <span id="beranda-npsn" class="font-bold text-slate-900">30100630</span>
+                </div>
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Kepala Sekolah</span>
+                  <span id="beranda-kepsek" class="font-bold text-slate-900 text-right">DINIYAH, S.Pd.I</span>
+                </div>
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Akreditasi</span>
+                  <span id="beranda-akreditasi" class="px-2 py-0.5 rounded-md bg-emas-lembut border border-emas font-extrabold text-emas text-xs">Peringkat B</span>
+                </div>
+                <div class="py-2 flex items-center justify-between gap-2">
+                  <span class="text-slate-500">Tahun Berdiri</span>
+                  <span id="beranda-tahun" class="font-semibold text-slate-800">30 Maret 1978</span>
+                </div>
+              </div>
+              <a href="profil.html" class="block text-center w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-50 to-rose-50 hover:from-amber-100 hover:to-rose-100 border border-amber-200/80 text-slate-800 text-xs font-bold transition">
+                Profil lengkap →
+              </a>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-3">
+              <h3 class="font-extrabold text-slate-900 text-base">Media Sosial</h3>
+
+              <a id="card-fb" href="https://www.facebook.com/sdn05tekarang" target="_blank" rel="noopener"
+                 class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-blue-50/50 border border-slate-200 hover:border-blue-400 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-sm truncate">Facebook</div>
+                    <div class="text-xs text-slate-500 truncate">@sdn05tekarang</div>
+                  </div>
+                </div>
+                <span class="text-slate-600 font-bold text-sm">↗</span>
+              </a>
+
+              <a id="card-ig" href="https://www.instagram.com/sdn05tekarang" target="_blank" rel="noopener"
+                 class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-pink-50/50 border border-slate-200 hover:border-pink-400 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-sm truncate">Instagram</div>
+                    <div class="text-xs text-slate-500 truncate">@sdn05tekarang</div>
+                  </div>
+                </div>
+                <span class="text-slate-600 font-bold text-sm">↗</span>
+              </a>
+
+              <a id="card-yt" href="https://www.youtube.com/@esdelimatekarang" target="_blank" rel="noopener"
+                 class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 hover:bg-red-50/50 border border-slate-200 hover:border-red-400 transition">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 text-sm truncate">YouTube</div>
+                    <div class="text-xs text-slate-500 truncate">@esdelimatekarang</div>
+                  </div>
+                </div>
+                <span class="text-slate-600 font-bold text-sm">↗</span>
+              </a>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-50 to-white border border-rose-200/80 shadow-xs space-y-2">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-tema">Jam Operasional Layanan</div>
+              <div id="beranda-jam" class="text-xs sm:text-sm text-slate-700 space-y-1 font-medium">
+                <div>Senin – Rabu, Pukul 07.00 – 15.30 WIB</div>
+                <div>Kamis, Pukul 07.00 – 15.00 WIB</div>
+                <div>Jumat, Pukul 07.00 – 11.00 WIB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KUTIPAN VISI SEKOLAH -->
+      <div class="vision-home">
+        <div class="max-w-4xl mx-auto px-4 py-8 sm:py-10 text-center">
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-tema mb-2">
+            <span>Visi Sekolah</span>
+          </div>
+          <blockquote id="beranda-visi" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed">
+            “Terwujudnya Murid SDN 05 Tekarang yang Beriman, Berkarakter, Cerdas, Kreatif, dan Peduli Lingkungan melalui Pembelajaran Mendalam (Deep Learning).”
+          </blockquote>
+        </div>
+      </div>
+
+      <!-- AKSES CEPAT LAYANAN DIGITAL -->
+      <div class="bg-slate-200/60 border-t border-slate-300/60 py-12">
+        <div class="max-w-6xl mx-auto px-4">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Layanan Digital</h2>
+            </div>
+            <a href="layanan.html" class="self-start sm:self-auto py-2 inline-block text-sm font-bold text-tema hover:underline">
+              Semua layanan →
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="btu.html" class="group bg-white p-5 rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-slate-900 group-hover-text-tema transition">Buku Tamu Umum</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Untuk orang tua murid dan tamu kunjungan umum secara praktis.</p>
+              </div>
+              <span class="text-tema font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+
+            <a href="btk.html" class="group bg-white p-5 rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-slate-900 group-hover-text-tema transition">Buku Tamu Khusus</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Untuk tamu dinas, instansi mitra, dan kunjungan kelembagaan.</p>
+              </div>
+              <span class="text-tema font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+
+            <a href="btkp.html" class="group bg-white p-5 rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-slate-900 group-hover-text-tema transition">Buku Tamu Pengawas</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Khusus pengawas sekolah dalam kegiatan supervisi dan pembinaan.</p>
+              </div>
+              <span class="text-tema font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+
+            <a href="pengaduan.html" class="group bg-white p-5 rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-slate-900 group-hover-text-tema transition">Layanan Pengaduan</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Sampaikan masukan atau laporan dengan nomor tiket pantauan.</p>
+              </div>
+              <span class="text-tema font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+
+            <a href="lacak.html" class="group bg-emas-lembut p-5 rounded-2xl border border-emas hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-emas group-hover-text-tema transition">Lacak Status Pengaduan</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Pantau perkembangan dan jawaban resmi sekolah memakai nomor tiket.</p>
+              </div>
+              <span class="text-emas font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+
+            <a href="survei.html" class="group bg-white p-5 rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition flex items-start justify-between gap-4">
+              <div>
+                <div class="font-bold text-slate-900 group-hover-text-tema transition">Survei Kepuasan (SKM)</div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Beri penilaian 9 unsur mutu pelayanan, keramahan, dan sarana sekolah.</p>
+              </div>
+              <span class="text-tema font-bold text-lg group-hover:translate-x-1 transition">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- MODAL BACA ARTIKEL LENGKAP -->
+  <div id="modal-artikel" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="max-w-2xl mx-auto my-8 bg-white rounded-2xl border-t-4 border-tema shadow-2xl overflow-hidden">
+      <div id="modal-art-gambar-wrap" class="hidden bg-slate-100 max-h-80 overflow-hidden">
+        <img id="modal-art-gambar" src="" alt="Foto Berita" class="w-full h-full object-cover">
+      </div>
+      <div class="p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="modal-art-kategori" class="px-2.5 py-1 rounded-full bg-tema-lembut text-tema font-bold">Kegiatan Sekolah</span>
+          <span id="modal-art-meta" class="text-slate-500 font-medium"></span>
+        </div>
+        <h2 id="modal-art-judul" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h2>
+        <div id="modal-art-isi" class="text-sm sm:text-base text-slate-700 leading-relaxed space-y-3 border-t border-slate-100 pt-4"></div>
+        <div class="pt-4 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="tutupModalArtikel()" class="px-5 py-2.5 rounded-xl bg-tema hover-bg-tema-gelap text-white text-sm font-bold transition cursor-pointer">
+            Tutup Berita
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Otomatis dari layout.js -->
+  <div id="slot-footer"></div>
+
+  <script>
+    let beritaTerbaru = [];
+
+    function bukaModalArtikel(indeks) {
+      const b = beritaTerbaru[indeks];
+      if (!b) return;
+
+      const wrapImg = document.getElementById('modal-art-gambar-wrap');
+      const imgEl = document.getElementById('modal-art-gambar');
+      if (b.gambar && /^https?:\/\//i.test(String(b.gambar))) {
+        imgEl.src = b.gambar;
+        wrapImg.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        wrapImg.classList.add('hidden');
+      }
+
+      document.getElementById('modal-art-kategori').textContent = b.kategori || 'Kegiatan Sekolah';
+      document.getElementById('modal-art-meta').textContent = `${b.tanggal || ''} · Oleh ${b.penulis || 'Admin SDN 05 Tekarang'}`;
+      document.getElementById('modal-art-judul').textContent = b.judul || '';
+
+      const wadahIsi = document.getElementById('modal-art-isi');
+      wadahIsi.replaceChildren();
+      String(b.isi || '').split(/\n+/).forEach(paragraf => {
+        const teks = paragraf.trim();
+        if (!teks) return;
+        const p = document.createElement('p');
+        p.textContent = teks;
+        wadahIsi.appendChild(p);
+      });
+
+      document.getElementById('modal-artikel').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function tutupModalArtikel() {
+      document.getElementById('modal-artikel').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-artikel').addEventListener('click', e => {
+      if (e.target.id === 'modal-artikel') tutupModalArtikel();
+    });
+
+    async function muatBeritaBeranda() {
+      const wadah = document.getElementById('wadah-berita-beranda');
+      if (!wadah || typeof window.ambilDataPublik !== 'function') return;
+
+      try {
+        const res = await window.ambilDataPublik('berita_terbaru');
+        beritaTerbaru = res.data || [];
+        if (beritaTerbaru.length === 0) return;
+
+        wadah.replaceChildren();
+        beritaTerbaru.forEach((b, idx) => {
+          const kartu = document.createElement('article');
+          kartu.className = 'bg-white rounded-2xl border border-slate-200/80 hover-border-tema shadow-2xs hover:shadow-md transition overflow-hidden flex flex-col justify-between';
+
+          const bagianAtas = document.createElement('div');
+
+          if (b.gambar && /^https?:\/\//i.test(String(b.gambar))) {
+            const boxImg = document.createElement('div');
+            boxImg.className = 'aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100';
+            const img = document.createElement('img');
+            img.src = b.gambar;
+            img.alt = b.judul || 'Foto Berita';
+            img.className = 'w-full h-full object-cover';
+            img.onerror = () => { boxImg.style.display = 'none'; };
+            boxImg.appendChild(img);
+            bagianAtas.appendChild(boxImg);
+          }
+
+          const badan = document.createElement('div');
+          badan.className = 'p-5 space-y-2.5';
+
+          const barisMeta = document.createElement('div');
+          barisMeta.className = 'flex items-center justify-between gap-2 text-[11px]';
+
+          const badge = document.createElement('span');
+          badge.className = 'px-2.5 py-0.5 rounded-full bg-tema-lembut text-tema font-bold';
+          badge.textContent = b.kategori || 'Kegiatan Sekolah';
+
+          const tgl = document.createElement('span');
+          tgl.className = 'text-slate-600 font-medium shrink-0';
+          tgl.textContent = b.tanggal || '';
+
+          barisMeta.append(badge, tgl);
+
+          const judul = document.createElement('h3');
+          judul.className = 'font-extrabold text-slate-900 text-base leading-snug line-clamp-2';
+          judul.textContent = b.judul || '';
+
+          const ringkasan = document.createElement('p');
+          ringkasan.className = 'text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3';
+          ringkasan.textContent = b.ringkasan || '';
+
+          badan.append(barisMeta, judul, ringkasan);
+          bagianAtas.appendChild(badan);
+
+          const bagianBawah = document.createElement('div');
+          bagianBawah.className = 'px-5 pb-4 pt-2 border-t border-slate-100 flex items-center justify-between';
+
+          const btnBaca = document.createElement('button');
+          btnBaca.type = 'button';
+          btnBaca.className = 'text-xs font-bold text-tema hover:underline inline-flex items-center gap-1 cursor-pointer';
+          btnBaca.textContent = 'Baca Selengkapnya →';
+          btnBaca.onclick = () => bukaModalArtikel(idx);
+
+          bagianBawah.appendChild(btnBaca);
+          kartu.append(bagianAtas, bagianBawah);
+          wadah.appendChild(kartu);
+        });
+
+        wadah.classList.remove('hidden');
+      } catch (e) {
+        /* Tetap tampilkan bagian lainnya secara normal */
+      }
+    }
+
+    function perbaruiTanggalHariIniBeranda(koreksiHijriah) {
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const namaBulan = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const kini = window.hariIniSekolah();
+      const tglNoon = new Date(kini.getFullYear(), kini.getMonth(), kini.getDate(), 12, 0, 0);
+
+      const elMasehi = document.getElementById('beranda-tgl-masehi');
+      if (elMasehi) {
+        elMasehi.textContent =
+          namaHari[tglNoon.getDay()] + ', ' +
+          tglNoon.getDate() + ' ' +
+          namaBulan[tglNoon.getMonth()] + ' ' +
+          tglNoon.getFullYear();
+      }
+
+      const elHijriah = document.getElementById('beranda-tgl-hijriah');
+      if (elHijriah && typeof formatTanggalHijriah === 'function') {
+        elHijriah.textContent = formatTanggalHijriah(tglNoon, koreksiHijriah || 0, {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+      }
+    }
+
+    async function muatKalenderBeranda() {
+      const wadah = document.getElementById('wadah-agenda-beranda');
+      if (!wadah || typeof ambilKalenderPendidikan !== 'function') return;
+
+      const namaBulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const pad2 = n => String(n).padStart(2, '0');
+      const dariISO = iso => {
+        const [y, m, d] = String(iso).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+      };
+      const formatRentang = (mulai, selesai) => {
+        const d1 = dariISO(mulai);
+        const t1 = d1.getDate() + ' ' + namaBulanSingkat[d1.getMonth()] + ' ' + d1.getFullYear();
+        if (!selesai || selesai <= mulai) return t1;
+        const d2 = dariISO(selesai);
+        const t2 = d2.getDate() + ' ' + namaBulanSingkat[d2.getMonth()] + ' ' + d2.getFullYear();
+        return t1 + ' – ' + t2;
+      };
+
+      try {
+        const res = await ambilKalenderPendidikan(false);
+        perbaruiTanggalHariIniBeranda(res.koreksi_hijriah || 0);
+
+        const kini = window.hariIniSekolah();
+        const hariIniISO = kini.getFullYear() + '-' + pad2(kini.getMonth() + 1) + '-' + pad2(kini.getDate());
+        const tglHariIniUTC = Date.UTC(kini.getFullYear(), kini.getMonth(), kini.getDate());
+
+        const daftarAktif = (res.data || [])
+          .filter(item => {
+            const selesai = item.tanggal_selesai || item.tanggal_mulai;
+            return selesai >= hariIniISO;
+          })
+          .sort((a, b) => String(a.tanggal_mulai).localeCompare(String(b.tanggal_mulai)))
+          .slice(0, 3);
+
+        if (daftarAktif.length === 0) {
+          wadah.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3"><span>Belum ada agenda terdekat dalam beberapa hari ke depan.</span><a href="kalender.html" class="font-bold text-tema hover:underline shrink-0">Lihat Bulan Lain →</a></div>';
+          return;
+        }
+
+        wadah.replaceChildren();
+        daftarAktif.forEach(item => {
+          const mulai = item.tanggal_mulai;
+          const selesai = item.tanggal_selesai || mulai;
+          const kat = String(item.kategori || 'Kegiatan Sekolah');
+          const katLower = kat.toLowerCase();
+
+          let kelasAksen = 'agenda-kegiatan';
+          let kelasKategori = 'bg-emerald-50 border-emerald-200 text-emerald-700';
+          if (katLower.includes('libur') || katLower.includes('cuti')) {
+            kelasAksen = 'agenda-libur';
+            kelasKategori = 'bg-tema-lembut border-slate-200 text-tema';
+          } else if (katLower.includes('ulangan') || katLower.includes('asesmen') || katLower.includes('ujian')) {
+            kelasAksen = 'agenda-ulangan';
+            kelasKategori = 'bg-emas-lembut border-emas text-emas';
+          }
+
+          let teksStatus = 'Terjadwal';
+          let kelasStatus = 'bg-white border-slate-200 text-slate-600';
+          if (hariIniISO >= mulai && hariIniISO <= selesai) {
+            teksStatus = 'Sedang Berlangsung';
+            kelasStatus = 'bg-tema text-white';
+          } else {
+            const [y, m, d] = mulai.split('-').map(Number);
+            const selisih = Math.round((Date.UTC(y, m - 1, d) - tglHariIniUTC) / 86400000);
+            if (selisih === 1) {
+              teksStatus = 'Besok';
+              kelasStatus = 'bg-emas-lembut border-emas text-emas';
+            } else if (selisih > 1 && selisih <= 14) {
+              teksStatus = selisih + ' Hari Lagi';
+              kelasStatus = 'bg-emas-lembut border-emas text-emas';
+            }
+          }
+
+          const kartu = document.createElement('a');
+          kartu.href = 'kalender.html';
+          kartu.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover-border-tema transition flex flex-col justify-between gap-2 ' + kelasAksen;
+
+          const atas = document.createElement('div');
+          atas.className = 'space-y-1.5';
+
+          const barisBadge = document.createElement('div');
+          barisBadge.className = 'flex flex-wrap items-center justify-between gap-1.5';
+
+          const badgeKat = document.createElement('span');
+          badgeKat.className = 'px-2 py-0.5 rounded-md border text-[11px] font-bold ' + kelasKategori;
+          badgeKat.textContent = kat;
+
+          const badgeSt = document.createElement('span');
+          badgeSt.className = 'px-2 py-0.5 rounded-full border text-[11px] font-bold ' + kelasStatus;
+          badgeSt.textContent = teksStatus;
+
+          barisBadge.append(badgeKat, badgeSt);
+
+          const judul = document.createElement('div');
+          judul.className = 'font-bold text-slate-900 text-sm line-clamp-2';
+          judul.textContent = item.judul || '-';
+
+          atas.append(barisBadge, judul);
+
+          if (item.keterangan) {
+            const ket = document.createElement('p');
+            ket.className = 'text-xs text-slate-600 line-clamp-2';
+            ket.textContent = item.keterangan;
+            atas.appendChild(ket);
+          }
+
+          const bawah = document.createElement('div');
+          bawah.className = 'text-xs font-semibold text-slate-500 pt-1.5 border-t border-slate-200/80';
+          bawah.textContent = formatRentang(mulai, selesai);
+
+          kartu.append(atas, bawah);
+          wadah.appendChild(kartu);
+        });
+      } catch (e) {
+        wadah.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3"><span>Lihat jadwal lengkap kegiatan belajar, ulangan, dan libur sekolah di halaman kalender.</span><a href="kalender.html" class="font-bold text-tema hover:underline shrink-0">Buka Kalender →</a></div>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const d = window.DATA_SEKOLAH;
+      if (d) {
+        const isi = (id, teks) => { const el = document.getElementById(id); if (el && teks) el.textContent = teks; };
+
+        isi('hero-lokasi-foto', d.lokasiSingkat);
+        isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
+        isi('beranda-visi', `“${d.visi}”`);
+        window.muatDataPortal().then(d => {
+          isi('hero-lokasi-foto', d.lokasiSingkat);
+          isi('hero-akreditasi', `Akreditasi ${d.nilaiAkreditasi}`);
+          isi('beranda-visi', `“${d.visi}”`);
+          isi('beranda-npsn', d.npsn);
+          isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
+          isi('beranda-tahun', d.tahunBerdiri);
+        });
+        isi('beranda-npsn', d.npsn);
+        isi('beranda-kepsek', d.kepalaSekolah);
+        isi('beranda-akreditasi', `Peringkat ${d.nilaiAkreditasi}`);
+        isi('beranda-tahun', d.tahunBerdiri);
+
+        const wadahJam = document.getElementById('beranda-jam');
+        if (wadahJam && Array.isArray(d.jamOperasional)) {
+          wadahJam.innerHTML = d.jamOperasional.map(baris => `<div>${baris}</div>`).join('');
+        }
+      }
+
+      perbaruiTanggalHariIniBeranda(0);
+      setTimeout(muatKalenderBeranda, 600);
+      setTimeout(muatBeritaBeranda, 1000);
+
+      const muatWidgetFb = () => {
+        if (typeof sesuaikanLebarFacebook === 'function') {
+          sesuaikanLebarFacebook('wadah-fb-beranda', 'iframe-fb-beranda', 560, true);
+        }
+      };
+      const wadahFb = document.getElementById('wadah-fb-beranda');
+      if ('IntersectionObserver' in window && wadahFb) {
+        const obsFb = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting) {
+            muatWidgetFb();
+            obsFb.disconnect();
+          }
+        }, { rootMargin: '200px' });
+        obsFb.observe(wadahFb);
+      } else {
+        setTimeout(muatWidgetFb, 3000);
+      }
+    });
+
+    let timerResizeFb;
+    window.addEventListener('resize', () => {
+      clearTimeout(timerResizeFb);
+      timerResizeFb = setTimeout(() => {
+        if (typeof sesuaikanLebarFacebook === 'function') {
+          sesuaikanLebarFacebook('wadah-fb-beranda', 'iframe-fb-beranda', 560, true);
+        }
+      }, 250);
+    });
+  </script>
+<style>#slider-kontrol:not([hidden]){position:absolute;right:20px;bottom:20px;display:flex;gap:8px;z-index:2}#slider-kontrol button{background:#0009;color:white;border:1px solid #fff8;border-radius:8px;padding:8px 14px;font-size:20px;cursor:pointer}</style>
+<script>
+document.addEventListener('DOMContentLoaded', async()=>{
+  try{
+    const r=await window.ambilDataPublik('slider_list');
+    if(!r.ok||!r.data.length)return;
+    const slides=r.data,img=document.getElementById('hero-gambar'),judul=document.getElementById('hero-judul');
+    let index=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,seq=0;
+    async function tampil(n){
+      index=(n+slides.length)%slides.length;const s=slides[index],id=++seq,pre=new Image();pre.src=s.gambar;
+      try{await pre.decode();}catch{return;}
+      if(id!==seq)return;
+      img.src=s.gambar;img.alt=s.judul;judul.textContent=s.judul;
+      if(!paused&&img.animate)img.animate([{opacity:.4},{opacity:1}],{duration:350});
+    }
+    await tampil(0);
+    if(slides.length<2)return;
+    document.getElementById("slider-kontrol").hidden=false;
+    document.getElementById('slide-prev').onclick=()=>tampil(index-1);
+    document.getElementById('slide-next').onclick=()=>tampil(index+1);
+    const jeda=document.getElementById('slide-pause');
+    function perbaruiJeda(){
+      jeda.textContent=paused?'▶':'Ⅱ';
+      jeda.setAttribute('aria-label',paused?'Lanjutkan tayangan foto':'Jeda tayangan foto');
+    }
+    jeda.onclick=()=>{paused=!paused;perbaruiJeda();};
+    perbaruiJeda();
+    setInterval(()=>{if(!paused&&!document.hidden)tampil(index+1);},6000);
+    let x;img.parentElement.addEventListener('touchstart',e=>{x=e.touches[0].clientX;},{passive:true});img.parentElement.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60)tampil(index+(d<0?1:-1));},{passive:true});
+  }catch{}
+});
+</script>
+</body>
+</html>
