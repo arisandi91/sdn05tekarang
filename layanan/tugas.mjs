@@ -12,5 +12,5 @@ export function render({ f, field, row, tabel }) {
         field(f, 'Status', 'status', ['Diterima', 'Diproses', 'Selesai'], row.status),
         field(f, 'Tanggapan', 'tanggapan', 'textarea', row.tanggapan),
       ]
-    : [field(f, 'Keterangan', 'keterangan', 'textarea', row.keterangan)];
+    : [field(f, 'Catatan petugas (opsional)', 'keterangan', 'textarea', row.keterangan)];
 }

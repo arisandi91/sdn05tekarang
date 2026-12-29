@@ -85,3 +85,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Rapor Pendidikan: berkas resmi yang diuji pemilik memakai judul kolom `No`, bukan `Kode indikator`; parser menerima kedua kontrak. Berkas asli tidak disimpan di Git.
 - BOS: impor RKAS tanpa laporan bulanan; laporan bulanan menyusul dan bulan lama tetap tersedia. Dashboard menampilkan pagu, pencairan, realisasi, sisa, alokasi tahap serta kelengkapan. Nilai yang belum tersedia tidak dianggap nol.
 - Status: kandidat branch; pengujian CI dan deployment belum dinyatakan lulus. Worker memerlukan rilis kompatibel sebelum frontend baru digunakan.
+
+- Buku tamu: filter tahun/bulan/pencarian di server, detail dengan kembali langsung, cetak arsip terbatas Pengelola (maksimal 500 entri), tanda tangan diverifikasi. Pemuatan panel: batalkan permintaan baca yang ditinggalkan, tampilkan pesan timeout/koneksi dan tombol coba lagi; kueri hitung dan daftar digabung dalam batch D1. Pengujian produksi belum dilakukan.

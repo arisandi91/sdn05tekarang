@@ -138,7 +138,7 @@ async function akunPribadi(token,scope){
  const digest=await sha('pegawai:'+scope+':'+token);
  if((await semua('SELECT 1 FROM super_sesi WHERE token=? AND scope=? AND expires>?',digest,scope,Date.now())).length)
    return {...admin,superAdmin:true,[role]:1,personel:{nama:'Super Admin'}};
- const a=(await semua("SELECT a.* FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi WHERE s.token=? AND s.scope=? AND s.expires>? AND a."+role+" IN (1,2)",await sha('pegawai:'+scope+':'+token),scope,Date.now()))[0];
+ const a=(await semua("SELECT a.* FROM akun_sesi s JOIN akun_pegawai a ON a.id=s.id AND a.versi=s.versi WHERE s.token=? AND s.scope=? AND s.expires>? AND a."+role+" IN (1,2)",digest,scope,Date.now()))[0];
  if(!a)return null;
  const p=await pegawaiAkun(a.id);
  return p&&(identitasAkun(p)||'pegawai:'+p.id)===a.login?{...a,jenis:'pegawai',personel:p}:null;
@@ -285,6 +285,14 @@ function citraAman(v){
   }catch{return null;}
 }
 function idGambar(v){try{const id=new URL(v).searchParams.get('gambar');return uuidValid(id)?id:null;}catch{return null;}}
+async function cetakTandaTangan(rows){
+  const values=rows.map(r=>String(r.tanda_tangan||''));
+  const keys=[...new Set(values.filter(v=>!citraAman(v)).map(idGambar).filter(Boolean))];
+  const map=new Map(keys.length?(await semua('SELECT id,isi FROM gambar WHERE id IN ('+keys.map(()=>'?').join(',')+')',...keys)).map(r=>[r.id,r.isi]):[]);
+  const out=values.map(v=>citraAman(v)?v:(map.get(idGambar(v))||'')).map(v=>citraAman(v)?v:'');
+  if(out.reduce((sum,v)=>sum+v.length,0)>12000000)throw Error('Ukuran tanda tangan terlalu besar; persempit periode cetak.');
+  return out;
+}
 async function bacaTandaTangan(t,id){
   if(!tabelTamu.includes(t)||typeof id!=='string'||!id||id.length>150)return gagal('Data tidak valid.');
   const row=(await semua('SELECT tanda_tangan FROM '+t+' WHERE id=?',id))[0];
@@ -990,7 +998,7 @@ return {
         if(['skm_rekap','skm_terbit','skm_tindak','skm_atur','skm_respons','skm_kecualikan'].includes(a))return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){
           const baru=[];
-          const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,foto:async(data,t)=>{
+          const hasil=await redaksi(db,await akunPribadi(b.pin,b.scope),b,{K,sha,waktu,cetakTandaTangan,foto:async(data,t)=>{
             const url=await fotoR2(data,u.origin,t);
             baru.push(new URL(url).searchParams.get('media'));
             return url;

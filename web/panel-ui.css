@@ -1410,3 +1410,6 @@
   .pn-bos-bulan > article {min-width:0;margin:0}
   .pn-bos-bulan strong {display:block;overflow-wrap:anywhere}
 }
+
+.pn-tamu-filter{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:12px 0}.pn-tamu-filter label{flex:1 1 150px}.pn-tamu-filter button{min-height:44px}.pn-cetak-tamu{display:none}
+@media print{body[data-cetak-tamu] main> :not(.pn-cetak-tamu){display:none!important}body[data-cetak-tamu] .pn-cetak-tamu{display:block!important;color:#000;background:white;font:10pt Arial,sans-serif} .pn-cetak-tamu h2,.pn-cetak-tamu h3{text-align:center;margin:4px 0}.pn-cetak-tamu table{width:100%;border-collapse:collapse;table-layout:auto}.pn-cetak-tamu th,.pn-cetak-tamu td{border:1px solid #444;padding:5px;vertical-align:top;overflow-wrap:anywhere}.pn-cetak-tamu thead{display:table-header-group}.pn-cetak-tamu tr{break-inside:avoid}.pn-cetak-tamu img{max-width:90px;max-height:55px;object-fit:contain}body[data-cetak-tamu] main{margin:0!important;padding:0!important;max-width:none!important;width:100%!important}}
