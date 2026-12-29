@@ -49,6 +49,16 @@ const v=hash.digest('hex').slice(0,16);
 for(const app of ['belutmetik','humas','surat','bmd','bos','mutu','layanan']){
   const dir='dist/'+app+'/';
   for(const name of assets) await copyFile('web/'+name,dir+name);
+  // Surat memuat panel.js secara dinamis dari api.js, bukan dari tag script HTML.
+  // Kunci loader dan panel pada rilis yang sama agar cache lama tidak mencampur UI.
+  if(app==='surat'){
+    const path=dir+'api.js';
+    const api=await readFile(path,'utf8');
+    const pattern=/https:\/\/sdn05tekarang\.sch\.id\/panel\.js(?:\?[^'"]*)?/g;
+    const matches=api.match(pattern);
+    if(matches?.length!==1) throw Error('Loader panel Surat tidak ditemukan atau ambigu');
+    await writeFile(path,api.replace(pattern,'panel.js?v='+v));
+  }
   for(const file of app==='layanan'?['index.html','petugas.html']:['index.html']){
     let html=await readFile(dir+file,'utf8');
     for(const name of assets.slice(0,2)){
@@ -61,6 +71,11 @@ for(const app of ['belutmetik','humas','surat','bmd','bos','mutu','layanan']){
     const links=assets.slice(0,2).map(name=>'<link rel="stylesheet" href="'+name+'?v='+v+'"><link rel="stylesheet" href="https://sdn05tekarang.sch.id/'+name+'?v='+v+'">').join('\n');
     html=html.replace(/<\/head>/i,links+'\n</head>');
     html=html.replace(/(<script\b[^>]*src=")(?:https:\/\/sdn05tekarang\.sch\.id\/)?panel\.js(?:\?[^"]*)?(")/g,'$1panel.js?v='+v+'$2');
+    if(app==='surat'){
+      const loader=/(<script\b[^>]*src="api\.js\?v=)([^"]+)(")/g;
+      if(html.match(loader)?.length!==1) throw Error('Referensi api.js Surat tidak ditemukan atau ambigu');
+      html=html.replace(loader,(_,prefix,versi,suffix)=>prefix+versi+'-'+v+suffix);
+    }
     await writeFile(dir+file,html);
   }
 }
