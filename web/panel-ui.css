@@ -684,10 +684,10 @@
   .pn-sisi {
     flex: none;
     width: var(--panel-lebar-sidebar);
-    background: var(--panel-permukaan);
-    border-right: 1px solid var(--panel-garis);
+    background: var(--panel-sidebar);
+    border-right: 1px solid var(--panel-sidebar-hover);
     padding: 12px 10px;
-    color: var(--panel-teks);
+    color: var(--panel-sidebar-teks);
   }
   .pn-menu {
     display: flex;
@@ -703,7 +703,7 @@
   }
   .pn-menu .pn-kategori {
     padding: 8px 10px 3px;
-    color: var(--panel-muted);
+    color: var(--panel-sidebar-muted);
     font: 700 12px/1.4 var(--ui-font);
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -725,7 +725,7 @@
     border-radius: var(--ui-radius);
     font: 600 14px/1.4 var(--ui-font);
     background: transparent;
-    color: var(--panel-teks);
+    color: var(--panel-sidebar-teks);
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -736,13 +736,13 @@
     flex: none;
   }
   .pn-menu button:hover {
-    background: var(--panel-latar);
-    color: var(--panel-sidebar);
+    background: var(--panel-sidebar-hover);
+    color: var(--panel-sidebar-teks);
   }
   .pn-menu button:is(.aktif, .bg-tema, .on) {
-    background: var(--warna-lembut);
-    color: var(--panel-sidebar);
-    box-shadow: inset 3px 0 var(--warna-utama);
+    background: var(--panel-sidebar-aktif);
+    color: #fff;
+    box-shadow: inset 3px 0 var(--panel-aksen-aktif);
   }
   .pn-admin .pn-isi {
     flex: 1;
@@ -1471,10 +1471,10 @@
   .pn-atas .pn-pindah-toggle[aria-expanded=true]{color:var(--warna-gelap);background:var(--warna-lembut)}
   .pn-atas .pn-pindah-menu{width:260px;max-width:calc(100vw - 24px);min-width:0;padding:8px}
   .pn-atas .pn-pindah-menu a{font-weight:600;border-radius:8px}
-  .pn-sisi{border-right-width:1px;border-right-color:var(--panel-garis)}
+  .pn-sisi{border-right-width:1px;border-right-color:var(--panel-sidebar-hover)}
   .pn-menu{gap:3px}
   .pn-menu button{padding-inline:12px}
-  .pn-menu button:is(.aktif,.bg-tema,.on){box-shadow:inset 3px 0 var(--warna-utama)}
+  .pn-menu button:is(.aktif,.bg-tema,.on){box-shadow:inset 3px 0 var(--panel-aksen-aktif)}
   @media(max-width:640px){
     .pn-admin .pn-isi{padding:12px}
     .pn-admin .pn-isi .pn-filter-bar label{flex:1 1 100%;margin:0}

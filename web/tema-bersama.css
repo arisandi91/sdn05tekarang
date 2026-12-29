@@ -13,7 +13,11 @@
   --tema-aksen: #d97706;
   --tema-latar: #f1f5f9;
   /* Tampilan panel: ubah di sini, bukan di setiap aplikasi. */
-  --panel-sidebar: color-mix(in srgb, var(--warna-gelap) 90%, var(--warna-pekat));
+  --panel-sidebar: #253244;
+  --panel-sidebar-teks: #f1f5f9;
+  --panel-sidebar-muted: #cbd5e1;
+  --panel-sidebar-hover: #354459;
+  --panel-sidebar-aktif: color-mix(in srgb, var(--warna-gelap) 45%, var(--panel-sidebar));
   --panel-aksen: #d4a72c;
   --panel-aksen-terang: #fbbf24;
   --panel-aksen-teks: #f6dca3;
