@@ -1,6 +1,6 @@
 import { audit, penjagaMutasi } from './kendali.mjs';
 import { validasiRkas } from '../bos/validasi-rkas.mjs';
-import { rekapBelanja } from '../bos/validasi-rincian-belanja.mjs';
+import { rekapBelanja, gabungRekap } from '../bos/validasi-rincian-belanja.mjs';
 import { imporRapor } from '../mutu/impor-rapor.mjs';
 const gagal = (error) => ({ ok: false, error });
 const namaSekolah = 'SDN 05 Tekarang';
@@ -29,7 +29,7 @@ export function penerimaanAktual(rows, tahun) {
   });
   return { total, rincian };
 }
-function siapkan(b) {
+function siapkan(b, lama = {}) {
   const { scope, tahun, data } = b;
   if (scope === 'mutu') {
     const r = imporRapor(
@@ -49,18 +49,18 @@ function siapkan(b) {
     };
   }
   const ident = { tahun, namaSekolah, npsn: '30100630', sumber: b.sumber };
-  const r = validasiRkas(data.rkas, ident);
-  const { bulan, realisasi, lengkap } = rekapBelanja(data.bulanan, ident);
-  const pagu = r.belanja.total;
-  if (realisasi > pagu) throw Error('Belanja melebihi pagu. Periksa revisi RKAS.');
+  const r = data.rkas ? validasiRkas(data.rkas, ident) : null;
+  const docs = data.bulanan ?? [];
+  if (!r && !docs.length) throw Error('Pilih RKAS atau laporan realisasi.');
+  const pagu = r ? r.belanja.total : lama.pagu;
+  if (!Number.isSafeInteger(pagu) || pagu < 0) throw Error('Impor RKAS terlebih dahulu.');
+  const { bulan, realisasi, lengkap } = gabungRekap(rekapBelanja(docs, ident), lama.bulan || []);
+  if (realisasi != null && realisasi > pagu) throw Error('Belanja melebihi pagu. Periksa revisi RKAS.');
   return {
-    ...ident,
-    pagu,
-    bulan,
-    lengkap,
-    realisasi: data.bulanan.length ? realisasi : null,
-    sisa: data.bulanan.length ? pagu - realisasi : null,
-    penerimaan: penerimaanAktual(data.penerimaan, tahun),
+    ...lama, ...ident, pagu, bulan, lengkap, realisasi,
+    ...(r ? {tahap:{tahap1:r.belanja.tahap1,tahap2:r.belanja.tahap2},kategori:r.kategori} : {}),
+    sisa: realisasi == null ? null : pagu - realisasi,
+    penerimaan: penerimaanAktual(data.penerimaan ?? lama.penerimaan?.rincian ?? [], tahun),
   };
 }
 export async function laporan(db, actor, b, digest) {
@@ -129,14 +129,10 @@ export async function laporan(db, actor, b, digest) {
         .first();
       const lama = prior ? JSON.parse(prior.isi).ringkasan : { tahun, sumber: b.sumber };
       if (!b.data?.hanyaPenerimaan) {
-        ringkasan = siapkan(b);
-        if (
-          !b.data.bulanan.length ||
-          lama.bulan?.some((x, i) => x.realisasi != null && ringkasan.bulan[i].realisasi == null)
-        )
-          return gagal('Bulan yang telah dilaporkan wajib disertakan.');
+        ringkasan = siapkan(b, lama);
         if (lama.penerimaan && JSON.stringify(lama.penerimaan) !== JSON.stringify(ringkasan.penerimaan))
           return gagal('Koreksi penerimaan melalui formulir penerimaan.');
+        if (b.data.rkas) {
         const raw = new TextEncoder().encode(
           JSON.stringify([b.data.rkas.totalPenerimaan,b.data.rkas.totalBelanja,
             b.data.rkas.baris.map(({ kode, jenis, rekening, total, tahap1, tahap2 }) => [
@@ -158,6 +154,7 @@ export async function laporan(db, actor, b, digest) {
           if(lama.revisi?.tanggal&&revisi.tanggal<lama.revisi.tanggal)return gagal('RKAS lebih lama dari versi aktif. Gunakan riwayat untuk pemeriksaan.');
           ringkasan.revisi={jenis:revisi.jenis,tanggal:revisi.tanggal};
         }else if(lama.revisi)return gagal('Informasi revisi RKAS wajib dipertahankan.');
+        } else if (b.data.revisi) return gagal('Revisi RKAS hanya dapat diubah melalui impor RKAS.');
       } else {
         if (b.terbit && lama.pagu == null) return gagal('Lengkapi RKAS sebelum publikasi.');
         ringkasan = { ...lama, penerimaan: penerimaanAktual(b.data.penerimaan, tahun) };

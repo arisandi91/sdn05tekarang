@@ -30,3 +30,10 @@ test('numeric parsing rejects invalid values rather than inventing scores',()=>{
  assert.equal(nilaiRapor('tidak tersedia').nilai,null);
  for(const v of ['101%','-2','12,3,4','abc','Infinity'])assert.throws(()=>nilaiRapor(v));
 });
+
+test('header resmi 2026 memakai No, dengan kode indikator pada baris data',()=>{
+ const f=fixture();
+ f['2. LAPORAN RAPOR'][6]=['No','Indikator\n','Capaian','Skor Rapor 2026','Definisi Capaian','Perubahan Skor dari Tahun 2025','Skor Rapor 2025','Peringkat di Kab/Kota','Peringkat secara Nasional','Sumber Data'];
+ assert.equal(imporRapor(f,opts).indikator[0].kode,'A.1');
+ f['2. LAPORAN RAPOR'][6][1]='Kolom tidak sesuai';assert.throws(()=>imporRapor(f,opts),/Header/);
+});

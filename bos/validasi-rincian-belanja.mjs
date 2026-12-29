@@ -45,3 +45,16 @@ export function rekapBelanja(docs,identitas){
  for(const doc of docs){const r=validasiBelanja(doc,identitas);if(bulan.has(r.bulan))throw Error('Bulan ganda; pilih satu versi aktif.');bulan.set(r.bulan,r);realisasi=sum(realisasi,r.realisasi);}
  return {tahun:identitas.tahun,sumber:identitas.sumber,realisasi,bulan:Array.from({length:12},(_,i)=>({bulan:i+1,realisasi:bulan.get(i+1)?.realisasi??null})),lengkap:bulan.size===12};
 }
+
+/** Hanya bulan yang diunggah mengganti versi aktif; bulan lain dipertahankan. */
+export function gabungRekap(baru,lama=[]){
+ if(!Array.isArray(baru?.bulan)||baru.bulan.length!==12||!Array.isArray(lama))throw Error('Rekap bulan tidak valid.');
+ const map=new Map(lama.map(x=>[x.bulan,x.realisasi]));
+ const bulan=baru.bulan.map((x,i)=>{
+  if(x.bulan!==i+1)throw Error('Urutan bulan tidak valid.');
+  const n=x.realisasi??map.get(x.bulan)??null;
+  return {bulan:x.bulan,realisasi:n==null?null:rupiah(n,'Realisasi')};
+ });
+ const tersedia=bulan.filter(x=>x.realisasi!=null);
+ return {bulan,realisasi:tersedia.length?tersedia.reduce((n,x)=>sum(n,x.realisasi),0):null,lengkap:tersedia.length===12};
+}

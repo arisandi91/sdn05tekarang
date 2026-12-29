@@ -58,3 +58,6 @@ Sebelum launching, tuntaskan audit menyeluruh CSS lokal menurut ROADMAP.md. Seti
 
 ## Kontrak tombol aksi
 Wajib tentukan peran aksi eksplisit berdasarkan fungsi melalui data-aksi (utama, sekunder, pendukung, hapus). Dilarang menentukan warna berdasarkan ukuran, label, atau posisi tombol. Semua tombol aksi formulir/tabel memakai ukuran bersama minimal 44 px; migrasikan kelas lama secara bertahap. Uji tema merah dan tema alternatif melalui alur pengaturan Belutmetik dengan fixture lokal sebelum rilis.
+
+## Versi skema D1
+Jika mengubah definisi DDL, kolom, indeks, trigger atau migrasi, naikkan `versiStrukturDB` di worker/worker.js. Penanda `struktur_db_versi` hanya ditulis setelah migrasi berhasil; jangan dipakai untuk melewati pemeriksaan otorisasi atau menghapus data.

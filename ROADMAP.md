@@ -42,3 +42,6 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 
 ## 6. Pemeliharaan setelah rilis
 - [ ] Buat cadangan independen D1, R2 dan Google secara privat, serta uji pemulihan terpisah sesuai PANDUAN-CADANGAN.md. Pemilik memutuskan penundaan ini pada 27 Desember 2026; risiko residual diterima. Tidak menunda rilis semata-mata karena ekspor independen belum selesai.
+
+## Evaluasi 29 Desember 2026
+- [ ] PR #20: penerimaan portal Aplikasi, kategori kalender, ikon, header, Rapor Pendidikan 2026, RKAS tanpa realisasi awal, dasbor BOS, detail/filter/cetak buku tamu dan timeout panel. Verifikasi CI, rilis Worker kompatibel dan pengujian pengguna; audit latensi produksi masih diperlukan.

@@ -10,7 +10,7 @@ const tanggal = (s) =>
   /^\d{4}-\d\d-\d\d$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
-export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
+export async function redaksi(db, actor, b, { K, sha, waktu, foto, cetakTandaTangan }) {
   const { scope, tabel: t, action } = b;
   if (actor && scope === 'humas' && action === 'operasi_baca' && t === 'ringkasan') {
     const data = await db
@@ -30,7 +30,6 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
   const edit = actor[scope] === 1;
   const digest = (r) => sha(JSON.stringify(r));
   if (action === 'operasi_baca') {
-    const { n } = await db.prepare('SELECT count(*) n FROM ' + t).first();
     if (t === 'survei') {
       if (!/^20\d\d$/.test(String(b.tahun)) || !Number.isInteger(b.tahun)) return gagal('Pilih tahun.');
       const { results } = await db
@@ -47,18 +46,38 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto }) {
         rows: [],
       };
     }
-    if (!edit && scope === 'layanan') return { ok: true, n, rows: [] };
+    const tamu = scope === 'layanan' && ['buku_tamu','btk','btkp'].includes(t);
+    const cetak = b.cetak === true;
+    if (cetak && (!tamu || !edit)) return gagal('Izin Pengelola diperlukan untuk mencetak.');
+    const where = [], args = [];
+    if (tamu) {
+      const y = b.tahun ?? 0, m = b.bulan ?? 0, q = b.cari ?? '';
+      if (!Number.isInteger(y) || (y !== 0 && (y < 1900 || y > 2100)) ||
+          !Number.isInteger(m) || m < 0 || m > 12 || typeof q !== 'string' || q.length > 100)
+        return gagal('Filter buku tamu tidak valid.');
+      if (y) { where.push("CASE WHEN substr(created_at,3,1)='/' THEN substr(created_at,7,4) ELSE substr(created_at,1,4) END=?"); args.push(String(y)); }
+      if (m) { where.push("CASE WHEN substr(created_at,3,1)='/' THEN substr(created_at,4,2) ELSE substr(created_at,6,2) END=?"); args.push(String(m).padStart(2,'0')); }
+      if (q.trim()) {
+        const cols=['nama','asal','jabatan',...(t==='buku_tamu'?['permasalahan','saran']:['maksud','temuan','tindak_lanjut']),'keterangan'];
+        where.push("instr(lower("+cols.map(k=>"COALESCE("+k+",'')").join("||' '||")+"),lower(?))>0"); args.push(q.trim());
+      }
+    }
+    const kondisi = where.length ? ' WHERE ' + where.join(' AND ') : '';
+    const count = db.prepare('SELECT count(*) n FROM ' + t + kondisi).bind(...args);
+    if (!edit && scope === 'layanan') return {ok:true,n:(await count.first()).n,rows:[]};
     const offset = Number.isSafeInteger(b.offset) && b.offset > 0 ? b.offset : 0;
-    const { results } = await db
-      .prepare(
-        'SELECT * FROM ' +
-          t +
-          ' ORDER BY ' +
-          (t === 'slider' ? 'urutan,id' : 'urut DESC') +
-          ' LIMIT 20 OFFSET ?',
-      )
-      .bind(offset)
-      .all();
+    const limit = 20;
+    const [jumlah, data] = await db.batch([count,db.prepare('SELECT * FROM '+t+kondisi+' ORDER BY '+(t==='slider'?'urutan,id':'urut DESC')+' LIMIT ? OFFSET ?').bind(...args,limit,offset)]);
+    const n = jumlah.results[0].n, results = data.results;
+    if (cetak) {
+      if (n > 500) return gagal('Pilih periode atau pencarian dengan maksimal 500 entri untuk dicetak.');
+      const tanda = await cetakTandaTangan(results);
+      const rows = results.map((r,i)=>Object.fromEntries([
+        ...['id','created_at','nama','asal','jabatan','maksud','permasalahan','temuan','saran','tindak_lanjut','keterangan'].map(k=>[k,r[k]??'']),
+        ['adaTandaTangan',!!r.tanda_tangan],['tandaTangan',tanda[i]||'']
+      ]));
+      return {ok:true,cetak:true,n,rows};
+    }
     const rows = await Promise.all(
       results.map(async (r) => {
         if (!edit) return { judul: r.judul, status: r.status, tanggal: r.tanggal || r.tanggal_mulai };

@@ -110,3 +110,15 @@ test('respons gabungan tidak valid ditolak',async()=>{
   const p=portal(async()=>Response.json({ok:true,data:[]}));
   await assert.rejects(p.load('data_portal'),/valid/);
 });
+
+import worker from '../worker/worker.js';
+import { sekolah } from './d1.mjs';
+test('binding D1 baru tidak mengulang DDL bila versi skema sudah siap',async t=>{
+ const {env,sql}=await sekolah(t),queries=[];
+ const DB={...env.DB,prepare(q){queries.push(q);return env.DB.prepare(q);}};
+ const r=await worker.fetch(new Request('https://local.invalid/?action=kalender_list'),{...env,DB});
+ assert.equal(r.status,200);
+ assert.equal(queries.filter(q=>/^CREATE|^ALTER|^PRAGMA/.test(q)).length,0);
+ assert.ok(queries.some(q=>q.includes('struktur_db_versi')));
+ assert.ok(sql.prepare("SELECT v FROM setelan WHERE k='struktur_db_versi'").get().v);
+});

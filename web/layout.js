@@ -42,6 +42,7 @@
       return `<a href="${item.href}" class="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold block transition ${kelas}"${aktif ? ' aria-current="page"' : ''}>${item.labelMobile}</a>`;
     }).join('');
 
+    const menuAplikasi = (jenis) => '<details class="portal-aplikasi-menu" data-aplikasi-menu="'+jenis+'" hidden><summary>Aplikasi <span aria-hidden="true">⌄</span></summary><div class="portal-aplikasi-daftar"></div></details>';
     slotHeader.outerHTML = `
       <!-- 1. PITA IDENTITAS ATAS (UKURAN NORMAL) -->
       <div class="bg-tema text-white text-xs border-b-2 border-amber-400/80">
@@ -87,6 +88,7 @@
           <!-- Menu Desktop -->
           <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi Utama">
             ${tombolDesktop}
+            ${menuAplikasi('desktop')}
           </nav>
 
           <!-- Tombol Menu Mobile -->
@@ -99,6 +101,7 @@
         <!-- Dropdown Menu Mobile -->
         <div id="menu-mobile" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-2 space-y-1 shadow-lg">
           ${tombolMobile}
+          ${menuAplikasi('mobile')}
         </div>
       </header>
     `;
@@ -142,6 +145,7 @@
             <div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Navigasi Portal</div>
             <ul class="space-y-1.5 text-rose-100/80 text-xs sm:text-sm">
               ${daftarLinkFooter}
+              <li><a href="#main-header" class="hover:text-white transition" data-aplikasi-footer hidden>Aplikasi Sekolah</a></li>
             </ul>
           </div>
 
@@ -240,24 +244,51 @@
   }
 
   async function tampilkanLink(d) {
-    const grid = document.querySelector('#slot-footer footer > div');
-    if (!d.apiLink || !grid) return;
+    const menus = [...document.querySelectorAll('[data-aplikasi-menu]')];
+    if (!d.apiLink || !menus.length) return;
+    const paths={"barang":"M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10","dokumen":"M6 3h8l4 4v14H6zM14 3v5h4M9 12h6M9 16h6","atur":"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 2h4l1 3 3 1 3 3-2 3 2 3-3 3-3 1-1 3h-4l-1-3-3-1-3-3 2-3-2-3 3-3 3-1z","keamanan":"M12 3l8 3v6c0 5-5 8-8 9-3-1-8-4-8-9V6zM8 12l3 3 5-6","personel":"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 10v-2a4 4 0 0 0-3-4m-2-12a4 4 0 0 1 0 8","aplikasi":"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","pengumuman":"M3 9h5l12-5v16L8 15H3zM8 15l2 6","kalender":"M3 6h18v15H3zM7 3v6m10-6v6M3 11h18","tamu":"M4 3h16v18H4zM8 3v18M12 7h5m-5 4h5m-5 4h3","laporan":"M4 20V4m0 16h16M8 16v-5m5 5V7m5 9v-8","keuangan":"M3 5h16v14H3zM19 9h3v6h-6V9zM18 12h.01","rapor":"M4 3h16v18H4zM8 8h8m-8 4h8m-8 5 2 2 5-5"};
+    const urutan = ['Pembelajaran','Administrasi Sekolah','Pelayanan Publik','Lainnya'];
+    const kategori = (x, u) => {
+      if (urutan.includes(x.kategori)) return x.kategori;
+      const host=u.hostname.split('.')[0];
+      if (['dasi','erapor'].includes(host)) return urutan[0];
+      if (['surat','bmd','bos','humas','mutu'].includes(host)) return urutan[1];
+      if (host==='layanan'||u.pathname==='/cek'||u.pathname==='/cek.html') return urutan[2];
+      return urutan[3];
+    };
     try {
       const daftar = await window.ambilDataPublik('aplikasi');
-      if (!daftar.length) return;
-      const kotak = document.createElement('div');
-      kotak.className = 'portal-aplikasi';
-      kotak.innerHTML = '<div class="font-bold text-amber-300 text-xs uppercase tracking-wider">Aplikasi Sekolah</div>';
-      daftar.forEach(x => {
-        const a = document.createElement('a');
-        a.textContent = x.nama;
-        a.href = x.url;
-        a.target = '_blank';
-        a.rel = 'noopener';
-        a.className = 'hover:text-white transition';
-        kotak.append(a);
-      });
-      grid.append(kotak);
+      if (!Array.isArray(daftar)) return;
+      const groups = new Map(urutan.map(k=>[k,[]]));
+      for (const x of daftar) {
+        let u;try{u=new URL(x.url);}catch{continue;}
+        if(u.protocol!=='https:'||u.username||u.password||u.hostname==='belutmetik.sdn05tekarang.sch.id'||!String(x.nama||'').trim())continue;
+        const host=u.hostname.split('.')[0];const k=Object.hasOwn(paths,x.ikon)?x.ikon:({surat:'dokumen',bmd:'barang',bos:'keuangan',humas:'pengumuman',mutu:'rapor',layanan:'tamu',dasi:'rapor',erapor:'rapor'})[host]||'aplikasi';groups.get(kategori(x,u)).push({nama:String(x.nama),url:u.href,ikon:k});
+      }
+      if (![...groups.values()].some(g=>g.length)) return;
+      for (const menu of menus) {
+        const kotak=menu.querySelector('.portal-aplikasi-daftar');
+        for (const [k,items] of groups) {
+          if(!items.length)continue;
+          const judul=document.createElement('p');judul.className='portal-aplikasi-kategori';judul.textContent=k;kotak.append(judul);
+          for(const x of items){const a=document.createElement('a');a.textContent=x.nama;a.href=x.url;a.target='_blank';a.rel='noopener';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({'aria-hidden':'true',viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(k,v);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paths[x.ikon]);svg.append(path);a.prepend(svg);kotak.append(a);}
+        }
+        menu.hidden=false;
+        menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
+      }
+      document.addEventListener('click',e=>{for(const menu of menus)if(!menu.contains(e.target))menu.open=false;});
+      const footer=document.querySelector('[data-aplikasi-footer]');
+      if(footer){
+        footer.hidden=false;
+        footer.addEventListener('click',e=>{
+          e.preventDefault();e.stopPropagation();
+          const desktop=menus.find(m=>m.dataset.aplikasiMenu==='desktop');
+          const mobile=menus.find(m=>m.dataset.aplikasiMenu==='mobile');
+          const menu=desktop.getClientRects().length?desktop:mobile;
+          if(menu===mobile&&document.getElementById('menu-mobile')?.classList.contains('hidden'))window.toggleMenuMobile();
+          menu.open=true;document.getElementById('main-header')?.scrollIntoView({block:'start'});menu.querySelector('summary').focus();
+        });
+      }
     } catch (e) {}
   }
 

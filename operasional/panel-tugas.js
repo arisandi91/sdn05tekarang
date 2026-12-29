@@ -23,19 +23,26 @@ const field = (parent, label, key, type = 'text', value = '') => {
   else if (type !== 'file') n.value = value ?? '';
   return n;
 };
-async function call(action, extra = {}) {
-  const r = await fetch(api, {
-    method: 'POST',
-    signal: AbortSignal.timeout(20000),
-    body: JSON.stringify({ action, scope, pin: sessionStorage[key], ...extra }),
-  });
-  const j = await r.json();
-  if (!j.ok) throw Error(j.error || 'Layanan tidak tersedia.');
+async function call(action, extra = {}, navigationSignal) {
+  const timeout=AbortSignal.timeout(20000);
+  let r;
+  try {
+    r=await fetch(api,{method:'POST',signal:navigationSignal?AbortSignal.any([timeout,navigationSignal]):timeout,
+      body:JSON.stringify({action,scope,pin:sessionStorage[key],...extra})});
+  } catch(e) {
+    if(navigationSignal?.aborted) throw e;
+    throw Error(timeout.aborted?'Waktu tunggu server habis. Coba lagi.':'Koneksi ke server gagal. Periksa jaringan.');
+  }
+  let j;
+  try {j=await r.json();} catch {throw Error('Respons server tidak valid (HTTP '+r.status+').');}
+  if(!r.ok||!j.ok)throw Error(j.error||'Layanan tidak tersedia (HTTP '+r.status+').');
   return j;
 }
 let widget,
   profil,
   seq = 0;
+let navController;
+const filters=new Map();
 q('keluar').onclick = async () => {
   try {
     await call(scope + '_logout');
@@ -44,8 +51,12 @@ q('keluar').onclick = async () => {
     location.reload();
   }
 };
-function buka(tabel, offset = 0) {
+function buka(tabel, offset = 0, filter) {
+  navController?.abort();
+  const controller=navController=new AbortController();
+  if(filter)filters.set(tabel,filter);
   const id = ++seq;
+  const uiCall=(action,extra={})=>call(action,extra,/(?:_baca|_list|_riwayat|_ringkasan|_media|_tanda_tangan)$/.test(action)?controller.signal:undefined);
   for (const b of nav.children) b.classList.toggle('on', b.dataset.p === tabel);
   const area = document.createElement('section');
   main.replaceChildren(area);
@@ -55,13 +66,31 @@ function buka(tabel, offset = 0) {
     if (seq === id) buka(tabel, offset);
   };
   const edit = profil.izin === 1;
-  const ui = { area, status, tabel, offset, edit, el, field, call, ulang };
+  const ui = { area, status, tabel, offset, edit, el, field, call:uiCall, ulang };
+  const onError=err=>{
+    if(seq!==id||controller.signal.aborted)return;
+    status.textContent=err.message;
+    el(status,'button','Coba lagi',{aksi:'sekunder',onclick:ulang});
+  };
   if (tabel === 'skm')
-    return import('./skm.mjs').then((m) => m.panelIKM(ui)).catch((err) => (status.textContent = err.message));
+    return import('./skm.mjs').then((m) => m.panelIKM(ui)).catch(onError);
   if (['humas', 'layanan'].includes(scope)) {
     const tahun = Number(new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Jakarta' }).slice(0, 4));
+    const tamu=scope==='layanan'&&['buku_tamu','btk','btkp'].includes(tabel);
+    const fAktif=filters.get(tabel)||{tahun,bulan:0,cari:''};
+    const bulanNama=['Semua bulan','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    if(tamu){
+      const bar=el(area,'div','',{className:'pn-tamu-filter'});
+      const y=field(bar,'Tahun (kosong = semua)','tahun','number',fAktif.tahun||'');y.min=1900;y.max=2100;
+      const m=field(bar,'Bulan','bulan',bulanNama,bulanNama[fAktif.bulan]);
+      const c=field(bar,'Cari nama, asal atau keperluan','cari','search',fAktif.cari);c.maxLength=100;
+      const apply=()=>{if(y.reportValidity())buka(tabel,0,{tahun:Number(y.value)||0,bulan:bulanNama.indexOf(m.value),cari:c.value.trim()});};
+      el(bar,'button','Terapkan filter',{aksi:'sekunder',onclick:apply});
+      c.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply();}};
+    }
     async function muat(y) {
-      const r = await call('operasi_baca', { tabel, offset, tahun: y });
+      const r = await uiCall('operasi_baca', { tabel, offset, ...(tamu?fAktif:{tahun:y}) });
+      if(seq!==id)return;
       if (tabel === 'ringkasan') {
         const counts = Object.entries(r.data);
         status.textContent = counts.length ? 'Jumlah entri menurut jenis konten' : 'Ringkasan belum tersedia.';
@@ -84,7 +113,7 @@ function buka(tabel, offset = 0) {
             if(x.publik!==0)foto(x.gambar);
             else if(edit){
               const b=el(item,'button','Lihat foto draf',{aksi:'pendukung'});
-              b.onclick=async()=>{b.disabled=true;try{const r=await call('operasi_media',{url:x.gambar});if(!/^data:image\/(png|jpeg|webp);base64,/.test(r.data))throw Error('Media tidak tersedia.');foto(r.data);b.remove();}catch(e){el(item,'p',e.message);b.disabled=false;}};
+              b.onclick=async()=>{b.disabled=true;try{const r=await uiCall('operasi_media',{url:x.gambar});if(!/^data:image\/(png|jpeg|webp);base64,/.test(r.data))throw Error('Media tidak tersedia.');foto(r.data);b.remove();}catch(e){el(item,'p',e.message);b.disabled=false;}};
             }
           }
         }
@@ -106,13 +135,53 @@ function buka(tabel, offset = 0) {
         return;
       }
       if (!edit && scope === 'layanan') return;
+      if(tamu&&edit){
+        const btn=el(area,'button','Cetak buku tamu',{aksi:'sekunder',disabled:!r.n,onclick:async()=>{
+          btn.disabled=true;
+          let report;
+          try{
+            if(r.n>500)throw Error('Persempit filter menjadi maksimal 500 entri.');
+            const rows=[], ids=new Set();
+            for(let start=0;start<r.n;start+=20){
+              const page=await uiCall('operasi_baca',{tabel,...fAktif,offset:start,cetak:true});
+              if(page.cetak!==true||page.n!==r.n||page.rows.length!==Math.min(20,r.n-start))throw Error('Data berubah atau layanan cetak belum tersedia. Muat ulang.');
+              for(const item of page.rows){if(ids.has(item.id))throw Error('Data berubah. Muat ulang.');ids.add(item.id);rows.push(item);}
+            }
+            if(seq!==id)return;
+            report=el(main,'section','',{className:'pn-cetak-tamu'});
+            el(report,'h2','SDN 05 Tekarang');
+            el(report,'h3',menu[tabel]);
+            el(report,'p','Periode: '+bulanNama[fAktif.bulan]+' · '+(fAktif.tahun||'Semua tahun')+(fAktif.cari?' · Pencarian: '+fAktif.cari:''));
+            const table=el(report,'table'),head=el(el(table,'thead'),'tr');
+            for(const label of ['No.','Tanggal','Nama','Asal / Jabatan','Keperluan / Hasil','Catatan petugas','Tanda tangan'])el(head,'th',label);
+            const body=el(table,'tbody');
+            rows.forEach((item,i)=>{
+              const tr=el(body,'tr');
+              for(const val of [i+1,item.created_at,item.nama,[item.asal,item.jabatan].filter(Boolean).join(' / '),[item.maksud,item.permasalahan,item.temuan,item.saran,item.tindak_lanjut].filter(Boolean).join(' · '),item.keterangan])el(tr,'td',String(val||'—'));
+              const td=el(tr,'td');
+              if(/^data:image\/(?:png|jpe?g|webp);base64,/.test(item.tandaTangan))el(td,'img','',{src:item.tandaTangan,alt:'Tanda tangan tamu'});
+              else td.textContent=item.adaTandaTangan?'Tersimpan, tidak terbaca':'—';
+            });
+            await Promise.all([...report.querySelectorAll('img')].map(im=>im.decode().catch(()=>{im.replaceWith(document.createTextNode('Tidak terbaca'));})));
+            if(seq!==id){report.remove();return;}
+            document.body.dataset.cetakTamu='1';
+            try{window.print();}finally{delete document.body.dataset.cetakTamu;report.remove();}
+          }catch(e){report?.remove();if(seq===id)status.textContent=e.message;}
+          finally{btn.disabled=false;}
+        }});
+      }
       if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', aksi:'utama', onclick: () => form({}) });
-      function form(row) {
-        area.querySelector('form')?.remove();
+      function form(row, kembali) {
+        area.querySelector('form.pn-form-compact')?.remove();
         const f = el(area, 'form', '', { className:'pn-form-compact' });
         const first = area.querySelector('article');
         if (first) area.insertBefore(f, first);
-        el(f, 'h2', row.id ? 'Kelola entri' : 'Tambah entri');
+        el(f,'h2',tamu?'Detail kunjungan':row.id?'Kelola entri':'Tambah entri');
+        if(tamu){
+          el(f,'p',[row.nama,row.created_at,row.asal,row.jabatan,row.permasalahan||row.maksud].filter(Boolean).join(' · '));
+          el(f,'button','Kembali ke buku tamu',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();kembali?.focus();}});
+          el(f,'p','Catatan ini untuk dokumentasi petugas; data asli kunjungan tidak diubah.');
+        }else el(f,'button','Batal',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();kembali?.focus();}});
         const inputs = render({ ...ui, f, row });
         const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });
@@ -175,11 +244,11 @@ function buka(tabel, offset = 0) {
           const tombol=el(actions,'button','Lihat tanda tangan',{aksi:'pendukung'});
           tombol.onclick=async()=>{
             tombol.disabled=true;
-            try{const r=await call('operasi_tanda_tangan',{tabel,id:row.id});const im=el(isi,'img','',{src:r.data,alt:'Tanda tangan tamu'});im.style.maxWidth='160px';tombol.remove();}
+            try{const r=await uiCall('operasi_tanda_tangan',{tabel,id:row.id});const im=el(isi,'img','',{src:r.data,alt:'Tanda tangan tamu'});im.style.maxWidth='160px';tombol.remove();}
             catch(e){tombol.textContent=e.message;tombol.disabled=false;}
           };
         }
-        if (edit) el(actions, 'button', 'Kelola', { className:'btn-ubah', aksi:'sekunder', onclick: () => form(row) });
+        if(edit){const detail=el(actions,'button',tamu?'Detail':'Kelola',{className:'btn-ubah',aksi:'sekunder'});detail.onclick=()=>form(row,detail);}
         if (edit && scope === 'humas') {
           const btn = el(actions, 'button', 'Hapus', {className:'btn-hapus', aksi:'hapus'});
           btn.onclick = async () => {
@@ -205,10 +274,10 @@ function buka(tabel, offset = 0) {
     }
     if (tabel === 'survei') {
       const y = field(area, 'Tahun survei lama', 'tahun', 'number', tahun);
-      y.onchange = () => muat(Number(y.value)).catch((err) => (status.textContent = err.message));
+      y.onchange = () => muat(Number(y.value)).catch(onError);
     }
-    muat(tahun).catch((err) => (status.textContent = err.message));
-  } else render(ui).catch((err) => (status.textContent = err.message));
+    muat(tahun).catch(onError);
+  } else render(ui).catch(onError);
 }
 async function mulai() {
   if (sessionStorage[key]) {

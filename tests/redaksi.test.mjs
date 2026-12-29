@@ -314,3 +314,19 @@ test('Berita terjadwal dan draf tidak keluar pada API publik; tanggal lama tetap
  sql.exec("INSERT INTO berita(id,judul,tanggal,status) VALUES('jadwal','Jadwal','2099-12-31','Terbit'),('draf','Draf','2020-01-01','Draf'),('lama','Lama','12/01/2020','Terbit'),('kini','Kini','2020-01-01','Terbit')");
  assert.deepEqual((await call('berita_list')).data.map(x=>x.id),['kini','lama']);
 });
+
+test('Filter buku tamu sebelum paginasi; cetak terbatas Pengelola', async t=>{
+  const {login,call,sql}=await sekolah(t),pin=await login('layanan');
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aSioAAAAASUVORK5CYII=';
+  const stmt=sql.prepare('INSERT INTO buku_tamu(id,created_at,nama,asal,permasalahan,tanda_tangan) VALUES(?,?,?,?,?,?)');
+  stmt.run('awal','24/12/2026 17:35:43 WIB','Uji Tamu','Tekarang','Legalisir',png);
+  stmt.run('lama','2025-12-24','Uji Tamu','Tekarang','Legalisir',png);
+  stmt.run('beda','2026-11-24','Lain','Tekarang','Konsultasi',png);
+  const b={scope:'layanan',pin,action:'operasi_baca',tabel:'buku_tamu',tahun:2026,bulan:12,cari:'LEGALISIR'};
+  const r=await call(b);assert.equal(r.ok,true,r.error);assert.equal(r.n,1);assert.equal(r.rows[0].id,'awal');assert.equal(r.rows[0].tanda_tangan,undefined);
+  const c=await call({...b,cetak:true});assert.equal(c.ok,true,c.error);assert.equal(c.cetak,true);assert.equal(c.rows[0].tandaTangan,png);
+  assert.equal((await call({...b,bulan:13})).ok,false);
+  sql.exec('UPDATE akun_pegawai SET layanan=2');
+  assert.equal((await call({...b,cetak:true})).ok,false);
+  assert.deepEqual((await call(b)).rows,[]);
+});

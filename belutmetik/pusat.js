@@ -30,7 +30,7 @@
   login.querySelector('.pn-nota').textContent='Khusus Super Admin SDN 05 Tekarang.'
   login.querySelector('.pn-merek h2').textContent='Belutmetik'
   login.querySelector('.pn-merek p').textContent='Pusat kendali SDN 05 Tekarang'
-  document.querySelector('#dash .pn-pita span').textContent='Belutmetik · SDN 05 Tekarang'
+  document.querySelector('#dash .pn-pita span').textContent='Ekosistem SDN 05 Tekarang'
   document.title = 'Belutmetik · SDN 05 Tekarang';
   document.querySelector('.pn-judul b').textContent = 'Belutmetik';
   document.querySelector('.pn-judul small').textContent = 'Pusat kendali SDN 05 Tekarang';

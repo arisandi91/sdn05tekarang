@@ -151,5 +151,21 @@ body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,4vw,36px)}
 @media(max-width:480px){.umum-card{padding:16px}#navigasi-pengumuman button{padding:8px;font-size:12px}}
 
 .portal-sosial {border:none;overflow:hidden}
-.portal-aplikasi {grid-column:1 / -1}
-.portal-aplikasi a {display:inline-block;margin:10px 24px 0 0}
+.portal-aplikasi-menu {position:relative;flex-shrink:0}
+.portal-aplikasi-menu[hidden],[data-aplikasi-footer][hidden]{display:none!important}
+.portal-aplikasi-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:5px;padding:8px 9px;font-size:13px;font-weight:600;white-space:nowrap;color:#334155}
+.portal-aplikasi-menu summary::-webkit-details-marker{display:none}
+.portal-aplikasi-menu summary:focus-visible,.portal-aplikasi-daftar a:focus-visible{outline:2px solid var(--warna-utama,#b91c1c);outline-offset:-2px}
+.portal-aplikasi-daftar{position:absolute;right:0;top:100%;width:260px;max-width:calc(100vw - 32px);max-height:60dvh;overflow:auto;background:#fff;color:#334155;border:1px solid #e2e8f0;border-radius:10px;padding:8px;box-shadow:0 6px 20px #0f172a22;z-index:60}
+body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-items:center;min-height:44px;padding:8px 10px;white-space:normal;text-decoration:none;border-radius:6px}
+.portal-aplikasi-daftar a:hover{background:#f8fafc;color:var(--warna-utama,#b91c1c)}
+.portal-aplikasi-kategori{margin:8px 10px 2px;font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b}
+@media(max-width:1099px){
+  body[data-halaman] #main-header nav{display:none}
+  body[data-halaman] #btn-menu-mobile{display:flex}
+  body[data-halaman] #menu-mobile:not(.hidden){display:block;max-height:75dvh;overflow:auto}
+  #menu-mobile .portal-aplikasi-menu summary{min-height:44px;padding:12px 14px}
+  #menu-mobile .portal-aplikasi-daftar{position:static;width:100%;max-width:none;max-height:none;box-shadow:none}
+}
+
+.portal-aplikasi-daftar a{gap:9px}.portal-aplikasi-daftar svg{flex-shrink:0;color:var(--warna-utama,#b91c1c)}

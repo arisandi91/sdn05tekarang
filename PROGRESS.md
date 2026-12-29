@@ -78,3 +78,20 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - PR #15–18 telah merged; baseline main `3720aa3` memiliki tree identik dengan kandidat CI 52152668110 (syntax dan browser/cetak sukses). Delapan Pages berstatus success dengan commit tersebut, semua domain aktif; deployment otomatis produksi dan preview tetap nonaktif. Worker deployment c447be1d-fc36-4267-aced-f4ac4746d2a4 menyalurkan 100% versi 3e0a188d-b2fe-4732-b303-cd7b715d2c33, dengan anotasi rilis PR #15–18. Binding D1/R2 dan Turnstile terdaftar. Titik pemulihan D1 diperoleh; pemeriksaan agregat read-only tanpa perubahan data. Status tagihan aktual belum dapat diperiksa (billing:read ditolak).
 - Temuan lanjutan: perubahan sandi melalui profil sebelumnya belum memeriksa keberlakuan sesi dalam mutasi dan pencabutan sesi terpisah dari penulisan sandi. Kandidat perbaikan memeriksa sesi dan izin saat transaksi, menyimpan sandi, mencatat audit dan mencabut sesi atomik; regresi menguji pencabutan sesi bersamaan serta rollback jika audit gagal. CI kandidat baru wajib sebelum merge. Tidak ada reset sandi, perubahan produksi atau akses dokumen pribadi.
 - UAT akun asli, Turnstile, Google, cetak resmi, impor dokumen nyata, pengisian data sekolah dan maklumat tetap terbuka. Status infrastruktur dan CI sintetis bukan keputusan launching.
+
+## Evaluasi pemilik 29 Desember 2026 — kandidat perbaikan
+- Pulihkan kategori kalender Humas (empat kategori sebelumnya dan opsi kebutuhan sekolah); pertahankan kategori historis ketika menyunting.
+- Portal memindahkan katalog dinamis ke menu Aplikasi desktop/HP; footer satu tautan. Pita internal menjadi Ekosistem SDN 05 Tekarang dan pemilih aplikasi menggunakan nama serta SVG dari katalog pusat.
+- Rapor Pendidikan: berkas resmi yang diuji pemilik memakai judul kolom `No`, bukan `Kode indikator`; parser menerima kedua kontrak. Berkas asli tidak disimpan di Git.
+- BOS: impor RKAS tanpa laporan bulanan; laporan bulanan menyusul dan bulan lama tetap tersedia. Dashboard menampilkan pagu, pencairan, realisasi, sisa, alokasi tahap serta kelengkapan. Nilai yang belum tersedia tidak dianggap nol.
+- Status: kandidat branch; pengujian CI dan deployment belum dinyatakan lulus. Worker memerlukan rilis kompatibel sebelum frontend baru digunakan.
+
+- Buku tamu: filter tahun/bulan/pencarian di server, detail dengan kembali langsung, cetak arsip terbatas Pengelola (maksimal 500 entri), tanda tangan diverifikasi. Pemuatan panel: batalkan permintaan baca yang ditinggalkan, tampilkan pesan timeout/koneksi dan tombol coba lagi; kueri hitung dan daftar digabung dalam batch D1. Pengujian produksi belum dilakukan.
+
+- Konfigurasi kategori/ikon katalog di Belutmetik, migrasi kolom tambahan dengan nilai default otomatis, autentikasi pegawai menggabungkan pembacaan profil aktif dengan sesi. Tes regresi filter/privasi cetak, UI kembali/cetak, menu portal responsif ditambahkan. PR #20 menunggu CI; tidak ada klaim lulus sebelum hasil tersedia.
+
+- CI awal #20 menemukan dua regresi kontrak tes: PDF masih mengharuskan unggah ulang bulan lama, dan tes Transparansi memilih summary pertama (kini menu Aplikasi). Perbaiki ekspektasi untuk perilaku yang diminta dan lingkup selector; jalankan CI kembali.
+
+- Parser kandidat diuji offline dengan matriks dari XLSX Rapor Pendidikan sekolah yang diberikan pemilik: 6/6 indikator utama terbaca; dokumen asli tidak masuk Git. CI d0535e9: 108/108 unit test, build delapan Pages lulus. Regresi browser gagal pada setup stub window.print (Playwright mengevaluasi fungsi sebelum report dibuat); perbaiki setup tanpa melewati uji cetak.
+
+- Audit D1 Insights 24 jam (read-only, tanpa request aplikasi): PRAGMA akun 145 eksekusi, sqlite_master 359, rata-rata masing-masing 0,388 dan 0,146 ms; DDL/trigger berulang antar-isolate. Tambahkan penanda versi skema yang baru disimpan setelah migrasi sukses, termasuk tes binding baru. Ini mengurangi perjalanan D1, belum membuktikan latensi jaringan pengguna/timeout produksi telah hilang.
