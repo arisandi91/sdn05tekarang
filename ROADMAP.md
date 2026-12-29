@@ -23,21 +23,21 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 ## Penerimaan antarmuka sebelum peluncuran
 - [ ] Tinjau pengecualian gaya lokal ketika menguji data representatif, terutama warna tetap, ikon, fokus, status kosong dan aksi yang hanya muncul pada baris berisi data. Jalankan ulang inventaris dan bandingkan gaya terhitung setelah koreksi.
 - [ ] Ulangi pemeriksaan visual dengan akun uji tiap peran pada perangkat nyata. Periksa pula Turnstile, pemuatan Inter, pesan panjang, papan ketik HP serta pratinjau dan cetak resmi Surat. Gunakan matriks di PROGRESS.md sebagai pembanding.
-- [ ] Setelah kuota dan izin rilis dipastikan, periksa urutan publikasi CSS, kerangka dan templat pada delapan Pages. Bandingkan transisi klien lama dan cache CDN pada domain aktif dengan hasil revalidasi HTTP lokal di PROGRESS.md. Surat dan BMD memerlukan CSS portal. Lima aplikasi lainnya menyertakan salinan lokal.
+- [ ] Sesuai kebijakan rilis rutin AGENTS.md, periksa urutan publikasi CSS, kerangka dan templat pada delapan Pages. Bandingkan transisi klien lama dan cache CDN pada domain aktif dengan hasil revalidasi HTTP lokal di PROGRESS.md. Surat dan BMD memerlukan CSS portal. Lima aplikasi lainnya menyertakan salinan lokal.
 - [ ] Verifikasi kedua cakupan tema melalui Belutmetik pada lingkungan penerimaan, termasuk perubahan sementara, pengembalian nilai awal dan pemeriksaan bahwa dokumen cetak tetap identik.
 
 ## 4. Infrastruktur, kuota dan cadangan
 - [ ] Tinjau kompatibilitas Worker aktif dan kandidat rollback; konfigurasi root/build delapan Pages sudah diterapkan.
 - [ ] Terbitkan pembaruan UI secara terkoordinasi; deployment awal delapan Pages telah berhasil. CORS domain resmi telah lulus CI 51983431239.
-- [ ] Periksa kembali kuota menjelang rilis dan verifikasi status biaya. Workers Free dikonfirmasi lewat dasbor pemilik; deployment otomatis nonaktif. Periksa pemakaian aktual, gunakan Direct Upload, jangan menaikkan paket.
+- [ ] Ikuti kebijakan kuota AGENTS.md. Workers Free dikonfirmasi lewat dasbor pemilik; deployment otomatis nonaktif. Gunakan Direct Upload, jangan menaikkan paket.
 - [ ] Pastikan titik pemulihan D1 masih berlaku, inventaris R2 dan dokumen Google asli tersedia sebelum rilis.
 - [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
 
 ## 5. Gerbang rilis
 - [ ] Selesaikan temuan konkret di atas dan catat bukti penerimaan yang masih kurang. Jangan mengulang CI yang sudah lulus pada kode tak berubah.
 - [ ] Jalankan CI final terhadap HEAD yang akan dirilis, tinjau PR dan diff, serta susun urutan migrasi/deployment dan rollback.
-- [ ] Uji produksi terbatas dengan memperhatikan kuota aktual, titik pemulihan dan izin; tanpa perubahan data nyata yang tidak disetujui.
-- [ ] Merge/deploy sesuai persetujuan dan gerbang rilis; validasi semua domain, login/pindah, hak akses dan data. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
+- [ ] Uji produksi terbatas menurut AGENTS.md, dengan titik pemulihan sesuai cakupan risiko; tanpa perubahan data nyata yang tidak disetujui.
+- [ ] Merge/deploy rutin tanpa persetujuan ulang setelah gerbang rilis lulus; validasi komponen terdampak, domain, login/pindah, hak akses dan data sesuai cakupan. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
 
 
 ## 6. Pemeliharaan setelah rilis

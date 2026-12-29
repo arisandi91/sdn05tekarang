@@ -116,3 +116,6 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - PR #24: parser PDF nihil ARKAS menerima tabel kosong yang lengkap dengan pengesahan tanpa baris total; tetap menolak transaksi tanpa total dan dokumen meragukan. Struktur BOS empat menu tidak berubah. Sidebar bersama diganti slate gelap dengan aksen tema dan emas; dashboard membedakan nihil dari belum tersedia. CI diuji ulang.
 
 - Integrasi PR #23 dan #24: pertahankan loader Surat sesuai hash build, kompatibilitas CSS header lama, sidebar slate dan parser BOS nihil. Uji gabungan sebelum merge.
+
+## Kebijakan penyelesaian rilis — 29 Desember 2026
+- Pemilik menegaskan izin berkelanjutan untuk perbaikan rutin SDN 05 Tekarang sampai pengujian, merge main, deployment produksi, dan verifikasi, tanpa permintaan persetujuan ulang. AGENTS.md menjadi acuan tunggal; panduan rilis, keamanan, cadangan, audit, desain, roadmap, Belutmetik dan panduan pengguna diselaraskan. Catatan PR lama tetap bersifat historis. Pengamanan data, biaya, kredensial, branch protection dan kontrol keamanan tidak dihapus. Auto-deploy Cloudflare tetap nonaktif; gunakan Direct Upload terverifikasi. Perubahan dokumentasi ini tidak mengubah runtime dan tidak membutuhkan redeployment tersendiri. Status rilis aplikasi wajib dibuktikan dari metadata Cloudflare, bukan hanya merge/artefak.
