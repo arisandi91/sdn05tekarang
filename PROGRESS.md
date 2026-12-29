@@ -95,3 +95,6 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Parser kandidat diuji offline dengan matriks dari XLSX Rapor Pendidikan sekolah yang diberikan pemilik: 6/6 indikator utama terbaca; dokumen asli tidak masuk Git. CI d0535e9: 108/108 unit test, build delapan Pages lulus. Regresi browser gagal pada setup stub window.print (Playwright mengevaluasi fungsi sebelum report dibuat); perbaiki setup tanpa melewati uji cetak.
 
 - Audit D1 Insights 24 jam (read-only, tanpa request aplikasi): PRAGMA akun 145 eksekusi, sqlite_master 359, rata-rata masing-masing 0,388 dan 0,146 ms; DDL/trigger berulang antar-isolate. Tambahkan penanda versi skema yang baru disimpan setelah migrasi sukses, termasuk tes binding baru. Ini mengurangi perjalanan D1, belum membuktikan latensi jaringan pengguna/timeout produksi telah hilang.
+
+## Evaluasi UI lanjutan 29 Desember — kandidat PR
+- BOS: empat menu (Ringkasan, Unggah ARKAS, Unggah Pembelanjaan, Input Penerimaan Dana); form impor terpisah, pratinjau kartu, validasi asli dan data bulan terdahulu tetap dipertahankan. Mutu: kartu indikator, nilai terlokalisasi dan panel lembar kerja eksplisit. Riwayat laporan memakai tombol aksesibel, bukan disclosure bawaan. Tidak ada perubahan backend atau data produksi dalam tahap ini.

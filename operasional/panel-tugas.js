@@ -57,11 +57,13 @@ function buka(tabel, offset = 0, filter) {
   if(filter)filters.set(tabel,filter);
   const id = ++seq;
   const uiCall=(action,extra={})=>call(action,extra,/(?:_baca|_list|_riwayat|_ringkasan|_media|_tanda_tangan)$/.test(action)?controller.signal:undefined);
-  for (const b of nav.children) b.classList.toggle('on', b.dataset.p === tabel);
+  for (const b of nav.children){const active=b.dataset.p===tabel;b.classList.toggle('on',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
   const area = document.createElement('section');
   main.replaceChildren(area);
-  el(area, 'h1', menu[tabel]);
-  const status = el(area, 'div', 'Memuat…', { role: 'status' });
+  area.className='pn-page';
+  const head=el(area,'div','',{className:'pn-page-heading'});
+  el(head,'h1',menu[tabel]);
+  const status = el(head, 'div', 'Memuat…', { role: 'status',className:'pn-page-status' });
   const ulang = () => {
     if (seq === id) buka(tabel, offset);
   };
