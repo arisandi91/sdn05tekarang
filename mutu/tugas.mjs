@@ -76,7 +76,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
         el(localCard,'h3','Rekomendasi dan lembar kerja internal');
         const toggle=el(localCard,'button','Buka lembar kerja internal',{aksi:'sekunder',type:'button'});
         const local=el(localCard,'div','',{hidden:true,className:'pn-disclosure-body'});
-        toggle.setAttribute('aria-expanded','false');
+        local.id='lembar-kerja-internal';toggle.setAttribute('aria-controls',local.id);toggle.setAttribute('aria-expanded','false');
         toggle.onclick=()=>{local.hidden=!local.hidden;toggle.setAttribute('aria-expanded',String(!local.hidden));toggle.textContent=local.hidden?'Buka lembar kerja internal':'Tutup lembar kerja internal';};
         el(local, 'p', 'Ditampilkan di perangkat ini. Baris contoh dilewati.');
         const sheet = field(local, 'Lembar kerja', 'sheet', internal, internal[1]);

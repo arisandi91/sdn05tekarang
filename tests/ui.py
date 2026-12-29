@@ -10,7 +10,7 @@ from shutil import which
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Error, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument(
@@ -442,7 +442,7 @@ with sync_playwright() as p:
             expect(page.locator("main details,main summary")).to_have_count(0)
             if f.parent.name=="layanan":
                 expect(page.locator(".lp-service-card")).not_to_have_count(0)
-                toggle=page.get_by_role("button",name="Lihat persyaratan dan alur").first
+                toggle=page.locator(".lp-service-card").first.get_by_role("button")
                 toggle.click()
                 expect(toggle).to_have_attribute("aria-expanded","true")
                 expect(page.locator(".lp-service-detail").first).to_be_visible()

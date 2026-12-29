@@ -54,7 +54,8 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
     page.check('[name=konfirmasi]')
     page.get_by_role("button",name="Simpan",exact=True).click()
-    expect(page.locator('.pn-preview')).to_have_count(1)
+    expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
+    expect(page.locator('.pn-preview')).to_be_empty()
     assert saved and saved[0]["rkas"] and saved[0]["bulanan"]==[]
     page.get_by_role("button",name="Unggah Pembelanjaan",exact=True).click()
     expect(page.locator("[name=rkas]")).to_have_count(0)
@@ -68,6 +69,7 @@ with sync_playwright() as p:
     page.check('[name=konfirmasi]')
     page.get_by_role("button",name="Simpan",exact=True).click()
     expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
+    expect(page.locator('.pn-preview')).to_be_empty()
     assert len(saved)==2 and saved[1]["rkas"] is None and len(saved[1]["bulanan"])==1
     page.get_by_role("button",name="Input Penerimaan Dana",exact=True).click()
     expect(page.locator("[name=rkas],[name=bulanan]")).to_have_count(0)

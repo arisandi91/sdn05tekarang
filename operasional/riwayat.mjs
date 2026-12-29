@@ -4,7 +4,7 @@ export function riwayat({ box, el, call, edit, versi, baca, tahun, sumber }) {
   el(section,'h2','Riwayat dan pemulihan publikasi');
   const toggle=el(section,'button','Lihat riwayat',{type:'button',aksi:'sekunder'});
   const panel=el(section,'div','',{hidden:true,className:'pn-disclosure-body'});
-  toggle.setAttribute('aria-expanded','false');
+  panel.id='riwayat-publikasi';toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');
   toggle.onclick = async () => {
     panel.hidden=!panel.hidden;
     toggle.setAttribute('aria-expanded',String(!panel.hidden));

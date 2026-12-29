@@ -13,7 +13,7 @@
   function disclosure(card,title){
     const box=tambah(card,'section');box.className='trans-detail';
     const button=tambah(box,'button',title);button.type='button';button.dataset.aksi='sekunder';button.setAttribute('aria-expanded','false');
-    const panel=tambah(box,'div');panel.className='trans-detail-body';panel.hidden=true;
+    const panel=tambah(box,'div');panel.className='trans-detail-body';panel.id='rincian-'+crypto.randomUUID();panel.hidden=true;button.setAttribute('aria-controls',panel.id);
     button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));button.textContent=panel.hidden?title:'Tutup rincian';};
     return panel;
   }
