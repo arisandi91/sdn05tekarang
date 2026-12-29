@@ -66,7 +66,7 @@ export async function redaksi(db, actor, b, { K, sha, waktu, foto, cetakTandaTan
     const count = db.prepare('SELECT count(*) n FROM ' + t + kondisi).bind(...args);
     if (!edit && scope === 'layanan') return {ok:true,n:(await count.first()).n,rows:[]};
     const offset = Number.isSafeInteger(b.offset) && b.offset > 0 ? b.offset : 0;
-    const limit = cetak ? 20 : 20;
+    const limit = 20;
     const [jumlah, data] = await db.batch([count,db.prepare('SELECT * FROM '+t+kondisi+' ORDER BY '+(t==='slider'?'urutan,id':'urut DESC')+' LIMIT ? OFFSET ?').bind(...args,limit,offset)]);
     const n = jumlah.results[0].n, results = data.results;
     if (cetak) {

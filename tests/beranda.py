@@ -28,7 +28,7 @@ def respond(route):
             assert parse_qs(url.query)["limit"] == ["3"]
             data = [dict(judul="Berita uji", isi="Isi uji", tanggal="2026-01-01")]
         return route.fulfill(
-            json=dict(ok=True, data=data) if action else [],
+            json=dict(ok=True, data=data) if action else [dict(nama='Aplikasi Uji',url='https://contoh.invalid/',kategori='Pembelajaran',ikon='rapor')],
             headers={"Access-Control-Allow-Origin": "*"},
         )
     route.abort()
@@ -52,6 +52,12 @@ with sync_playwright() as pw:
         page.locator("#slide-prev").press("Enter")
         expect(title).to_have_text("Satu")
         expect(page.locator("#wadah-berita-beranda article")).to_contain_text("Berita uji")
+        footer=page.locator("[data-aplikasi-footer]")
+        expect(footer).to_be_visible()
+        footer.click()
+        dropdown=page.locator('[data-aplikasi-menu="desktop"]' if width>=1100 else '[data-aplikasi-menu="mobile"]')
+        expect(dropdown.get_by_text("Aplikasi Uji",exact=True)).to_be_visible()
+        expect(dropdown.locator("a svg")).to_have_count(1)
         assert page.evaluate("document.documentElement.scrollWidth") <= width
         style = page.add_style_tag(content=":root{--warna-utama:#004488;--font-tema:monospace}")
         expect(link).to_have_css("background-color", "rgb(0, 68, 136)")

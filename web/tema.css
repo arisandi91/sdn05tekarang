@@ -167,3 +167,5 @@ body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-ite
   #menu-mobile .portal-aplikasi-menu summary{min-height:44px;padding:12px 14px}
   #menu-mobile .portal-aplikasi-daftar{position:static;width:100%;max-width:none;max-height:none;box-shadow:none}
 }
+
+.portal-aplikasi-daftar a{gap:9px}.portal-aplikasi-daftar svg{flex-shrink:0;color:var(--warna-utama,#b91c1c)}

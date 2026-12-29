@@ -87,3 +87,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Status: kandidat branch; pengujian CI dan deployment belum dinyatakan lulus. Worker memerlukan rilis kompatibel sebelum frontend baru digunakan.
 
 - Buku tamu: filter tahun/bulan/pencarian di server, detail dengan kembali langsung, cetak arsip terbatas Pengelola (maksimal 500 entri), tanda tangan diverifikasi. Pemuatan panel: batalkan permintaan baca yang ditinggalkan, tampilkan pesan timeout/koneksi dan tombol coba lagi; kueri hitung dan daftar digabung dalam batch D1. Pengujian produksi belum dilakukan.
+
+- Konfigurasi kategori/ikon katalog di Belutmetik, migrasi kolom tambahan dengan nilai default otomatis, autentikasi pegawai menggabungkan pembacaan profil aktif dengan sesi. Tes regresi filter/privasi cetak, UI kembali/cetak, menu portal responsif ditambahkan. PR #20 menunggu CI; tidak ada klaim lulus sebelum hasil tersedia.

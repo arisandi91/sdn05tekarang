@@ -159,7 +159,7 @@ function buka(tabel, offset = 0, filter) {
               const tr=el(body,'tr');
               for(const val of [i+1,item.created_at,item.nama,[item.asal,item.jabatan].filter(Boolean).join(' / '),[item.maksud,item.permasalahan,item.temuan,item.saran,item.tindak_lanjut].filter(Boolean).join(' · '),item.keterangan])el(tr,'td',String(val||'—'));
               const td=el(tr,'td');
-              if(/^data:image\/(?:png|jpeg|webp);base64,/.test(item.tandaTangan))el(td,'img','',{src:item.tandaTangan,alt:'Tanda tangan tamu'});
+              if(/^data:image\/(?:png|jpe?g|webp);base64,/.test(item.tandaTangan))el(td,'img','',{src:item.tandaTangan,alt:'Tanda tangan tamu'});
               else td.textContent=item.adaTandaTangan?'Tersimpan, tidak terbaca':'—';
             });
             await Promise.all([...report.querySelectorAll('img')].map(im=>im.decode().catch(()=>{im.replaceWith(document.createTextNode('Tidak terbaca'));})));

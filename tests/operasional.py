@@ -38,6 +38,9 @@ def respond(r):
         b=r.request.post_data_json
         if b["action"]=="operasi_baca" and b.get("tabel")=="berita":
             return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,n=1,rows=[dict(id="uji-konflik",judul="Berita lama",isi="Isi awal",status="Draf",versi="versi-awal")]))
+        if b["action"]=="operasi_baca" and b.get("tabel") in ["buku_tamu","btk","btkp"]:
+            row=dict(id="tamu-uji",nama="Tamu Uji",created_at="2026-12-24",asal="Tekarang",permasalahan="Legalisir",versi="versi-uji")
+            return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,n=1,rows=[row],cetak=bool(b.get("cetak"))))
         if b["action"].endswith("_simpan"):
             saves.append(b)
             if b.get("data",{}).get("id")=="uji-konflik":
@@ -79,6 +82,16 @@ with sync_playwright() as p:
             assert conflicts[-1]["versi"]=="versi-awal"
             assert conflicts[-1]["data"]["judul"]=="Draf judul lokal"
         if app=="layanan":
+            page.get_by_role("button",name="Detail",exact=True).click()
+            expect(page.get_by_text("Detail kunjungan",exact=True)).to_be_visible()
+            page.get_by_role("button",name="Kembali ke buku tamu").click()
+            expect(page.locator("main form")).to_have_count(0)
+            page.fill("main [name=cari]","Legalisir")
+            page.get_by_role("button",name="Terapkan filter").click()
+            expect(page.get_by_role("button",name="Detail",exact=True)).to_be_visible()
+            page.evaluate("window.print=()=>{window.cetakUji=document.querySelector('.pn-cetak-tamu').textContent}")
+            page.get_by_role("button",name="Cetak buku tamu").click()
+            page.wait_for_function("window.cetakUji?.includes('Tamu Uji')")
             page.get_by_text("Rekap SKM",exact=True).click()
             expect(page.locator("main article")).to_contain_text("Belum ada respons")
         if app=="bos":
