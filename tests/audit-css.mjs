@@ -9,7 +9,7 @@ const css = createRequire(realpathSync(cli))('postcss');
 const files = execFileSync('git', ['ls-files', '*.css', '*.html', '*.js', '*.mjs'], { encoding: 'utf8' })
   .trim()
   .split('\n')
-  .filter((f) => /^(web|belutmetik|bmd|surat|esurat|operasional|humas|mutu|bos|layanan)\//.test(f));
+  .filter((f) => /^(web|belutmetik|bmd|surat|operasional|humas|mutu|bos|layanan)\//.test(f));
 const stats = {};
 const count = (s, re) => [...s.matchAll(re)].length;
 for (const file of files) {

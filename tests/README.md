@@ -9,7 +9,7 @@ node --test tests/*.test.mjs
 
 Pemeriksaan sintaks mencakup berkas JS serta skrip klasik inline di direktori aplikasi. Tes memakai data tiruan dan tidak membutuhkan akun, D1, atau jaringan. Uji BMD menjalankan fungsi sinkron asli dengan pengganti DOM dan API. Jika fungsi dipindahkan, sesuaikan batas ekstraksi di sinkron.test.mjs.
 
-Untuk build CSS lihat [panduan portal](../web/BUILD-CSS.md). Untuk uji Chromium opsional jalankan `python3 tests/beranda.py` dengan Playwright Python dan Chromium sistem. Semua permintaan halaman dicegat. Aset CDN eksternal tidak dimuat sehingga hasilnya tidak memvalidasi tampilan lengkap produksi.
+Untuk build CSS lihat [panduan portal](../web/BUILD-CSS.md). Untuk uji Chromium opsional jalankan `python3 tests/beranda.py /path/to/tailwind-portal.css` dengan Playwright Python dan Chromium sistem. Semua permintaan halaman dicegat. CSS portal hasil kompilasi harus diberikan sebagai argumen. Aset CDN eksternal tidak dimuat; pengujian lokal bukan bukti penerimaan produksi.
 
 ## Surat dan BMD
 
@@ -43,8 +43,8 @@ Gunakan Bash, Node.js 22, Tailwind CLI 3.4.17 di PATH, Chromium, Playwright Pyth
 
 ```sh
 alat=$(mktemp -d)
-npm install --prefix "$alat" --ignore-scripts tailwindcss@3.4.17 jszip@3.10.1
-PATH="$alat/node_modules/.bin:$PATH" bash tests/semua.sh "$alat/node_modules/jszip/dist/jszip.min.js"
+npm install --prefix "$alat" --ignore-scripts tailwindcss@3.4.17 jszip@3.10.1 pdfjs-dist@6.5.438
+PATH="$alat/node_modules/.bin:$PATH" bash tests/semua.sh "$alat/node_modules/jszip/dist/jszip.min.js" "$alat/node_modules/pdfjs-dist/build"
 ```
 
 Skrip melanjutkan pemeriksaan lain bila satu langkah gagal dan keluar dengan kode 1 jika ada kegagalan. Hasil build CSS berada di direktori sementara. Integrasi Google Docs, login nyata, dan kuota Worker tidak diperiksa oleh skrip ini.
@@ -55,4 +55,4 @@ Tes Node `simpan-bmd.test.mjs` menjalankan fungsi penyimpanan BMD dengan API tir
 
 ## Kalender dan pengumuman
 
-Jalankan `python3 -B tests/kalender.py` untuk simulasi ponsel di UTC dan UTC+14. Tes memakai waktu tetap 1 Januari 2027 pukul 00.15 WIB, memutus permintaan kalender pertama dan memeriksa pemulihan manual, agenda lintas tahun, bulan kosong serta navigasi pengumuman. Pengujian Node juga memeriksa cache saat tengah malam WIB.
+Jalankan `python3 -B tests/kalender.py /path/to/tailwind-portal.css` untuk simulasi ponsel di UTC dan UTC+14. Tes memakai waktu tetap 1 Januari 2027 pukul 00.15 WIB, memutus permintaan kalender pertama dan memeriksa pemulihan manual, agenda lintas tahun, bulan kosong serta navigasi pengumuman. Pengujian Node juga memeriksa cache saat tengah malam WIB.

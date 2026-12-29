@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+test('sumber rilis Surat dan discovery portal tunggal tanpa salinan usang',()=>{
+ const files=execFileSync('git',['ls-files'],{encoding:'utf8'}).trim().split('\n');
+ assert.ok(!files.some(p=>p.startsWith('esurat/')));
+ assert.ok(!files.includes('.well-known/ard.json'));
+ for(const p of ['surat/index.html','surat/api.js','surat/aplikasi.js','surat/tailwind.config.cjs','surat/tailwind.input.css','web/.well-known/ard.json'])assert.ok(existsSync(p),p);
+ const build=readFileSync('operasional/build-rilis.sh','utf8');
+ assert.match(build,/for app in web surat bmd; do/);
+ assert.doesNotMatch(build,/\besurat\//);
+ assert.ok(Array.isArray(JSON.parse(readFileSync('web/.well-known/ard.json','utf8')).entries));
+});

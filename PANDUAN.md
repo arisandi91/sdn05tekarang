@@ -31,16 +31,16 @@ Jika tampilan rusak setelah rilis, catat commit dan aplikasi terdampak. Di Cloud
 
 Rollback Pages tidak memulihkan database atau Worker. Untuk Worker, periksa versi aktif, binding, perubahan skema dan kompatibilitas data bersama pemilik sebelum memilih versi yang diketahui baik. Jangan menimpa D1 atau R2 untuk memperbaiki tampilan. Pastikan kuota Worker tersedia sebelum uji aplikasi produksi.
 
-## Rancangan akses baru (belum aktif)
-Belutmetik target domain belutmetik.sdn05tekarang.sch.id hanya untuk Super Admin. Akun dan Hak Akses akan memberikan Tidak Ada/Pemantau/Pengelola pada Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu. Kepala sekolah masuk menggunakan akun pegawai sendiri dan pindah antar aplikasi berizin; Belutmetik tidak tersedia. Super Admin dapat pindah ke semua aplikasi dan kembali melalui verifikasi ulang tanpa akun tambahan. Gunakan prosedur aktif saat ini sampai migrasi terverifikasi; jangan mengubah akun atau sandi nyata tanpa izin. Smoke GET domain dan verifikasi metadata rilis rutin diizinkan menurut AGENTS.md.
+## Akses aplikasi mandiri
+Belutmetik pada domain belutmetik.sdn05tekarang.sch.id hanya untuk Super Admin. Akun dan Hak Akses memberikan Tidak Ada/Pemantau/Pengelola pada Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu. Kepala sekolah masuk menggunakan akun pegawai sendiri dan pindah antar aplikasi berizin; Belutmetik tidak tersedia. Super Admin dapat pindah ke semua aplikasi dan kembali melalui verifikasi ulang tanpa akun tambahan. Gunakan prosedur aktif sesuai izin; jangan mengubah akun atau sandi nyata tanpa izin. Smoke GET domain dan verifikasi metadata rilis rutin diizinkan menurut AGENTS.md.
 
-## Uji penerimaan PR #9 sebelum peluncuran
+## Penerimaan fungsi dan penggunaan
 
-Panduan ini berlaku untuk versi uji. Domain baru belum dinyatakan aktif. Jangan membuka aplikasi produksi untuk mengikuti langkah uji lokal.
+Domain aplikasi sudah diterbitkan. Pengujian sintetis wajib di lingkungan lokal; penggunaan akun dan dokumen sekolah nyata mengikuti kewenangan. Status UAT yang belum selesai ada di ROADMAP.md.
 
 ### Akses dan perpindahan
 
-- Belutmetik hanya untuk Super Admin. Pada versi mandiri yang ditargetkan, masukkan kata sandi Super Admin dan verifikasi Turnstile saja. Identitas Super Admin ditampilkan otomatis saat pindah aplikasi dan kembali; tidak perlu mengetik username atau kode autentikator. Administrator tidak memerlukan akun pegawai kedua.
+- Belutmetik hanya untuk Super Admin. Pada aplikasi mandiri, masukkan kata sandi Super Admin dan verifikasi Turnstile saja. Identitas Super Admin ditampilkan otomatis saat pindah aplikasi dan kembali; tidak perlu mengetik username atau kode autentikator. Administrator tidak memerlukan akun pegawai kedua.
 - Di menu akun dan hak akses, atur setiap aplikasi sendiri. **Tidak Ada** menutup akses. **Pemantau** memberikan laporan baca saja. **Pengelola** mengizinkan perubahan sesuai tugas. Hak kepala sekolah mengikuti akun pribadi.
 - Tunggu penyimpanan selesai sebelum memilih **Pindah Aplikasi**. Kode berlaku lima menit. Super Admin menjalani verifikasi ulang melalui Belutmetik. Jika waktu habis, masuk kembali. Jangan membagikan URL perpindahan.
 - Menu **Keamanan dan Sesi** menghitung sesi yang belum kedaluwarsa. Pilihan cabut seluruh sesi pegawai berlaku untuk semua perangkat milik akun tersebut. Pencabutan dicatat di log.
@@ -54,20 +54,20 @@ Di Pelayanan Publik, bedakan rekap survei lama dari **IKM per semester**. Survei
 
 ### BOS, Mutu dan Transparansi
 
-1. Di BOS, pilih tahun dan sumber dana. Catat tanggal, tahap dan nominal penerimaan nyata. Formulir penerimaan menyimpan secara privat. Periksa seluruh pencairan sebelum menerbitkan ringkasan.
-2. Pilih **Impor PDF** dan unggah RKAS per Tahap beserta Buku Pembantu Rincian Objek Belanja bulanan yang utuh. Sertakan kembali bulan yang pernah dilaporkan. Periksa pagu, cakupan, bulan nihil dan penerimaan. Bila pembacaan gagal, pertahankan laporan sebelumnya dan periksa format. Jangan mengubah dokumen resmi agar lolos validasi.
+1. Di BOS, pilih tahun dan sumber dana. Melalui **Input Penerimaan Dana**, catat tanggal, tahap dan nominal penerimaan nyata. Formulir penerimaan menyimpan secara privat. Periksa seluruh pencairan sebelum menerbitkan ringkasan.
+2. Pilih **Unggah ARKAS** untuk menyimpan RKAS per Tahap (PDF utuh), kemudian **Unggah Pembelanjaan** untuk Buku Pembantu Rincian Objek Belanja bulanan (PDF utuh). Dokumen bulan lama tetap tersedia; tidak perlu mengunggah ulang semuanya. Bulan nihil dengan tabel kosong dan pengesahan lengkap dicatat Rp0, bukan bulan belum tersedia. Periksa pagu, cakupan, bulan nihil dan penerimaan. Bila pembacaan gagal, pertahankan laporan sebelumnya dan periksa format. Jangan mengubah dokumen resmi agar lolos validasi.
 3. Di Mutu, pilih tahun dan XLSX. Cocokkan judul, identitas sekolah dan indikator. Periksa perubahan instrumen sebelum membandingkan skor. Rekomendasi dan lembar kerja dapat dicari lokal. Publikasi terbatas pada enam kode indikator yang diizinkan.
 4. Centang pilihan terbit hanya setelah memeriksa pratinjau. Untuk membatalkan publikasi yang keliru, buka riwayat pada Ringkasan BOS atau Rapor Pendidikan. Pilih versi yang pernah terbit dan konfirmasikan. Data kerja terbaru tetap tersimpan, sehingga harus diperiksa kembali sebelum penerbitan berikutnya.
 
 ## Reproduksi lokal bagi pengembang
 
-Gunakan Node 22 terbaru dengan SQLite, Tailwind CSS 3.4.17, Python dengan Playwright, Chromium, openpyxl dan ReportLab. Siapkan JSZip 3.10.1, pdfjs-dist 5.4.624 dan esbuild 0.25.12 di luar direktori publik. Ganti variabel berikut dengan lokasi dependensi lokal. Perintah hanya membangun dan menguji berkas lokal.
+Gunakan Node 22 terbaru dengan SQLite, Tailwind CSS 3.4.17, Python dengan Playwright, Chromium, openpyxl dan ReportLab. Siapkan JSZip 3.10.1, pdfjs-dist 6.5.438 di luar direktori publik. Ganti variabel berikut dengan lokasi dependensi lokal. Perintah hanya membangun dan menguji berkas lokal.
 
 ```sh
 node belutmetik/bangun.mjs
 node operasional/bangun.mjs "$JSZIP_MIN_JS" "$PDFJS_BUILD"
-esbuild worker/worker.js --bundle --platform=browser --format=esm --outfile=dist/worker.mjs
+node worker/paket-rilis.mjs
 bash tests/semua.sh "$JSZIP_MIN_JS" "$PDFJS_BUILD"
 ```
 
-`JSZIP_MIN_JS` menunjuk ke jszip.min.js dan `PDFJS_BUILD` ke direktori build milik pdfjs-dist. Tanpa argumen kedua, pengujian PDF browser dilewati. Gunakan kedua argumen untuk uji lengkap. Keluaran aplikasi ada di dist per direktori. Worker memakai modul lintas direktori sehingga berkas worker.js saja tidak cukup. Jangan sajikan seluruh dist sebagai situs tunggal. Pertahankan sumber Surat di surat/ dan sinkronkan isi ke esurat/ selama kompatibilitas Pages diperlukan.
+`JSZIP_MIN_JS` menunjuk ke jszip.min.js dan `PDFJS_BUILD` ke direktori build milik pdfjs-dist. Tanpa argumen kedua, pengujian PDF browser dilewati. Gunakan kedua argumen untuk uji lengkap. Keluaran aplikasi ada di dist per direktori. Worker memakai modul lintas direktori sehingga berkas worker.js saja tidak cukup. Jangan sajikan seluruh dist sebagai situs tunggal. Sumber Surat hanya surat/; identifier sesi/API esurat tetap kompatibel.
