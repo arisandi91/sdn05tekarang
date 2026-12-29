@@ -1,5 +1,11 @@
 # Progres pengembangan SDN 05 Tekarang
 
+## 29 Desember 2026 — Regresi header Kelola Surat
+
+- Temuan pengguna: ikon pemilih aplikasi membesar, header tidak lagi ringkas. PR #21 mengubah `details/summary` menjadi tombol, tetapi `surat/api.js` masih mengambil `panel.js?v=33` dari portal. Build sebelumnya hanya menulis ulang tag script HTML; cache dapat memasangkan markup lama dengan CSS baru.
+- Perbaikan kandidat: `operasional/build-rilis.sh` mengikat loader dinamis dan URL `api.js` Surat ke hash aset pusat; CSS pusat tetap kompatibel dengan `summary` lama. Sumber desain tetap `web/panel-ui.css`, tidak ada penambahan CSS khusus Surat. `tests/ui.py` menguji tinggi pemilih 44 px, ikon 18 px, URL lokal versi sama, serta markup lama.
+- Pemeriksaan transformasi statis lulus; CI browser dan penerbitan belum diverifikasi. Tidak menyentuh Worker, D1, template Drive, atau nomor surat.
+
 Pembaruan: 28 Desember 2026 (WIB).
 
 ## Status
@@ -108,3 +114,5 @@ Pada 27 Desember 2026 pukul 08.50–08.53 WIB, deployment produksi Website, Belu
 - Pengujian geometris menemukan harness Beranda/Kalender tidak memuat Tailwind hasil build (body margin 8px, logo tanpa batas dan grid kalender tidak aktif). Gunakan CSS kompilasi yang sama dengan tes Transparansi, tanpa melonggarkan batas tinggi dan overflow. Tambahkan penataan flex/min-width untuk profil serta minimum tinggi sel kalender 52px desktop.
 
 - PR #24: parser PDF nihil ARKAS menerima tabel kosong yang lengkap dengan pengesahan tanpa baris total; tetap menolak transaksi tanpa total dan dokumen meragukan. Struktur BOS empat menu tidak berubah. Sidebar bersama diganti slate gelap dengan aksen tema dan emas; dashboard membedakan nihil dari belum tersedia. CI diuji ulang.
+
+- Integrasi PR #23 dan #24: pertahankan loader Surat sesuai hash build, kompatibilitas CSS header lama, sidebar slate dan parser BOS nihil. Uji gabungan sebelum merge.
