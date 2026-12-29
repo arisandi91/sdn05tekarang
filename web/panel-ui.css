@@ -240,11 +240,13 @@
   .pn-pindah[hidden] {
     display: none !important;
   }
-  .pn-pindah .pn-pindah-toggle {
+  .pn-pindah > :is(.pn-pindah-toggle, summary) {
     gap: 6px;
     list-style: none;
   }
-  .pn-pindah .pn-pindah-toggle svg {
+  /* Kompatibilitas panel.js lama selama cache/rilis lintas origin berganti. */
+  .pn-pindah > summary::-webkit-details-marker { display:none; }
+  .pn-pindah > :is(.pn-pindah-toggle, summary) svg {
     width: 18px;
     height: 18px;
   }
@@ -648,7 +650,7 @@
     color: var(--panel-muted);
   }
   .pn-profil .pn-tombol,
-  .pn-atas :is(.pn-ikon, .pn-tombol, .pn-pindah > .pn-pindah-toggle, .pn-profil-btn) {
+  .pn-atas :is(.pn-ikon, .pn-tombol, .pn-pindah > :is(.pn-pindah-toggle, summary), .pn-profil-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -670,7 +672,7 @@
     font-size: 20px;
   }
   .pn-atas
-    :is(.pn-ikon, .pn-tombol, .pn-pindah > .pn-pindah-toggle, .pn-profil-btn):hover {
+    :is(.pn-ikon, .pn-tombol, .pn-pindah > :is(.pn-pindah-toggle, summary), .pn-profil-btn):hover {
     background: var(--warna-lembut);
     color: var(--warna-gelap);
   }
@@ -1054,7 +1056,7 @@
     }
 
     .pn-atas .pn-tombol,
-    .pn-atas .pn-pindah > .pn-pindah-toggle {
+    .pn-atas .pn-pindah > :is(.pn-pindah-toggle, summary) {
       padding: 0 8px;
       font-size: 12px;
     }
@@ -1468,7 +1470,7 @@
   .pn-admin .pn-isi .pn-empty h2{margin:0 0 8px}
   .pn-disclosure-body{margin-top:12px}
   .pn-disclosure-body[hidden],.pn-pindah-menu[hidden],.layanan-publik [hidden]{display:none!important}
-  .pn-atas .pn-pindah-toggle[aria-expanded=true]{color:var(--warna-gelap);background:var(--warna-lembut)}
+  .pn-atas :is(.pn-pindah-toggle[aria-expanded=true], .pn-pindah[open] > summary){color:var(--warna-gelap);background:var(--warna-lembut)}
   .pn-atas .pn-pindah-menu{width:260px;max-width:calc(100vw - 24px);min-width:0;padding:8px}
   .pn-atas .pn-pindah-menu a{font-weight:600;border-radius:8px}
   .pn-sisi{border-right-width:1px;border-right-color:var(--panel-garis)}
