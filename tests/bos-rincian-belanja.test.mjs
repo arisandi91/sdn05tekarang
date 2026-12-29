@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {identitasBelanja,validasiBelanja,rekapBelanja} from '../bos/validasi-rincian-belanja.mjs';
+import {identitasBelanja,validasiBelanja,rekapBelanja,gabungRekap} from '../bos/validasi-rincian-belanja.mjs';
 const ident={npsn:'00000001',namaSekolah:'SD Sintetis',tahun:2026,sumber:'Dana sintetis'};
 const row=(realisasi,jumlah)=>({tanggal:'12-03-2026',noBku:'BNU01',uraian:'Barang contoh',realisasi,jumlah,sisa:1000-jumlah});
 const fixture=()=>({...ident,bulan:3,anggaran:1000,konfirmasiSumber:true,halamanLengkap:true,tabelValid:true,totalTercetak:350,baris:[row(100,350),row(100,100),row(150,250)]});
@@ -21,4 +21,17 @@ test('zero-spending and missing months are distinct',()=>{
 });
 test('rejects incomplete, unconfirmed and inconsistent documents',()=>{
  for(const patch of [{halamanLengkap:false},{tabelValid:false},{konfirmasiSumber:false},{totalTercetak:349},{baris:[row(100,100),row(100,100)]},{baris:[row(100,200)],totalTercetak:100},{baris:[{...row(100,100),tanggal:'31-02-2026'}],totalTercetak:100},{baris:[{...row(100,100),sisa:901}],totalTercetak:100}])assert.throws(()=>validasiBelanja({...fixture(),...patch},ident));
+});
+
+test('RKAS awal dan impor bulan bertahap mempertahankan laporan yang telah ada',()=>{
+ const kosong=gabungRekap(rekapBelanja([],ident));
+ assert.equal(kosong.realisasi,null);
+ const maret=gabungRekap(rekapBelanja([fixture()],ident),kosong.bulan);
+ assert.equal(maret.realisasi,350);
+ const nihil={...fixture(),bulan:1,baris:[],totalTercetak:null};
+ const tambah=gabungRekap(rekapBelanja([nihil],ident),maret.bulan);
+ assert.equal(tambah.bulan[0].realisasi,0);
+ assert.equal(tambah.bulan[2].realisasi,350);
+ assert.equal(tambah.realisasi,350);
+ assert.equal(gabungRekap(rekapBelanja([],ident),tambah.bulan).realisasi,350);
 });

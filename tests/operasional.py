@@ -18,7 +18,7 @@ def fixture(tahun):
     ws["A6"]="Privat"
     ws["J5"]="Diperbarui tanggal 1 Juni"
     wb["2.2 REKOM. PRIORITAS"].append(["[CONTOH] Dilewati"])
-    ws.append(["Kode","Indikator","Capaian","Skor","","Perubahan","Skor"])
+    ws.append(["No","Indikator\n","Capaian",f"Skor Rapor {tahun}","Definisi Capaian",f"Perubahan Skor dari Tahun {int(tahun)-1}",f"Skor Rapor {int(tahun)-1}"])
     ws.append(["A.1","Literasi","Baik","82,5%","","Naik","76%"])
     ws.append(["A.2","[CONTOH]","Baik","99%"])
     ws.append(["A.1.skor","Privat"])

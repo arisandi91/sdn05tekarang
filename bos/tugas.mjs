@@ -14,15 +14,29 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     const { versi, ringkasan: r } = await call('laporan_baca', { tahun, sumber });
     if (id !== seq) return;
     status.textContent = versi ? 'Versi tersimpan: ' + versi : 'Belum ada laporan.';
-    el(box, 'h2', 'Penerimaan aktual · ' + uang(r?.penerimaan?.total));
+    if(tabel!=='ringkas') el(box, 'h2', 'Penerimaan aktual · ' + uang(r?.penerimaan?.total));
     if (tabel === 'impor' && edit)
       return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca });
     if (tabel === 'ringkas') {
       riwayat({ box, el, call, edit, versi, baca, tahun, sumber });
-      el(box, 'p', 'Pagu RKAS per Tahap — ' + uang(r?.pagu));
-      el(box, 'p', 'Realisasi Buku Pembantu Rincian Objek Belanja — ' + uang(r?.realisasi));
-      el(box, 'p', 'Sisa anggaran — ' + uang(r?.sisa));
-      for (const x of r?.bulan || []) el(box, 'p', 'Bulan ' + x.bulan + ' — ' + uang(x.realisasi));
+      const grid=el(box,'div','',{className:'pusat-metrik'});
+      for(const [label,value] of [['Pagu RKAS',r?.pagu],['Penerimaan aktual',r?.penerimaan?.total],['Realisasi belanja',r?.realisasi],['Sisa anggaran',r?.sisa]]){
+        const card=el(grid,'article','',{className:'pusat-metrik-kartu'});
+        el(card,'span',label);el(card,'strong',uang(value));
+      }
+      const tahap=el(box,'article');el(tahap,'h2','Alokasi anggaran per tahap');
+      for(const [label,value] of [['Tahap I',r?.tahap?.tahap1],['Tahap II',r?.tahap?.tahap2]])el(tahap,'p',label+' — '+uang(value));
+      if(r?.revisi)el(tahap,'p','RKAS '+r.revisi.jenis+' · '+r.revisi.tanggal);
+      if(r?.pagu>0&&r?.realisasi!=null){
+        const p=el(box,'article');el(p,'h2','Realisasi terhadap pagu');
+        el(p,'progress','',{value:r.realisasi,max:r.pagu});
+        el(p,'p',(100*r.realisasi/r.pagu).toLocaleString('id-ID',{maximumFractionDigits:1})+'% dari pagu');
+      }
+      const months=Array.from({length:12},(_,i)=>r?.bulan?.find(x=>x.bulan===i+1)||{bulan:i+1,realisasi:null});
+      el(box,'h2','Kelengkapan laporan bulanan');
+      el(box,'p',months.filter(x=>x.realisasi!=null).length+' dari 12 bulan tersedia. Bulan nihil berbeda dari belum tersedia.');
+      const monthGrid=el(box,'div','',{className:'pn-bos-bulan'});
+      for(const x of months){const card=el(monthGrid,'article');el(card,'span',new Date(Date.UTC(2026,x.bulan-1,1)).toLocaleDateString('id-ID',{month:'short',timeZone:'UTC'}));el(card,'strong',uang(x.realisasi));}
       return;
     }
     if (!edit) {

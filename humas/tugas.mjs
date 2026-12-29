@@ -6,6 +6,11 @@ export const menu = {
   kalender: 'Kalender',
   slider: 'Tayangan Foto',
 };
+export const kategoriKalender = Object.freeze([
+  'Ulangan / Asesmen', 'Libur Nasional', 'Libur / Cuti', 'Kegiatan Sekolah',
+  'Cuti Bersama', 'Libur Sekolah', 'Hari Efektif Sekolah', 'Pembagian Rapor',
+  'Rapat dan Pertemuan', 'Peringatan Hari Besar', 'Lainnya',
+]);
 export function render({ f, field, row, tabel }) {
   const kolom = {
     berita: 'judul isi kategori penulis tanggal status foto',
@@ -16,6 +21,7 @@ export function render({ f, field, row, tabel }) {
   const tipe = {
     isi: 'textarea',
     keterangan: 'textarea',
+    ...(tabel === 'kalender' ? { kategori: [...kategoriKalender, ...(row.kategori && !kategoriKalender.includes(row.kategori) ? [row.kategori] : [])] } : {}),
     tanggal: tabel === 'berita' ? 'text' : 'date',
     tanggal_mulai: 'date',
     tanggal_selesai: 'date',
@@ -34,7 +40,7 @@ export function render({ f, field, row, tabel }) {
         k[0].toUpperCase() + k.slice(1).replaceAll('_', ' '),
         k,
         tipe[k],
-        row[k] ?? { urutan: 1, status: 'Draf', sifat: 'Biasa' }[k],
+        row[k] ?? { urutan: 1, status: 'Draf', sifat: 'Biasa', ...(tabel === 'kalender' ? {kategori:'Ulangan / Asesmen'} : {}) }[k],
       ),
     );
 }

@@ -112,7 +112,7 @@
     const atas = kepala(ikon, namaTugas||'Kelola BMD', namaTugas?'SDN 05 Tekarang':'SDN 05 Tekarang · Barang Milik Daerah', [keluar]);
     atas.querySelector('.pn-judul').append(document.getElementById('sync'));
     document.querySelector('.pita')?.remove();
-    document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>'+(namaTugas||'Sistem Pengelolaan Barang Milik Daerah')+' · SDN 05 Tekarang</span>'), atas, badan);
+    document.querySelector('header').replaceWith(buat('div', 'pn-pita', '<span>Ekosistem SDN 05 Tekarang</span>'), atas, badan);
   } else if (dash) {
     const login = document.getElementById('login');
     const form = buat('div', 'pn-form');
@@ -129,7 +129,7 @@
     isi.append(...dash.querySelectorAll(':scope > .panel-tab'));
     badan.append(isi);
     dash.querySelectorAll(':scope > h1, :scope > p, :scope > .kop-sekolah').forEach(x => x.remove());
-    dash.prepend(buat('div', 'pn-pita', '<span>Sistem Pengelolaan Website Sekolah · SDN 05 Tekarang</span>'),
+    dash.prepend(buat('div', 'pn-pita', '<span>Ekosistem SDN 05 Tekarang</span>'),
       kepala(ikon, 'Panel Pengelola SDN 05 Tekarang', 'Berita, Pengumuman, Kalender &amp; Layanan', [keluar]), badan);
   } else {
     document.body.classList.add('pn-admin');
@@ -151,7 +151,7 @@
     kunciBtn.textContent = 'Keluar';
     const pita = header.previousElementSibling;
     header.replaceWith(kepala(ikon, 'Kelola Surat', 'Tata Naskah Dinas, Agenda Surat &amp; Arsip Digital', [segar, kunciBtn]));
-    pita.replaceWith(buat('div', 'pn-pita', '<span>Sistem Administrasi Persuratan &amp; Arsip Digital · SDN 05 Tekarang</span><span>Permendagri 83/2022 (400.3.5)</span>'));
+    pita.replaceWith(buat('div', 'pn-pita', '<span>Ekosistem SDN 05 Tekarang</span><span>Permendagri 83/2022 (400.3.5)</span>'));
     main.before(badan);
     main.classList.add('pn-isi');
     badan.append(main);
@@ -196,7 +196,7 @@
   usernameForm.onsubmit=async e=>{e.preventDefault();const btn=usernameForm.querySelector('button'),msg=usernameForm.querySelector('.pn-msg');btn.disabled=true;try{await apiProfil('akun_username',{username:usernameForm.elements.username.value});await muatProfil();msg.textContent='Nama pengguna tersimpan.';}catch(x){msg.textContent=x.message;}finally{btn.disabled=false;}};
   const setFoto=(node,url)=>{node.innerHTML=svgUser;if(!url||!/^https:\/\//.test(url))return;const img=document.createElement('img');img.src=url;img.alt='';img.onerror=()=>{node.innerHTML=svgUser;};node.replaceChildren(img);};
   async function muatProfil(data){const j=data||await apiProfil('akun_profil'),x=j.profil;dialog.querySelector('.pn-nama').textContent=x.nama;dialog.querySelector('.pn-jabatan').textContent=x.jabatan;dialog.querySelector('.pn-identitas').textContent=[x.login,x.username?'@'+x.username:''].filter(Boolean).join(' · ');usernameForm.hidden=!x.pribadi;sandiForm.hidden=!!x.superAdmin&&scope!=='admin';
-    {const badge=document.getElementById('pn-peran-aktif')||buat('span','pn-peran-menu');badge.id='pn-peran-aktif';badge.textContent=x.superAdmin?'Super Admin':x.izin===2?'Pemantau':'Pengelola';akunMenu.prepend(badge);}const min=x.pribadi?6:8;sandiForm.elements.password_baru.minLength=min;sandiForm.elements.konfirmasi.minLength=min;dialog.querySelector('.pn-min-sandi').textContent='Minimal '+min+' karakter. Setelah diubah, masuk kembali dengan kata sandi baru.';usernameForm.elements.username.value=x.username||'';const apps=x.aplikasi||[],menu=pindah.querySelector('.pn-pindah-menu');menu.replaceChildren();for(const app of apps){if(app.kode===scope)continue;const link=buat('a','');link.textContent=app.nama;link.href=app.url;link.onclick=async ev=>{ev.preventDefault();if(pindah.dataset.busy)return;pindah.dataset.busy='1';try{if(window.siapGantiSandi)await window.siapGantiSandi();const r=await apiProfil('akun_pindah',{tujuan:app.kode});sessionStorage.removeItem(sessionKey);const u=new URL(r.verifikasi||app.url);u.hash=(r.verifikasi?'verifikasi=':'pindah=')+r.kode;location.replace(u.href);}catch(e){alert(e.message);delete pindah.dataset.busy;}};menu.append(link);}pindah.hidden=apps.length<2||!menu.children.length;dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
+    {const badge=document.getElementById('pn-peran-aktif')||buat('span','pn-peran-menu');badge.id='pn-peran-aktif';badge.textContent=x.superAdmin?'Super Admin':x.izin===2?'Pemantau':'Pengelola';akunMenu.prepend(badge);}const min=x.pribadi?6:8;sandiForm.elements.password_baru.minLength=min;sandiForm.elements.konfirmasi.minLength=min;dialog.querySelector('.pn-min-sandi').textContent='Minimal '+min+' karakter. Setelah diubah, masuk kembali dengan kata sandi baru.';usernameForm.elements.username.value=x.username||'';const apps=x.aplikasi||[],menu=pindah.querySelector('.pn-pindah-menu');menu.replaceChildren();for(const app of apps){if(app.kode===scope)continue;const link=buat('a','');const info={admin:['Belutmetik','atur'],surat:['Kelola Surat','dokumen'],bmd:['Kelola BMD','barang'],bos:['Kelola BOS','keuangan'],humas:['Kelola Humas','pengumuman'],mutu:['Kelola Mutu','rapor'],layanan:['Pelayanan Publik','tamu']}[app.kode];link.textContent=info?.[0]||app.nama;link.href=app.url;pasangIkonMenu(link,app.ikon&&Object.hasOwn(ikonMenu,app.ikon)?app.ikon:info?.[1]||'aplikasi');link.onclick=async ev=>{ev.preventDefault();if(pindah.dataset.busy)return;pindah.dataset.busy='1';try{if(window.siapGantiSandi)await window.siapGantiSandi();const r=await apiProfil('akun_pindah',{tujuan:app.kode});sessionStorage.removeItem(sessionKey);const u=new URL(r.verifikasi||app.url);u.hash=(r.verifikasi?'verifikasi=':'pindah=')+r.kode;location.replace(u.href);}catch(e){alert(e.message);delete pindah.dataset.busy;}};menu.append(link);}pindah.hidden=apps.length<2||!menu.children.length;dialog.querySelector('.pn-peran').textContent=x.peran.join(' · ');setFoto(dialog.querySelector('.pn-avatar'),x.foto);setFoto(profileButton,x.foto);}
   profileButton.onclick=()=>{if(!akunMenu.hidden){tutupMenuAkun();return;}pindah.open=false;akunMenu.hidden=false;profileButton.setAttribute('aria-expanded','true');};
   profilItem.onclick=()=>{tutupMenuAkun();dialog.showModal();const token=sessionStorage.getItem(sessionKey);if(token!==profilTerakhir||!profilTerakhir){muatProfil().catch(e=>{dialog.querySelector('.pn-nama').textContent=e.message;});}};
   dialog.querySelector('.pn-tutup-profil').onclick=()=>dialog.close();

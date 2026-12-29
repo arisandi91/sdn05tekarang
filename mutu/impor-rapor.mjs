@@ -18,7 +18,7 @@ export function imporRapor(sheets,{tahun,namaSekolah,konfirmasiIdentitas=false}=
  if(!norm(judul).includes(norm(namaSekolah))||!new RegExp('\\b'+tahun+'\\b').test(judul))throw Error('Identitas atau tahun laporan tidak cocok.');
  if(!konfirmasiIdentitas)throw Error('Konfirmasi identitas laporan terlebih dahulu.');
  const h=rows[6]||[];
- if(!/kode/i.test(teks(h[0]))||!/indikator/i.test(teks(h[1]))||!/capaian/i.test(teks(h[2]))||!/skor/i.test(teks(h[3]))||!/perubahan/i.test(teks(h[5]))||!/skor/i.test(teks(h[6])))throw Error('Header laporan berbeda dari kontrak 2026.');
+ if(!/^(?:no\.?|nomor|kode(?:\s+indikator)?)$/i.test(teks(h[0]))||!/indikator/i.test(teks(h[1]))||!/capaian/i.test(teks(h[2]))||!/skor/i.test(teks(h[3]))||!/perubahan/i.test(teks(h[5]))||!/skor/i.test(teks(h[6])))throw Error('Header laporan berbeda dari kontrak 2026.');
  const seen=new Set(),indikator=[];
  for(const row of rows.slice(7)){
   if(!Array.isArray(row))continue;

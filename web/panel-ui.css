@@ -256,7 +256,9 @@
     right: 0;
     top: calc(100% + 6px);
     z-index: 40;
-    min-width: 170px;
+    min-width: 230px;
+    max-height: min(65dvh, 440px);
+    overflow: auto;
     padding: 6px;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -264,7 +266,12 @@
     box-shadow: 0 6px 20px #0f172a22;
   }
   .pn-atas .pn-pindah-menu a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    min-height: 44px;
+    box-sizing: border-box;
     border: 0;
     padding: 10px;
     border-radius: 6px;
@@ -1394,4 +1401,12 @@
   .pn-admin[data-tugas] .pn-isi form.pn-form-compact {scroll-margin-top:126px}
   .pn-admin[data-tugas] .pn-isi form.pn-form-compact > label:has(input[name=judul]) {grid-column:1/-1}
   @media(max-width:640px){.pn-admin[data-tugas] .pn-isi article.pn-entri {grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 12px}.pn-entri-aksi{justify-content:flex-start}}
+}
+
+@media screen {
+  .pn-atas .pn-pindah-menu a svg {flex:0 0 20px;color:var(--warna-utama,#b91c1c)}
+  .pn-atas .pn-pindah-menu a:focus-visible {outline:2px solid var(--warna-utama,#b91c1c);outline-offset:-2px}
+  .pn-bos-bulan {display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:var(--ui-action-gap,8px)}
+  .pn-bos-bulan > article {min-width:0;margin:0}
+  .pn-bos-bulan strong {display:block;overflow-wrap:anywhere}
 }

@@ -161,3 +161,28 @@ test('Pemantauan pusat membaca ringkasan bersarang dan membedakan nol dari belum
  const x=r.aplikasi.find(x=>x.scope==='bos').ringkasan.laporan[0];
  assert.equal(x.pagu,900);assert.equal(x.realisasi,0);assert.equal(x.penerimaan,null);assert.equal(x.lengkap,false);
 });
+
+test('BOS: RKAS tanpa realisasi, penerimaan terpisah, laporan bulan bertahap dan revisi tidak menghapus bulan',async t=>{
+ const {login,call}=await sekolah(t),pin=await login('bos');
+ const ident={tahun:2026,npsn:'30100630',namaSekolah:'SDN 05 Tekarang',sumber:'BOS Reguler'};
+ const angka={total:1000,tahap1:400,tahap2:600};
+ const rkas={...ident,halamanLengkap:true,tabelValid:true,totalPenerimaan:1000,totalBelanja:angka,baris:[
+   ...['01','01.01','01.01.01'].map(kode=>({kode,jenis:'kelompok',...angka})),
+   {kode:'01.01.01',jenis:'rincian',rekening:'5.1.1',...angka}
+ ]};
+ const b={scope:'bos',action:'laporan_simpan',pin,tahun:2026,sumber:ident.sumber,versi:0,terbit:true};
+ const simpan=async (versi,data)=>call({...b,versi,data,permintaan:crypto.randomUUID()});
+ const plan=await simpan(0,{rkas,bulanan:[],penerimaan:[],revisi:{jenis:'Awal',tanggal:'2026-01-01'}});
+ assert.equal(plan.ok,true,plan.error);assert.equal(plan.ringkasan.realisasi,null);
+ assert.equal(plan.ringkasan.tahap.tahap1,400);
+ const doc={...ident,bulan:3,anggaran:1000,konfirmasiSumber:true,halamanLengkap:true,tabelValid:true,totalTercetak:100,baris:[{tanggal:'01-03-2026',noBku:'UJI',uraian:'Sintetis',realisasi:100,jumlah:100,sisa:900}]};
+ const maret=await simpan(1,{bulanan:[doc]});
+ assert.equal(maret.ok,true,maret.error);assert.equal(maret.ringkasan.realisasi,100);
+ assert.equal(maret.ringkasan.versiRkas,1);
+ const januari=await simpan(2,{bulanan:[{...doc,bulan:1,baris:[],totalTercetak:null}]});
+ assert.equal(januari.ok,true,januari.error);
+ assert.equal(januari.ringkasan.bulan[0].realisasi,0);assert.equal(januari.ringkasan.bulan[2].realisasi,100);
+ const revisi=await simpan(3,{rkas,bulanan:[],revisi:{jenis:'Perubahan',tanggal:'2026-06-01'}});
+ assert.equal(revisi.ok,true,revisi.error);assert.equal(revisi.ringkasan.realisasi,100);
+ assert.equal((await call('transparansi')).data[0].realisasi,100);
+});
