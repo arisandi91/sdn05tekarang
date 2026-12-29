@@ -45,3 +45,6 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 
 ## Evaluasi 29 Desember 2026
 - [ ] PR #20: penerimaan portal Aplikasi, kategori kalender, ikon, header, Rapor Pendidikan 2026, RKAS tanpa realisasi awal, dasbor BOS, detail/filter/cetak buku tamu dan timeout panel. Verifikasi CI, rilis Worker kompatibel dan pengujian pengguna; audit latensi produksi masih diperlukan.
+
+## Evaluasi UI lanjutan 29 Desember 2026
+- [ ] Verifikasi perombakan UI profesional: seluruh kontrol lipat bawaan diganti, BOS dipisah empat menu, Mutu dan Transparansi memakai kartu, Pelayanan Publik menjadi halaman layanan terstruktur, panel bersama konsisten. Lulus pengujian browser/cetak sebelum rilis Pages.

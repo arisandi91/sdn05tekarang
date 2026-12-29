@@ -19,8 +19,14 @@ const field = (parent, label, key, type = 'text', value = '') => {
   });
   if (Array.isArray(type)) for (const v of type) el(n, 'option', v, { value: v });
   else if (type !== 'textarea') n.type = type;
-  if (type === 'checkbox') n.checked = !!value;
-  else if (type !== 'file') n.value = value ?? '';
+  if (type === 'checkbox') {n.checked=!!value;wrap.classList.add('pn-check-field');wrap.prepend(n);}
+  else if (type === 'file') {
+    wrap.classList.add('pn-file-field');
+    const choice=el(wrap,'span','',{className:'pn-file-choice',ariaHidden:'true'});
+    el(choice,'b','Pilih berkas');
+    const name=el(choice,'span','Belum ada berkas dipilih');
+    n.addEventListener('change',()=>{name.textContent=n.files.length===1?n.files[0].name:n.files.length?n.files.length+' berkas dipilih':'Belum ada berkas dipilih';});
+  } else n.value = value ?? '';
   return n;
 };
 async function call(action, extra = {}, navigationSignal) {

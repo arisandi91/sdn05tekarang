@@ -105,15 +105,17 @@ with sync_playwright() as p:
             assert saves[-1]["data"]["penerimaan"][0]["nominal"]==500
         if app=="mutu":
             page.set_input_files('[name=file]',fixture(page.input_value('[name=tahun]')))
-            expect(page.locator("main article")).to_contain_text("Literasi — 82.5%")
-            page.locator("main summary").click()
+            expect(page.locator(".pn-indicator").first).to_contain_text("Literasi")
+            expect(page.locator(".pn-score").first).to_have_text("82,5%")
+            page.get_by_role("button",name="Buka lembar kerja internal").click()
             page.get_by_text("Baca lembar kerja").click()
-            expect(page.locator("main details")).to_contain_text("Privat")
-            expect(page.locator("main details")).not_to_contain_text("Dilewati")
+            expect(page.locator(".pn-disclosure-body")).to_contain_text("Privat")
+            expect(page.locator(".pn-disclosure-body")).not_to_contain_text("Dilewati")
             page.check('[name=konfirmasi]')
             page.get_by_text("Simpan",exact=True).click()
-            expect(page.locator("main article")).to_contain_text("Pilih berkas")
+            expect(page.locator(".pn-preview")).to_contain_text("Pilih berkas")
             assert saves[-1]["scope"]=="mutu" and "Privat" not in str(saves[-1])
+        expect(page.locator("main details,main summary")).to_have_count(0)
         page.set_viewport_size(dict(width=390,height=800))
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),app
         assert not errors,errors

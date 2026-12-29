@@ -49,8 +49,10 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
     let baris,
       permintaan,
       read = 0;
+    konfirmasi.onchange=()=>{btn.disabled=!baris||!konfirmasi.checked;};
     file.onchange = async () => {
       const ticket = ++read;
+      baris=null;
       btn.disabled = true;
       konfirmasi.checked = terbit.checked = false;
       preview.replaceChildren();
@@ -116,7 +118,7 @@ export async function render({ area, status, edit, call, el, field, ulang, tabel
               : [row[0], '', '', row[3], '', '', row[6]],
         );
         permintaan = crypto.randomUUID();
-        btn.disabled = false;
+        btn.disabled = !konfirmasi.checked;
       } catch (err) {
         preview.textContent = err.message;
       }
