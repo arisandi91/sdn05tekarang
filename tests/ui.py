@@ -364,6 +364,19 @@ with sync_playwright() as p:
                     }""")
                     assert all(abs(a-b)<0.5 for a,b in zip(ukuran,[44,18])), ("pemilih lama", ukuran)
                 signature = login, style(".pn-atas")[1:], style(".pn-sisi")[4]
+                assert signature[2] == "rgb(37, 50, 68)", (app, signature[2])
+                assert page.locator(".pn-menu button").first.evaluate("""e=>{
+                    const ctx=document.createElement('canvas').getContext('2d');
+                    function luminance(color){
+                      ctx.fillStyle=color;ctx.fillRect(0,0,1,1);
+                      const channels=Array.from(ctx.getImageData(0,0,1,1).data).slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+                      return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+                    }
+                    const s=getComputedStyle(e), parent=getComputedStyle(e.closest('.pn-sisi'));
+                    const bg=luminance(s.backgroundColor==='rgba(0, 0, 0, 0)'?parent.backgroundColor:s.backgroundColor);
+                    const fg=luminance(s.color);
+                    return (Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)>=4.5;
+                }"""), (app, "kontras sidebar")
                 if not baseline:
                     baseline = signature
                 if signature != baseline:

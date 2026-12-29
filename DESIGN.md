@@ -138,3 +138,5 @@ Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produks
 
 ## Portal compact — 29 Desember 2026
 - Portal publik pada zoom 100% memakai judul 26–32px, isi 14–16px, jarak vertikal sekitar 12–26px, hero foto lebih rendah, kalender desktop dengan bar bulan/filter ringkas dan sel tanggal minimum 52px pada desktop dan 58px pada HP. Kartu Rapor Pendidikan 3 kolom desktop, 2 kolom tablet/HP (1 jika sangat sempit), nomor versi internal tidak ditampilkan. Jangan mengecilkan zoom/transform atau mengurangi area baca/cetak. Formulir layanan mandiri yang sudah ringkas tetap dipertahankan.
+
+- Sidebar bersama memakai slate gelap (#253244), teks terang, menu aktif campuran tema dan slate dengan aksen emas; area kerja tetap terang. Tema dikelola terpusat, tidak memengaruhi format cetak. Kontras navigasi diuji minimal 4,5:1.

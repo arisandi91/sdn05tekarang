@@ -49,7 +49,7 @@ test('PDF teks, penomoran, jumlah cetak, validasi ulang D1 dan batas publik', as
   doc.bulan = 2;
   doc.tanggal = '';
   doc.baris = [];
-  doc.totalTercetak = 0;
+  doc.totalTercetak = null; // ARKAS nihil tidak mencetak total.
   // Februari dapat diimpor sendiri; Januari yang telah disimpan tetap dipertahankan.
   assert.equal((await call(b)).versi, 2);
   assert.equal((await call(b)).versi, 2); // retry idempoten
@@ -82,4 +82,20 @@ test('RKAS ARKAS dengan nomor urut, total sebelum tahap, kode rekening lanjutan,
  assert.throws(()=>rkasPdf([asli.replace('\n0001',''),akhir],sumber));
  assert.throws(()=>rkasPdf([asli],sumber));
  assert.throws(()=>rkasPdf([asli.replace('Jumlah 900 300 600','Jumlah 901 300 600'),akhir],sumber));
+});
+
+test('Buku Pembantu nihil asli ARKAS tanpa baris jumlah, bukan PDF rusak',()=>{
+ const awal=['BUKU PEMBANTU RINCIAN OBJEK BELANJA','Bulan Januari Tahun 2026',header,'Anggaran Belanja : Rp. 1.000','Tanggal No BKU Uraian Realisasi Jumlah Sisa Anggaran'];
+ const akhir=['Menyetujui, Kec. Contoh, 31 Januari 2026','Kepala Sekolah Bendahara,','Nama sintetis','Buku Rincian Pembatu Objek Januari 2026 Halaman 1 dari 1'];
+ const gabung=(isi=[])=>[...awal,...isi,...akhir].join('\n');
+ const kosong=rincianPdf([gabung()],sumber);
+ assert.equal(kosong.totalTercetak,null);
+ assert.deepEqual(kosong.baris,[]);
+ assert.equal(rincianPdf([gabung(['Jumlah 0'])],sumber).totalTercetak,0);
+ assert.throws(()=>rincianPdf([gabung(['Jumlah 1'])],sumber),/nihil/i);
+ assert.throws(()=>rincianPdf([gabung(['05-01-2026 BNU01 Contoh 250 250 750'])],sumber),/Total cetak/);
+ assert.throws(()=>rincianPdf([gabung(['baris tidak terbaca 250 250 750'])],sumber),/nihil/i);
+ assert.throws(()=>rincianPdf([[...awal,'Halaman 1 dari 1'].join('\n')],sumber),/nihil/i);
+ assert.throws(()=>rincianPdf([gabung().replace('Bendahara,','')],sumber),/nihil/i);
+ assert.throws(()=>rincianPdf([gabung().replace('Halaman 1 dari 1','Halaman 1 dari 2')],sumber),/halaman/i);
 });

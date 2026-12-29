@@ -41,7 +41,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
       el(box,'h2','Kelengkapan laporan bulanan');
       el(box,'p',months.filter(x=>x.realisasi!=null).length+' dari 12 bulan tersedia. Bulan nihil berbeda dari belum tersedia.');
       const monthGrid=el(box,'div','',{className:'pn-bos-bulan'});
-      for(const x of months){const card=el(monthGrid,'article');el(card,'span',new Date(Date.UTC(2026,x.bulan-1,1)).toLocaleDateString('id-ID',{month:'short',timeZone:'UTC'}));el(card,'strong',uang(x.realisasi));}
+      for(const x of months){const card=el(monthGrid,'article');el(card,'span',new Date(Date.UTC(2026,x.bulan-1,1)).toLocaleDateString('id-ID',{month:'short',timeZone:'UTC'}));el(card,'strong',x.realisasi===0?'Rp0 · Nihil':uang(x.realisasi));}
       riwayat({ box, el, call, edit, versi, baca, tahun, sumber });
       return;
     }
