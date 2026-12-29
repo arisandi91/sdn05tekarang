@@ -12,7 +12,7 @@ main .a{margin:12px 6px 0 0}main .k{margin:2px}
 main>section:not(.on,#pn-laporan){display:none}h2{font-size:1.1rem;margin:0 0 8px}h2~h2{margin-top:24px}
 .r{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 14px}label{display:block;font-weight:700;font-size:.85rem;margin-top:10px}
 #hasil button{display:block;width:100%;text-align:left;margin:3px 0;padding:8px;background:var(--ml);border:1px solid #fecaca;border-radius:8px;cursor:pointer}#total{font-size:1.3rem;font-weight:800;color:var(--m)}
-summary{cursor:pointer;font-weight:700;color:var(--m);margin-top:14px}
+
 #angka{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}#angka div{border:1px solid var(--g);border-left:5px solid var(--e);border-radius:10px;padding:12px}#angka b{display:block;font-size:1.35rem}
 @media print{.tb{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}td,th{border-bottom:1px solid var(--g);padding:8px;text-align:left}th{background:var(--ml)}}
 #pesan{position:fixed;left:12px;right:12px;bottom:12px;max-width:600px;margin:auto;background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:12px;font-weight:700}#pesan:empty{display:none}
@@ -28,7 +28,7 @@ h2{font-weight:800;color:#0f172a}
 
 @media screen{
 main .r{gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
-main details{margin-top:16px}
+
 main .kwbaris{padding:14px}
 main .tb{border-radius:10px}
 @media(max-width:640px){main .r{grid-template-columns:minmax(0,1fr)}main section{padding:16px}main section :is(input,select){font-size:16px}}
@@ -65,7 +65,7 @@ main .tb{border-radius:10px}
 <section id="input"><h2>Tambah atau ubah barang</h2>
 <div class="r"><label>Jenis KIB<select id="jenis"><option value="B">KIB B (peralatan dan mesin)</option><option value="E">KIB E (buku, seni, aset lainnya)</option></select></label><label>Cari nama atau kode aset<input id="cari" placeholder="misal: laptop, meja, buku" autocomplete="off"></label></div>
 <div id="hasil"></div><p id="pilih"></p><div class="r" id="utama"></div><p id="total"></p>
-<details><summary>Kuitansi, toko, dan nomor dokumen</summary><div class="r" id="dok"></div></details><details><summary>Rincian tambahan</summary><div class="r" id="lain"></div></details>
+<div class="pn-section-card"><h3>Kuitansi, toko, dan nomor dokumen</h3><div class="r" id="dok"></div></div><div class="pn-section-card"><h3>Rincian tambahan</h3><div class="r" id="lain"></div></div>
 <button class="a" id="simpan" data-aksi="utama">Simpan barang</button><button class="k" id="batal" data-aksi="sekunder">Kosongkan isian</button></section>
 <section id="barang"><h2>Daftar barang</h2><input id="saring" placeholder="Saring nama, merek, atau toko"><div class="tb"><table id="daftar"></table></div></section>
 <section id="ruang"><h2>Tempatkan barang di ruangan</h2><div class="r"><label>Barang<select id="rb"></select></label><label>Ruangan<input id="rn" list="rl"></label><label>Jumlah (0 untuk mengeluarkan)<input id="rj" type="number" min="0"></label></div><datalist id="rl"></datalist><button class="a" id="taruh" data-aksi="utama">Simpan penempatan</button>

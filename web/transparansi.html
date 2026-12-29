@@ -27,22 +27,15 @@
   <script src="data-sekolah.js?v=10"></script>
   <script src="layout.js?v=13" defer></script>
   <script src="app.js?v=5" defer></script>
-<style>
-main{max-width:68rem;margin:auto;padding:2rem 1rem;width:100%}
-h1{font-size:1.8rem;font-weight:800}h2{font-size:1.3rem;font-weight:700;margin:1.5rem 0 .5rem}
-article{border:1px solid #e2e8f0;border-radius:1rem;padding:1rem;margin:1rem 0}
-article p{padding:.5rem 0;border-top:1px solid #eee}
-summary{cursor:pointer;font-weight:600;margin:.75rem 0}
-select{border:1px solid #ccc;border-radius:.5rem;padding:.45rem}
-</style>
-<script defer src="transparansi.js"></script>
+
+<script defer src="transparansi.js?v=2"></script>
 </head>
 <body data-halaman="transparansi" class="min-h-screen flex flex-col">
 <div id="slot-header"></div>
-<main>
+<main class="trans-page">
 <h1>Transparansi sekolah</h1>
 <p>Ringkasan penggunaan dana BOS dan capaian Rapor Pendidikan yang telah diterbitkan sekolah.</p>
-<label>Tahun <select id="tahun"><option value="">Semua tahun</option></select></label>
+<label class="trans-filter">Tahun laporan <select id="tahun"><option value="">Semua tahun</option></select></label>
 <div id="laporan" aria-live="polite">Memuat laporan…</div>
 </main>
 <div id="slot-footer"></div>

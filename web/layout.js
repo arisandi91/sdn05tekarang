@@ -42,7 +42,7 @@
       return `<a href="${item.href}" class="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold block transition ${kelas}"${aktif ? ' aria-current="page"' : ''}>${item.labelMobile}</a>`;
     }).join('');
 
-    const menuAplikasi = (jenis) => '<details class="portal-aplikasi-menu" data-aplikasi-menu="'+jenis+'" hidden><summary>Aplikasi <span aria-hidden="true">⌄</span></summary><div class="portal-aplikasi-daftar"></div></details>';
+    const menuAplikasi = (jenis) => '<div class="portal-aplikasi-menu" data-aplikasi-menu="'+jenis+'" hidden><button type="button" class="portal-aplikasi-toggle" aria-expanded="false" aria-controls="portal-aplikasi-'+jenis+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Aplikasi</button><div id="portal-aplikasi-'+jenis+'" class="portal-aplikasi-daftar" hidden></div></div>';
     slotHeader.outerHTML = `
       <!-- 1. PITA IDENTITAS ATAS (UKURAN NORMAL) -->
       <div class="bg-tema text-white text-xs border-b-2 border-amber-400/80">
@@ -266,17 +266,19 @@
         const host=u.hostname.split('.')[0];const k=Object.hasOwn(paths,x.ikon)?x.ikon:({surat:'dokumen',bmd:'barang',bos:'keuangan',humas:'pengumuman',mutu:'rapor',layanan:'tamu',dasi:'rapor',erapor:'rapor'})[host]||'aplikasi';groups.get(kategori(x,u)).push({nama:String(x.nama),url:u.href,ikon:k});
       }
       if (![...groups.values()].some(g=>g.length)) return;
+      const setOpen=(menu,open,focus=false)=>{const button=menu.querySelector('.portal-aplikasi-toggle');menu.querySelector('.portal-aplikasi-daftar').hidden=!open;button.setAttribute('aria-expanded',String(open));if(focus)button.focus();};
       for (const menu of menus) {
         const kotak=menu.querySelector('.portal-aplikasi-daftar');
+        menu.querySelector('.portal-aplikasi-toggle').onclick=()=>setOpen(menu,kotak.hidden);
         for (const [k,items] of groups) {
           if(!items.length)continue;
           const judul=document.createElement('p');judul.className='portal-aplikasi-kategori';judul.textContent=k;kotak.append(judul);
           for(const x of items){const a=document.createElement('a');a.textContent=x.nama;a.href=x.url;a.target='_blank';a.rel='noopener';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({'aria-hidden':'true',viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(k,v);const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',paths[x.ikon]);svg.append(path);a.prepend(svg);kotak.append(a);}
         }
         menu.hidden=false;
-        menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
+        menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setOpen(menu,false,true);}});
       }
-      document.addEventListener('click',e=>{for(const menu of menus)if(!menu.contains(e.target))menu.open=false;});
+      document.addEventListener('click',e=>{for(const menu of menus)if(!menu.contains(e.target))setOpen(menu,false);});
       const footer=document.querySelector('[data-aplikasi-footer]');
       if(footer){
         footer.hidden=false;
@@ -286,7 +288,7 @@
           const mobile=menus.find(m=>m.dataset.aplikasiMenu==='mobile');
           const menu=desktop.getClientRects().length?desktop:mobile;
           if(menu===mobile&&document.getElementById('menu-mobile')?.classList.contains('hidden'))window.toggleMenuMobile();
-          menu.open=true;document.getElementById('main-header')?.scrollIntoView({block:'start'});menu.querySelector('summary').focus();
+          setOpen(menu,true,true);document.getElementById('main-header')?.scrollIntoView({block:'start'});
         });
       }
     } catch (e) {}

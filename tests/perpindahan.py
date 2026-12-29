@@ -59,7 +59,7 @@ with sync_playwright() as p:
             expect(page.locator(".pn-akun")).to_be_visible()
         else:
             for tujuan,label in [(bos,"BOS"),(admin,"Belutmetik")]:
-                page.locator(".pn-pindah summary").click()
+                page.locator(".pn-pindah-toggle").click()
                 page.locator(".pn-pindah-menu a",has_text=label).click()
                 expect(page.locator("#pw")).to_be_visible()
                 expect(page.locator("#admin-username,#admin-otp")).to_have_count(0)
@@ -67,7 +67,7 @@ with sync_playwright() as p:
                 page.fill("#pw","contoh-sintetis")
                 page.click("#masuk")
                 page.wait_for_url(tujuan)
-                expect(page.locator(".pn-pindah summary")).to_be_visible()
+                expect(page.locator(".pn-pindah-toggle")).to_be_visible()
             assert calls.count("super_tukar")==2
         assert not errors,errors
         page.close()
