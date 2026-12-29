@@ -37,7 +37,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. Bukti pekerjaan selesai di
 - [ ] Selesaikan temuan konkret di atas dan catat bukti penerimaan yang masih kurang. Jangan mengulang CI yang sudah lulus pada kode tak berubah.
 - [ ] Jalankan CI final terhadap HEAD yang akan dirilis, tinjau PR dan diff, serta susun urutan migrasi/deployment dan rollback.
 - [ ] Uji produksi terbatas menurut AGENTS.md, dengan titik pemulihan sesuai cakupan risiko; tanpa perubahan data nyata yang tidak disetujui.
-- [ ] Merge/deploy rutin tanpa persetujuan ulang setelah gerbang rilis lulus; validasi komponen terdampak, domain, login/pindah, hak akses dan data sesuai cakupan. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
+- [ ] Setelah CI lulus dan kandidat disetujui pemilik, merge/deploy rutin tanpa meminta persetujuan kedua; validasi komponen terdampak, domain, login/pindah, hak akses dan data sesuai cakupan. Catat status produksi dan tindakan minimum pemilik. Jangan hapus jalur lama sebelum penggantinya terverifikasi.
 
 
 ## 6. Pemeliharaan setelah rilis
