@@ -8,6 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 WEB = Path(__file__).resolve().parents[1] / "web"
 calls = Counter()
+audit_portal = False
 
 
 def respond(route):
@@ -25,7 +26,8 @@ def respond(route):
         slides = [dict(judul=t, gambar="/gedung.webp") for t in ("Satu", "Dua")]
         data = slides if action == "slider_list" else {"profil": None, "visiMisi": None} if action == "data_portal" else []
         if action == "berita_list":
-            assert parse_qs(url.query)["limit"] == ["3"]
+            if not audit_portal:
+                assert parse_qs(url.query)["limit"] == ["3"]
             data = [dict(judul="Berita uji", isi="Isi uji", tanggal="2026-01-01")]
         return route.fulfill(
             json=dict(ok=True, data=data) if action else [dict(nama='Aplikasi Uji',url='https://contoh.invalid/',kategori='Pembelajaran',ikon='rapor')],
@@ -68,6 +70,7 @@ with sync_playwright() as pw:
         expect(title).to_have_css("font-family", "Inter, system-ui, sans-serif")
     assert not errors, errors
     assert calls == {"": 1, "slider_list": 1, "berita_list": 1, "kalender_list": 1, "pengumuman_list": 1, "data_portal": 1}, calls
+    audit_portal = True
     for width in (1366,768,390):
         page.set_viewport_size(dict(width=width,height=768))
         for route in ("profil","berita","pengumuman","kalender","layanan","transparansi","kontak"):
