@@ -43,10 +43,11 @@
         if (!rows.length) tambah(root, 'p', 'Belum ada laporan yang diterbitkan.');
         for (const d of rows) {
           const card = tambah(root, 'article');
+          card.className='trans-report trans-'+scope;
           tambah(
             card,
             'strong',
-            [d.sumber, d.periode || d.tahun, 'Versi ' + d.versi].filter(Boolean).join(' · '),
+            [d.sumber, d.periode || d.tahun].filter(Boolean).join(' · '),
           );
           tambah(
             card,
@@ -54,7 +55,7 @@
             'Diperbarui ' + new Date(d.ms).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB',
           );
           if (scope === 'bos') {
-            if (d.versiRkas) tambah(card, 'p', 'RKAS per Tahap · Versi ' + d.versiRkas);
+            if (d.versiRkas) tambah(card, 'p', 'Anggaran berdasarkan RKAS per tahap.');
             metrics(card,[['Pagu',d.pagu],['Penerimaan aktual',d.penerimaan?.total],['Realisasi kumulatif',d.realisasi],['Sisa anggaran',d.sisa]].map(([label,n])=>[label,uang(n)]));
             for (const x of (d.penerimaan?.rincian||[]))
               tambah(card, 'div', x.tanggal + ' · Tahap ' + x.tahap + ' · ' + uang(x.nominal));
@@ -89,6 +90,7 @@
             d.rata.forEach((v, i) => tambah(details, 'p', unsur[i] + ' — ' + v));
           } else {
             const grid=metrics(card,d.indikator.map(x=>[x.nama,angka(x.sekarang)]));
+            grid.classList.add('trans-indikator');
             d.indikator.forEach((x,i)=>{tambah(grid.children[i],'small','Sebelumnya '+angka(x.sebelumnya));if(x.perubahan)tambah(grid.children[i],'small',x.perubahan);});
             if (d.belumTersedia.length)
               tambah(card, 'small', 'Belum tersedia — ' + d.belumTersedia.join(', '));

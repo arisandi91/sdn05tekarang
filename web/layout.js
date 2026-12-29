@@ -46,7 +46,7 @@
     slotHeader.outerHTML = `
       <!-- 1. PITA IDENTITAS ATAS (UKURAN NORMAL) -->
       <div class="bg-tema text-white text-xs border-b-2 border-amber-400/80">
-        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center justify-between gap-2">
+        <div class="portal-ribbon max-w-6xl mx-auto px-4 flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="inline-flex items-center gap-1.5 font-medium truncate">
               <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -127,7 +127,7 @@
 
     slotFooter.innerHTML = `
       <footer class="bg-footer-tema text-rose-100/90 border-t-4 border-amber-400 mt-auto">
-        <div class="max-w-6xl mx-auto px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-12 gap-8 text-xs sm:text-sm">
+        <div class="portal-footer-grid max-w-6xl mx-auto px-4 grid sm:grid-cols-2 lg:grid-cols-12 text-xs sm:text-sm">
           <!-- Kolom 1: Identitas Singkat -->
           <div class="lg:col-span-5 space-y-3">
             <div class="flex items-center gap-3">
@@ -161,7 +161,7 @@
         </div>
 
         <div class="border-t border-white/10">
-          <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-200/70">
+          <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-200/70">
             <div data-sekolah-hakcipta>© 2026 ${d.namaSekolah} · ${d.lokasiSingkat}</div>
             <div>Portal Resmi Informasi &amp; Pelayanan Publik</div>
           </div>

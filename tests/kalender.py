@@ -1,4 +1,5 @@
 """Kalender dan pengumuman tanpa akses jaringan produksi."""
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import parse_qs, urlsplit
@@ -11,6 +12,8 @@ web = root / 'web'
 def respond(route):
     url = urlsplit(route.request.url)
     if url.hostname == 'portal.test':
+        if url.path == '/tailwind-portal.css':
+            return route.fulfill(path=sys.argv[1])
         path = (web / url.path.lstrip('/')).resolve()
         if path.is_relative_to(web) and path.is_file():
             return route.fulfill(path=path)
@@ -53,6 +56,19 @@ with sync_playwright() as pw:
         page.locator('#btn-bulan-depan').click()
         expect(month).to_contain_text('Belum ada agenda')
         assert calls['kalender_list'] == 2
+        page.set_viewport_size(dict(width=1366,height=768))
+        assert float(page.locator('main h1').evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32
+        for _ in range(3):
+            page.locator('#btn-bulan-depan').click()
+        expect(page.locator('#judul-bulan-masehi')).to_have_text('Mei 2027')
+        expect(page.locator('#grid-kalender .sel-kalender')).to_have_count(42)
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_function("scrollY===0")
+        boxes={s:page.locator(s).bounding_box() for s in ["#main-header",".kalender-intro",".kalender-toolbar",".kalender-board","#grid-kalender"]}
+        print("Kalender desktop",boxes,flush=True)
+        assert boxes[".kalender-board"]["y"] + boxes[".kalender-board"]["height"] <= 768, boxes
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size(dict(width=390,height=840))
         page.goto('https://portal.test/pengumuman.html?id=2')
         expect(page.locator('#daftar h2')).to_have_text('Berita 2')
         expect(page.locator('#daftar')).to_contain_text('Batas 2 Januari 2027')

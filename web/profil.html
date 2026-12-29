@@ -22,10 +22,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="tailwind-portal.css">
-  <link rel="stylesheet" href="tema.css?v=11">
+  <link rel="stylesheet" href="tema.css?v=12">
 
   <script src="data-sekolah.js?v=10"></script>
-  <script src="layout.js?v=13" defer></script>
+  <script src="layout.js?v=14" defer></script>
 </head>
 <body data-halaman="profil" class="min-h-screen flex flex-col">
 
@@ -33,7 +33,7 @@
 
   <main class="flex-1 overflow-x-clip">
     <section class="halaman-panel">
-      <div class="max-w-5xl mx-auto px-4 py-10 sm:py-14 space-y-6">
+      <div class="max-w-5xl mx-auto px-4 portal-content space-y-6">
 
         <!-- 4 Kartu Rekap Data Pokok (Dapodik) -->
         <div class="space-y-2.5">
@@ -60,12 +60,12 @@
             </div>
           </div>
 
-          <div class="bg-white px-4 py-3 rounded-xl border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="profil-sumber bg-white px-4 py-3 rounded-xl border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div class="text-slate-500">
               Sumber Dapodik: <strong id="dapodik-periode" class="text-slate-700">Semester Ganjil · Tahun Ajaran 2026/2027 (Data 2 Des 2026)</strong>
             </div>
             <a id="link-verifikasi-dapodik" href="https://dapo.kemendikdasmen.go.id/sekolah?npsn=30100630" target="_blank" rel="noopener"
-               class="text-tema font-bold hover:underline inline-flex items-center gap-1 shrink-0">
+               class="text-tema font-bold hover:underline inline-flex items-center gap-1 min-w-0">
               <span>Verifikasi Data NPSN 30100630 di Kemendikdasmen</span>
               <span>↗</span>
             </a>

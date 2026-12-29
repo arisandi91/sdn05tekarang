@@ -79,7 +79,7 @@ body[data-halaman] #slot-footer footer a { color:#fff; }
 @media(min-width:768px) and (max-width:1023px){body[data-halaman] #main-header nav{gap:0;}body[data-halaman] #main-header nav a{font-size:10px;padding:8px 5px;}}
 @media(prefers-reduced-motion:reduce){body[data-halaman] *,body[data-halaman] *::before,body[data-halaman] *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important;}}
 
-body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(30px,4vw,46px);line-height:1.15;color:#202b35; }
+body[data-halaman]:not([data-halaman="beranda"]) main h1 { font-size:clamp(26px,2.5vw,32px);line-height:1.2;color:#202b35; }
 body[data-halaman="berita"] #wadah-daftar-berita { gap:24px; }
 body[data-halaman="berita"] #wadah-daftar-berita > * { min-width:0;overflow-wrap:anywhere; }
 body[data-halaman="berita"] #wadah-daftar-berita > article { border-top:3px solid var(--warna-utama); }
@@ -137,7 +137,7 @@ body[data-halaman="berita"] #wadah-daftar-berita>article,body[data-halaman="laya
 @media(prefers-reduced-motion:reduce){.portal-pengumuman-track{animation:none!important}.portal-pengumuman-window{overflow:auto!important}}
 
 body[data-halaman="pengumuman"] main{padding-block:24px}
-body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,4vw,36px)}
+body[data-halaman="pengumuman"] main h1{font-size:clamp(26px,2.5vw,32px)}
 .umum-card{background:#fff;border:1px solid #e2e8f0;border-left:4px solid var(--warna-utama,#b91c1c);border-radius:12px;padding:20px;overflow-wrap:anywhere}
 .umum-card h2{font-size:clamp(19px,2.5vw,24px);line-height:1.35}
 .umum-sifat{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:4px 10px;margin-bottom:8px;font-size:12px;font-weight:700}
@@ -171,3 +171,96 @@ body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-ite
 
 .portal-aplikasi-toggle{border:1px solid #e2e8f0;border-radius:9px;background:#fff;min-height:40px}.portal-aplikasi-toggle:hover,.portal-aplikasi-toggle[aria-expanded=true]{background:var(--warna-lembut,#fef2f2);color:var(--warna-utama,#b91c1c)}.portal-aplikasi-daftar[hidden]{display:none!important}
 .trans-page{max-width:1120px;width:100%;margin:auto;padding:32px 20px 48px}.trans-page h1{font-size:clamp(26px,4vw,36px)}.trans-page>p{margin:8px 0 22px;color:#475569;max-width:70ch}.trans-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:650}.trans-filter select{min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:white;padding:8px 12px}.trans-page h2{font-size:21px;margin:26px 0 10px}.trans-page article{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;margin:12px 0;box-shadow:0 2px 8px #0f172a08}.trans-page article>strong{font-size:17px}.trans-page article>div:not(.trans-metrics),.trans-page article>small{color:#64748b;font-size:13px}.trans-page article>p{margin:12px 0}.trans-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:16px 0}.trans-metric{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:14px;min-width:0}.trans-metric span,.trans-metric small{display:block;font-size:13px;color:#475569}.trans-metric strong{display:block;font-size:clamp(18px,2vw,25px);line-height:1.3;margin:6px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.trans-detail{margin:12px 0}.trans-detail-body{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}.trans-detail-body[hidden]{display:none}.trans-detail-body p{border:1px solid #e2e8f0;border-radius:8px;padding:10px;color:#334155;font-size:14px}@media(max-width:480px){.trans-page{padding:20px 14px}.trans-page article{padding:14px}}
+
+/* Portal compact: ukuran CSS nyata, bukan zoom/transform; tidak memengaruhi panel atau cetak. */
+@media screen {
+ body[data-halaman]{font-size:15px;line-height:1.6}
+ body[data-halaman] .portal-content{padding-block:clamp(18px,2.2vw,26px)}
+ body[data-halaman] main .portal-content.space-y-6> :not([hidden])~ :not([hidden]),
+ body[data-halaman] main .portal-content.space-y-8> :not([hidden])~ :not([hidden]){margin-top:16px;margin-bottom:0}
+ body[data-halaman] main h1{font-size:clamp(26px,2.5vw,32px);line-height:1.2;letter-spacing:-.025em}
+ body[data-halaman] main h2:not(.uppercase){font-size:clamp(19px,1.8vw,23px);line-height:1.35}
+ body[data-halaman] main h3{line-height:1.4}
+ body[data-halaman] main h1+p{max-width:76ch;font-size:14px;line-height:1.6}
+ body[data-halaman] .portal-ribbon{min-height:28px;padding-block:3px;font-size:12px}
+ body[data-halaman] #main-header>div:first-child{height:56px}
+ body[data-halaman] #main-header>div:first-child>a>div:first-child{width:36px;height:36px}
+ body[data-halaman] #main-header nav a{padding:8px 7px;font-size:13px}
+ body[data-halaman] #main-header .portal-aplikasi-toggle{min-height:38px;padding:6px 9px}
+ body[data-halaman] .portal-footer-grid{padding-block:22px;gap:20px;font-size:13px}
+ body[data-halaman] .portal-footer-grid ul li a{font-size:13px;line-height:1.5}
+ body[data-halaman] .portal-footer-grid ul>li~li{margin-top:4px}
+ body[data-halaman] .umum-card{padding:16px}
+ body[data-halaman="layanan"] main a.group{padding:14px;gap:12px}
+ body[data-halaman="layanan"] main a.group>div:first-child{display:flex;gap:10px;align-items:flex-start}
+ body[data-halaman="layanan"] main a.group>div:first-child>div{margin:0}
+ body[data-halaman="layanan"] main a.group>div:first-child>div:first-child{width:36px;height:36px;flex:none}
+ body[data-halaman="kalender"] .kalender-content{display:flex;flex-direction:column;gap:12px}
+ body[data-halaman="kalender"] .kalender-intro h1{margin-top:2px}
+ body[data-halaman="kalender"] .kalender-intro p{max-width:72ch;font-size:14px;margin-top:4px}
+ .kalender-today{padding:8px 12px}
+ .kalender-toolbar{padding:8px 10px}
+ body[data-halaman="kalender"] .btn-filter{min-height:32px;padding:5px 9px;border-radius:8px}
+ .kalender-month{padding:7px 12px}
+ body[data-halaman="kalender"] #judul-bulan-masehi{font-size:19px}
+ .kalender-weekdays{padding-block:5px}
+ body[data-halaman="kalender"] .sel-kalender{min-height:60px;padding:4px 8px;justify-content:flex-start}
+ body[data-halaman="kalender"] .sel-kalender .h-7{height:23px}
+ body[data-halaman="kalender"] .sel-kalender .mt-1{margin-top:2px}
+ body[data-halaman="kalender"] .sel-kalender>div:last-child:empty{display:none}
+ body[data-halaman="kalender"] .sel-kalender .leading-tight{line-height:1.2}
+ body[data-halaman="kalender"] .sel-kalender:focus-visible{outline-offset:-3px}
+ body[data-halaman="transparansi"] .trans-page{padding:22px 16px 32px;max-width:1080px}
+ .trans-page>p{margin:6px 0 14px}
+ .trans-filter{gap:8px}
+ .trans-filter select{min-height:40px;padding:6px 10px}
+ .trans-page h2{margin:20px 0 8px}
+ .trans-page article{padding:14px;margin:8px 0 14px}
+ .trans-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ .trans-metric{padding:12px}
+ .trans-metric strong{font-size:22px;margin:4px 0;line-height:1.25}
+ .trans-metric span,.trans-metric small{line-height:1.5}
+ .trans-indikator{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trans-indikator .trans-metric{display:flex;flex-direction:column;gap:3px}
+ .trans-indikator .trans-metric>span{font-weight:600;color:#334155}
+ .trans-indikator .trans-metric>strong{margin-top:auto}
+ @media(min-width:800px){
+  .trans-indikator{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .trans-bos .trans-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+ }
+ @media(max-width:520px){
+  body[data-halaman] .portal-content{padding-block:16px}
+  .kalender-toolbar{padding:8px}
+  body[data-halaman="kalender"] .sel-kalender{padding:5px 4px;min-height:58px}
+  .trans-page article{padding:12px}
+  .trans-metric{padding:10px}
+  .trans-metric strong{font-size:20px}
+ }
+ @media(max-width:360px){.trans-metrics,.trans-indikator{grid-template-columns:1fr}}
+}
+
+@media screen {
+ body[data-halaman] main,body[data-halaman] main .halaman-panel,body[data-halaman] main .portal-content{min-width:0;width:100%;box-sizing:border-box}
+ body[data-halaman="profil"] main :is(.grid,.flex)>*{min-width:0;overflow-wrap:anywhere}
+ body[data-halaman="profil"] .profil-sumber{flex-wrap:wrap}
+ body[data-halaman="profil"] .profil-sumber>a{flex:0 1 auto;max-width:100%}
+ body[data-halaman="profil"] .portal-content>div.bg-white{padding:16px}
+ body[data-halaman="profil"] .divide-y>div{padding-block:9px}
+ body[data-halaman="kalender"] .kalender-content{max-width:1080px;padding-block:16px;gap:10px}
+ body[data-halaman="kalender"] .kalender-intro{align-items:center}
+ body[data-halaman="kalender"] .kalender-intro>div:first-child{flex:1 1 0;min-width:0}
+ body[data-halaman="kalender"] .kalender-toolbar{flex-wrap:wrap;gap:6px}
+ body[data-halaman="kalender"] .kalender-toolbar>div{min-width:0}
+ body[data-halaman="kalender"] #grid-kalender{grid-template-columns:repeat(7,minmax(0,1fr))}
+ body[data-halaman="kalender"] .sel-kalender{min-width:0}
+ @media(min-width:1024px){
+  body[data-halaman="kalender"] .kalender-today{padding:6px 10px}
+  body[data-halaman="kalender"] .kalender-toolbar{padding:6px 10px}
+  body[data-halaman="kalender"] .kalender-month{padding:5px 12px}
+  body[data-halaman="kalender"] .sel-kalender{min-height:52px;padding:3px 8px}
+  body[data-halaman="kalender"] .sel-kalender .h-7{height:21px}
+  body[data-halaman="kalender"] .sel-kalender .mt-1{margin-top:1px}
+  body[data-halaman="kalender"] .sel-kalender [class*="text-[10px]"]{line-height:1.2}
+ }
+ @media(max-width:767px){body[data-halaman="kalender"] .kalender-intro{align-items:stretch}}
+}
