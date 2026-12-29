@@ -1,0 +1,74 @@
+@import url("https://sdn05-api.arisandi91.workers.dev/?action=tema_css") screen;
+:root {
+  /* Token tema layar yang dapat disesuaikan. */
+  --warna-utama: #b91c1c;
+  --warna-gelap: #991b1b;
+  --warna-pekat: #450a0a;
+  --warna-lembut: #fef2f2;
+  --warna-garis: #fecaca;
+  --font-tema: Inter, system-ui, sans-serif;
+  --tema: var(--warna-utama);
+  --tema-gelap: var(--warna-gelap);
+  --tema-lembut: var(--warna-lembut);
+  --tema-aksen: #d97706;
+  --tema-latar: #f1f5f9;
+  /* Tampilan panel: ubah di sini, bukan di setiap aplikasi. */
+  --panel-sidebar: #253244;
+  --panel-sidebar-teks: #f1f5f9;
+  --panel-sidebar-muted: #cbd5e1;
+  --panel-sidebar-hover: #354459;
+  --panel-sidebar-aktif: color-mix(in srgb, var(--warna-gelap) 45%, var(--panel-sidebar));
+  --panel-aksen: #d4a72c;
+  --panel-aksen-terang: #fbbf24;
+  --panel-aksen-teks: #f6dca3;
+  --panel-aksen-aktif: #f0c766;
+  --panel-scrollbar: var(--warna-garis);
+  --panel-latar: #f8fafc;
+  --panel-permukaan: #ffffff;
+  --panel-teks: #1e293b;
+  --panel-bahaya:#991b1b;
+  --panel-muted:#475569;
+  --panel-border-control:#94a3b8;
+  --t:var(--panel-teks);
+  --g:var(--panel-garis);
+  --panel-garis: #e2e8f0;
+  --panel-lebar-sidebar: 238px;
+  --panel-radius: 10px;
+  --panel-radius-kartu: 12px;
+  --panel-tinggi-kontrol: 44px;
+  --panel-jarak: 10px;
+  --panel-padding-kartu: 16px;
+  --panel-padding-kartu-hp: 12px;
+  
+  --m: var(--tema);
+  --mg: var(--warna-pekat);
+  --ml: var(--tema-lembut);
+  --e: var(--tema-aksen);
+}
+@media screen {
+  body { font-family: var(--font-tema) !important; background-color: var(--tema-latar) !important; }
+  .bg-tema:not(.tab-btn), .pita { background-color: var(--tema); }
+  .bg-tema-gelap,.hover-bg-tema-gelap:hover { background-color: var(--tema-gelap) !important; }
+  .text-tema { color: var(--tema) !important; }
+  .border-tema { border-color: var(--tema) !important; }
+  .bg-tema-lembut { background-color: var(--tema-lembut) !important; }
+}
+
+/* Tombol aksi publik: peran eksplisit, geometri sama. Panel memakai modul panel-ui. */
+@media screen {
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi]:not([hidden],.hidden) {
+    --aksi-latar:var(--warna-utama);--aksi-teks:white;--aksi-batas:var(--warna-gelap);--aksi-sorot:var(--warna-gelap);
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
+    max-width:100%;min-height:var(--panel-tinggi-kontrol);padding:10px 16px;border-radius:var(--panel-radius);
+    font:700 14px/1.35 var(--font-tema);white-space:normal;overflow-wrap:anywhere;
+    color:var(--aksi-teks);background:var(--aksi-latar);border:1px solid var(--aksi-batas);box-shadow:none;cursor:pointer;
+  }
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label):is([data-aksi=sekunder],[data-aksi=pendukung]):not([hidden],.hidden) {
+    --aksi-latar:white;--aksi-teks:#334155;--aksi-batas:var(--panel-border-control);--aksi-sorot:#e2e8f0;
+  }
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi=hapus]:not([hidden],.hidden) {
+    --aksi-latar:white;--aksi-teks:var(--panel-bahaya);--aksi-batas:#dc2626;--aksi-sorot:#fee2e2;
+  }
+  body:not(.pn-admin):not(.layanan-publik) :is(button,a,label)[data-aksi]:not([hidden],.hidden):hover:not(:disabled) {background:var(--aksi-sorot);color:var(--aksi-teks);box-shadow:none;transform:none}
+  body:not(.pn-admin):not(.layanan-publik) button[data-aksi]:disabled {opacity:.6;cursor:not-allowed}
+}

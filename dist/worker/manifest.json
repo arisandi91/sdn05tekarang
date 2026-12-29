@@ -1,0 +1,101 @@
+{
+  "main_module": "worker/worker.js",
+  "modules": [
+    {
+      "name": "belutmetik/profil-sekolah.mjs",
+      "type": "application/javascript+module",
+      "sha256": "23247272c6c123c5f83dcdc43d09a72625534db19188d3b3d1c9a24b39e3f1fb",
+      "bytes": 2981
+    },
+    {
+      "name": "bos/validasi-rincian-belanja.mjs",
+      "type": "application/javascript+module",
+      "sha256": "c947322947c9d8f8f4747c51250bf94243fe65ca178146c4efa3613de165c364",
+      "bytes": 4791
+    },
+    {
+      "name": "bos/validasi-rkas.mjs",
+      "type": "application/javascript+module",
+      "sha256": "1f640d17a29b81271d8c24d94c16a138938f3c9a7953385766e0279935c22adc",
+      "bytes": 3775
+    },
+    {
+      "name": "layanan/skm.mjs",
+      "type": "application/javascript+module",
+      "sha256": "362127e8b032d92a0874609be1ea44e3fc1972028adbe07c43abf98cce8befae",
+      "bytes": 10486
+    },
+    {
+      "name": "mutu/impor-rapor.mjs",
+      "type": "application/javascript+module",
+      "sha256": "a8939598ca0f45230d352f9a57e6704ac97a8a19bfdd448e671977bac55fa486",
+      "bytes": 2396
+    },
+    {
+      "name": "mutu/visi-misi.mjs",
+      "type": "application/javascript+module",
+      "sha256": "57416a6ac0d7ff7a50c5889a53ae2aabd08360c0766b2f99bb3083ad4ed621d2",
+      "bytes": 986
+    },
+    {
+      "name": "worker/agenda.mjs",
+      "type": "application/javascript+module",
+      "sha256": "56cc6f019e1fc79b45acf8a09f287087f837b1a3ea0850e61762795dbed5d187",
+      "bytes": 3988
+    },
+    {
+      "name": "worker/kendali.mjs",
+      "type": "application/javascript+module",
+      "sha256": "9bdedb28ec0bd2983e23fdfc76bab5523d2b76b7fe2254f41f47d79cbf1e7363",
+      "bytes": 7414
+    },
+    {
+      "name": "worker/laporan.mjs",
+      "type": "application/javascript+module",
+      "sha256": "d160f18ea2f12a3f7e6179e961d841276f294e4acd41458dfe4ba876db451dc9",
+      "bytes": 9464
+    },
+    {
+      "name": "worker/profil-sekolah.mjs",
+      "type": "application/javascript+module",
+      "sha256": "33490889a0b6ffcb4b5c7bc77db296a8962eb6f412b3d3db31ed68464e73bcc1",
+      "bytes": 1781
+    },
+    {
+      "name": "worker/pusat.mjs",
+      "type": "application/javascript+module",
+      "sha256": "54edbc93b0b7f53c68daea3d1a2834ad8531933ea8fa28412a6676662536171f",
+      "bytes": 9727
+    },
+    {
+      "name": "worker/redaksi.mjs",
+      "type": "application/javascript+module",
+      "sha256": "0e24666b3f51a0fc0d2b2c3c859b0aeb6a1f7a20c83c7ab6599aed31e10a2ad6",
+      "bytes": 10503
+    },
+    {
+      "name": "worker/skm.mjs",
+      "type": "application/javascript+module",
+      "sha256": "e53fcb75adc309ed7d6a1505f0a7771d2178fe97a8e2ac096338b79b15e37088",
+      "bytes": 9681
+    },
+    {
+      "name": "worker/tema.mjs",
+      "type": "application/javascript+module",
+      "sha256": "c0f24cbf4b4a6413746317515395ae8795bdfc844a600ed9623cdfd15e6e53ba",
+      "bytes": 4235
+    },
+    {
+      "name": "worker/visi-misi.mjs",
+      "type": "application/javascript+module",
+      "sha256": "949730b0ff66db44c4ec5677203f68c367d9f5d7d66821a53976d098347d0eae",
+      "bytes": 3250
+    },
+    {
+      "name": "worker/worker.js",
+      "type": "application/javascript+module",
+      "sha256": "89cd334049e65630c2128e24a5187bd4e1011d06dba0342561f8223dff1a559f",
+      "bytes": 99604
+    }
+  ]
+}
