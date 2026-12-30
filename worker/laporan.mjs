@@ -29,6 +29,27 @@ export function penerimaanAktual(rows, tahun) {
   });
   return { total, rincian };
 }
+// Koreksi hanya membuat versi kerja baru, tidak menghapus versi historis.
+function koreksiBos(b, lama) {
+  const d=b.data, k=d.koreksi;
+  if(!k||Object.keys(d).length!==1||typeof k!=='object'||Array.isArray(k)||lama.pagu==null)
+    throw Error('Data anggaran belum tersedia atau koreksi tidak valid.');
+  const tersedia=(lama.bulan||[]).filter(x=>x.realisasi!=null);
+  if(k.aksi==='hapus_bulan'){
+    if(Object.keys(k).length!==2||!Number.isInteger(k.bulan)||k.bulan<1||k.bulan>12||!tersedia.some(x=>x.bulan===k.bulan))
+      throw Error('Bulan belum tersimpan atau sudah dikoreksi.');
+    const ident={tahun:b.tahun,sumber:b.sumber};
+    const {bulan,realisasi,lengkap}=gabungRekap(rekapBelanja([],ident),(lama.bulan||[]).filter(x=>x.bulan!==k.bulan));
+    return {...lama,bulan,realisasi,lengkap,sisa:realisasi==null?null:lama.pagu-realisasi};
+  }
+  if(k.aksi==='hapus_rkas'){
+    if(Object.keys(k).length!==1||b.terbit||tersedia.length)
+      throw Error('RKAS tidak dapat dihapus selama masih ada laporan pembelanjaan atau penerbitan diminta.');
+    const {pagu,tahap,kategori,sidik,revisi,sisa,realisasi,bulan,lengkap,...lain}=lama;
+    return {...lain,tahun:b.tahun,sumber:b.sumber};
+  }
+  throw Error('Jenis koreksi tidak valid.');
+}
 function siapkan(b, lama = {}) {
   const { scope, tahun, data } = b;
   if (scope === 'mutu') {
@@ -128,7 +149,14 @@ export async function laporan(db, actor, b, digest) {
         .bind(objek, versi)
         .first();
       const lama = prior ? JSON.parse(prior.isi).ringkasan : { tahun, sumber: b.sumber };
-      if (!b.data?.hanyaPenerimaan) {
+      if (b.data?.koreksi) {
+        if(!prior)return gagal('Belum ada laporan tersimpan.');
+        try{ringkasan=koreksiBos(b,lama);}catch(err){return gagal(err.message);}
+      } else if (!b.data?.hanyaPenerimaan) {
+        if(b.data?.gantiBulan!=null&&(!Number.isInteger(b.data.gantiBulan)||b.data.rkas||b.data.bulanan?.length!==1||b.data.bulanan[0]?.bulan!==b.data.gantiBulan||!lama.bulan?.some(x=>x.bulan===b.data.gantiBulan&&x.realisasi!=null)))
+          return gagal('PDF pengganti harus sesuai bulan yang dipilih dan sudah tersimpan.');
+        if(b.data?.gantiRkas!=null&&(b.data.gantiRkas!==true||lama.pagu==null||!b.data.rkas||b.data.bulanan?.length))
+          return gagal('Pilih RKAS aktif untuk diganti.');
         ringkasan = siapkan(b, lama);
         if (lama.penerimaan && JSON.stringify(lama.penerimaan) !== JSON.stringify(ringkasan.penerimaan))
           return gagal('Koreksi penerimaan melalui formulir penerimaan.');
@@ -151,7 +179,7 @@ export async function laporan(db, actor, b, digest) {
         const revisi=b.data.revisi;
         if(revisi){
           if(!['Awal','Pergeseran','Perubahan'].includes(revisi.jenis)||typeof revisi.tanggal!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(revisi.tanggal)||!Number.isFinite(Date.parse(revisi.tanggal))||new Date(revisi.tanggal).toISOString().slice(0,10)!==revisi.tanggal||Number(revisi.tanggal.slice(0,4))!==tahun)return gagal('Periksa jenis dan tanggal pengesahan RKAS.');
-          if(lama.revisi?.tanggal&&revisi.tanggal<lama.revisi.tanggal)return gagal('RKAS lebih lama dari versi aktif. Gunakan riwayat untuk pemeriksaan.');
+          if(lama.revisi?.tanggal&&revisi.tanggal<lama.revisi.tanggal&&b.data.gantiRkas!==true)return gagal('RKAS lebih lama dari versi aktif. Gunakan Ganti PDF jika sedang mengoreksi salah unggah.');
           ringkasan.revisi={jenis:revisi.jenis,tanggal:revisi.tanggal};
         }else if(lama.revisi)return gagal('Informasi revisi RKAS wajib dipertahankan.');
         } else if (b.data.revisi) return gagal('Revisi RKAS hanya dapat diubah melalui impor RKAS.');
@@ -175,7 +203,7 @@ export async function laporan(db, actor, b, digest) {
       db,
       actor,
       scope,
-      pemulihan ? 'pulihkan_publikasi' : b.terbit ? 'terbit' : 'simpan_privat',
+      pemulihan ? 'pulihkan_publikasi' : scope==='bos'&&b.data?.koreksi ? 'koreksi_'+b.data.koreksi.aksi : b.terbit ? 'terbit' : 'simpan_privat',
       objek,
       'berhasil',
       true,
