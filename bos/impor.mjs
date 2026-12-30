@@ -2,14 +2,60 @@ import { halaman, rkasPdf, rincianPdf } from './ekstrak.mjs';
 import { rekapBelanja, gabungRekap } from './validasi-rincian-belanja.mjs';
 const uang=n=>n==null?'Belum tersedia':'Rp'+n.toLocaleString('id-ID');
 const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode }) {
+export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode, edit=true }) {
   const planMode=mode==='rkas';
+  const tersedia=(r?.bulan||[]).filter(x=>x.realisasi!=null).sort((a,b)=>a.bulan-b.bulan);
+  function daftar(pilih) {
+    const section=el(box,'section','',{className:'pn-section-card'});
+    el(section,'h2',planMode?'RKAS tersimpan':'Laporan pembelanjaan tersimpan');
+    el(section,'p',sumber+' · '+tahun,{className:'pn-intro'});
+    const rows=planMode?(r?.pagu==null?[]:[{label:'RKAS aktif',nilai:r.pagu}]):tersedia.map(x=>({label:bulan[x.bulan-1],nilai:x.realisasi,bulan:x.bulan}));
+    if(!rows.length){el(section,'p','Belum ada dokumen tersimpan untuk pilihan ini.');return;}
+    if(!planMode)el(section,'p',rows.length+' dari 12 bulan tersimpan.');
+    const list=el(section,'div','',{className:'pn-field-grid'});
+    const msg=el(section,'p','',{role:'alert'});
+    let busy=false;
+    let publish;
+    for(const row of rows){
+      const card=el(list,'article','',{className:'pn-section-card'});
+      el(card,'h3',row.label);
+      const nilai=el(card,'div','',{className:'pn-value-row'});
+      el(nilai,'span',planMode?'Pagu':'Realisasi');
+      el(nilai,'strong',!planMode&&row.nilai===0?'Rp0 · Nihil':uang(row.nilai));
+      if(planMode){
+        el(card,'p',r.revisi?[r.revisi.jenis,r.revisi.tanggal].join(' · '):'Informasi revisi belum tersedia.');
+        if(r.versiRkas)el(card,'small','Versi RKAS '+r.versiRkas);
+      }
+      if(!edit)continue;
+      const actions=el(card,'div','',{className:'pn-value-row'});
+      const ganti=el(actions,'button','Ganti PDF',{type:'button',aksi:'sekunder',ariaLabel:'Ganti PDF '+row.label});
+      ganti.onclick=()=>pilih(row.bulan??null);
+      const hapus=el(actions,'button','Hapus',{type:'button',aksi:'hapus',ariaLabel:'Hapus '+row.label,disabled:planMode&&tersedia.length>0});
+      if(planMode&&tersedia.length)el(card,'small','RKAS tidak dapat dihapus selama masih ada laporan pembelanjaan. Gunakan Ganti PDF.');
+      hapus.onclick=async()=>{
+        if(busy)return;
+        const terbit=!!publish?.checked;
+        const detail=planMode?'Pagu RKAS akan menjadi belum tersedia. Penerimaan dana tidak dihapus.':'Hanya '+row.label+' dihapus dari laporan aktif. Bulan lain tetap tersimpan.';
+        if(!confirm(detail+' Riwayat tetap tersimpan. '+(terbit?'Ringkasan portal akan diperbarui.':'Ringkasan yang sudah terbit tidak berubah.')+' Lanjutkan?'))return;
+        busy=true;hapus.disabled=true;ganti.disabled=true;
+        const permintaan=hapus.dataset.permintaan||(hapus.dataset.permintaan=crypto.randomUUID());
+        msg.textContent='Menyimpan koreksi…';
+        try{
+          await call('laporan_simpan',{tahun,sumber,versi,permintaan,terbit,data:{koreksi:planMode?{aksi:'hapus_rkas'}:{aksi:'hapus_bulan',bulan:row.bulan}}});
+          await baca();
+        }catch(err){msg.textContent=err.message;hapus.disabled=false;ganti.disabled=false;busy=false;}
+      };
+    }
+    if(edit&&!planMode)publish=field(section,'Terbitkan ringkasan hasil penghapusan ke portal','terbitKoreksi','checkbox');
+    el(section,'p','Daftar menampilkan hasil ekstraksi aktif, bukan berkas PDF asli. Riwayat tersimpan. Perubahan privat tidak mengubah ringkasan portal yang sudah terbit.',{className:'pn-intro'});
+  }
+  if(!edit){el(box,'p','Anda memiliki akses baca. Koreksi memerlukan izin Pengelola.');daftar();return;}
   if(!planMode&&r?.pagu==null){
     const empty=el(box,'article','',{className:'pn-empty'});
     el(empty,'h2','Anggaran belum tersedia');
     el(empty,'p','Unggah ARKAS untuk tahun dan sumber dana ini sebelum mengunggah laporan pembelanjaan.');
     el(empty,'button','Buka Unggah ARKAS',{aksi:'utama',type:'button',onclick:()=>document.querySelector('nav [data-p=rkas]')?.click()});
-    return;
+    daftar();return;
   }
   const f=el(box,'form','',{className:'pn-section-card pn-upload-flow'});
   el(f,'h2',planMode?'Dokumen anggaran':'Dokumen pembelanjaan');
@@ -33,8 +79,12 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mod
   const terbit=field(f,'Terbitkan ringkasan di portal','terbit','checkbox');
   const save=el(f,'button','Simpan',{disabled:true,aksi:'utama'});
   const msg=el(f,'p','',{role:'alert'});
-  let data,permintaan,seq=0;
+  const editInfo=el(f,'p','',{role:'status'});
+  const batal=el(f,'button','Batal ganti PDF',{type:'button',aksi:'sekunder',hidden:true});
+  let data,permintaan,seq=0,target;
   const reset=()=>{seq++;data=null;save.disabled=true;konfirmasi.checked=terbit.checked=false;pesan.replaceChildren();msg.textContent='';};
+  const pilih=bulanTarget=>{target=bulanTarget;file.multiple=false;file.value='';file.dispatchEvent(new Event('change'));editInfo.textContent='Mengganti '+(planMode?'RKAS aktif':bulan[target-1])+'. Pilih PDF pengganti, lalu periksa dan simpan.';batal.hidden=false;f.scrollIntoView({block:'start'});file.focus({preventScroll:true});};
+  batal.onclick=()=>{target=undefined;file.multiple=!planMode;file.value='';file.dispatchEvent(new Event('change'));editInfo.textContent='';batal.hidden=true;};
   file.onchange=reset;
   if(planMode)jenis.onchange=pengesahan.onchange=()=>{permintaan=crypto.randomUUID();};
   terbit.onchange=()=>{permintaan=crypto.randomUUID();};
@@ -42,18 +92,19 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mod
   cek.onclick=async()=>{
     reset();const id=seq;cek.disabled=true;
     try{
-      if(!file.files.length||file.files.length>(planMode?1:12))throw Error(planMode?'Pilih satu PDF RKAS.':'Pilih 1–12 laporan bulanan.');
+      if(!file.files.length||file.files.length>(planMode||target!==undefined?1:12))throw Error(planMode?'Pilih satu PDF RKAS.':'Pilih 1–12 laporan bulanan.');
       pesan.textContent='Membaca dan memeriksa dokumen…';
       const plan=planMode?rkasPdf(await halaman(file.files[0]),sumber):null;
       if(plan&&plan.tahun!==tahun)throw Error('Tahun RKAS berbeda.');
       const docs=[];
       if(!planMode)for(const doc of file.files)docs.push(rincianPdf(await halaman(doc),sumber));
       if(seq!==id)return;
+      if(!planMode&&target!==undefined&&(docs.length!==1||docs[0].bulan!==target))throw Error('PDF pengganti harus untuk '+bulan[target-1]+'.');
       const ident=plan||{tahun,sumber,npsn:'30100630',namaSekolah:'SDN 05 Tekarang'};
       const rekap=gabungRekap(rekapBelanja(docs,ident),r?.bulan||[]);
       const pagu=plan?plan.totalBelanja.total:r.pagu;
       if(rekap.realisasi!=null&&rekap.realisasi>pagu)throw Error('Belanja melampaui pagu.');
-      data={rkas:plan,bulanan:docs,penerimaan:r?.penerimaan?.rincian||[]};
+      data={rkas:plan,bulanan:docs,penerimaan:r?.penerimaan?.rincian||[],...(target!==undefined?(planMode?{gantiRkas:true}:{gantiBulan:target}):{})};
       permintaan=crypto.randomUUID();
       pesan.replaceChildren();
       el(pesan,'h3','Dokumen berhasil dibaca',{className:'pn-ok'});
@@ -80,4 +131,5 @@ export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mod
     try{await call('laporan_simpan',{tahun,sumber,versi,permintaan,data:{...data,...(planMode?{revisi:{jenis:jenis.value,tanggal:pengesahan.value}}:{})},terbit:terbit.checked});await baca();}
     catch(err){save.disabled=false;msg.textContent=err.message;}
   };
+  daftar(pilih);
 }

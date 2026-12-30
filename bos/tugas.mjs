@@ -16,8 +16,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     if (id !== seq) return;
     status.textContent = versi ? 'Versi tersimpan: ' + versi : 'Belum ada laporan.';
     if (['rkas','belanja'].includes(tabel)) {
-      if (!edit) { el(box,'p','Anda memiliki akses baca. Unggah dokumen memerlukan izin Pengelola.');return; }
-      return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode:tabel });
+      return (await import('./impor.mjs')).impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode:tabel, edit });
     }
     if (tabel === 'ringkas') {
       el(box,'p','Pantau anggaran, dana yang diterima, dan realisasi berdasarkan dokumen yang telah disimpan.',{className:'pn-intro'});

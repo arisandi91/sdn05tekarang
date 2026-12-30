@@ -47,3 +47,6 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 - [ ] Uji privat unggah PDF asli bulan nihil Januari/Februari serta bulan bertransaksi, RKAS dan XLSX Rapor Pendidikan; cek penyimpanan, cakupan dan publikasi sesuai kewenangan.
 - [ ] Ukur latensi perpindahan menu pada koneksi pengguna nyata; optimasi D1/timeout telah dirilis, dampak produksi belum terukur.
 - [ ] Jadikan repositori privat melalui pengaturan GitHub oleh pemilik; periksa kembali konektor, integrasi Cloudflare dan kuota/biaya Actions sebelum menjalankan beban tambahan. Konektor yang tersedia belum mendukung perubahan visibilitas.
+
+## Evaluasi 30 Desember 2026
+- [ ] Kandidat daftar dokumen BOS dan koreksi salah unggah di kedua menu: uji CI, persetujuan pemilik, Worker dan Pages BOS, verifikasi produksi dan UAT. Pertahankan sejarah, penerimaan, izin dan publikasi eksplisit.
