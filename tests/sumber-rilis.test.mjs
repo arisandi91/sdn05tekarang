@@ -34,7 +34,7 @@ test('tahun footer mengikuti WIB saat tahun baru dan tidak ada tahun hak cipta s
  assert.equal(tahun(new Date('2026-12-31T16:59:59Z')),'2026');
  assert.equal(tahun(new Date('2026-12-31T17:00:00Z')),'2027');
  assert.equal(tahun(new Date('2030-12-31T17:00:00Z')),'2031');
- assert.doesNotMatch(readFileSync('web/layout.js','utf8'),/©\\s*20\\d{2}/);
- assert.match(readFileSync('operasional/build-rilis.sh','utf8'),/node operasional\\/pasang-footer.mjs/);
+ assert.doesNotMatch(readFileSync('web/layout.js','utf8'),/©\s*20\d{2}/);
+ assert.match(readFileSync('operasional/build-rilis.sh','utf8'),/node operasional\/pasang-footer\.mjs/);
  assert.match(readFileSync('web/footer.css','utf8'),/@media print/);
 });

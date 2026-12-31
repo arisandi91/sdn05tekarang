@@ -19,7 +19,6 @@
     document.querySelectorAll('[data-sekolah-teks]').forEach(n=>{n.textContent=d[n.dataset.sekolahTeks]??'';});
     document.querySelectorAll('[data-sekolah-logo]').forEach(n=>{n.alt='Logo '+d.namaSekolah;});
     document.querySelectorAll('[data-sekolah-akreditasi]').forEach(n=>{n.textContent='NPSN: '+d.npsn+' · Terakreditasi '+d.nilaiAkreditasi;});
-    document.querySelectorAll('[data-sekolah-hakcipta]').forEach(n=>{n.dataset.sekolahHakcipta=d.namaSekolah;});
     window.SDN05Footer?.perbarui();
     document.querySelectorAll('[data-sekolah-sosial]').forEach(n=>{const k=n.dataset.sekolahSosial, url=d['link'+k];n.hidden=!url;if(url)n.href=url;else n.removeAttribute('href');if(n.hasAttribute('data-sekolah-handle'))n.textContent=k+(d['handle'+k]?' ('+d['handle'+k]+')':'');});
   }
