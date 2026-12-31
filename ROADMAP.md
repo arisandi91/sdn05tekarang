@@ -18,7 +18,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 
 ## 3. Desain, bahasa dan performa
 - [ ] Audit manual EYD V/KBBI pada seluruh halaman aktual, tujuh panel, pesan Worker, dialog, formulir, aksesibilitas, ekspor dan cetak; koreksi hanya teks tampilan yang salah, bukan kontrak data.
-- [ ] Audit jumlah request dan penghematan kuota tanpa polling produksi. Tinjau tautan rusak dan performa lokal.
+- [ ] Audit jumlah request untuk diagnosis performa, tinjau tautan rusak dan performa lokal tanpa menetapkan pembatasan sepihak.
 
 ## Penerimaan antarmuka sebelum peluncuran
 - [ ] Tinjau pengecualian gaya lokal ketika menguji data representatif, terutama warna tetap, ikon, fokus, status kosong dan aksi yang hanya muncul pada baris berisi data. Jalankan ulang inventaris dan bandingkan gaya terhitung setelah koreksi.
@@ -28,7 +28,7 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 
 ## 4. Infrastruktur, kuota dan cadangan
 - [ ] Tinjau kompatibilitas Worker aktif dan kandidat rollback; konfigurasi root/build delapan Pages sudah diterapkan.
-- [ ] Ikuti kebijakan kuota AGENTS.md. Workers Free dikonfirmasi lewat dasbor pemilik; deployment otomatis nonaktif. Gunakan Direct Upload, jangan menaikkan paket.
+- [x] Pulihkan deployment otomatis produksi main untuk kedelapan Pages; diverifikasi melalui API 31 Desember 2026. Jangan menetapkan pembatasan kuota, CI, deployment atau layanan tanpa permintaan eksplisit pemilik; biaya baru memerlukan persetujuan.
 - [ ] Sebelum rilis backend/data yang relevan, periksa titik pemulihan D1, inventaris R2 dan dokumen Google asli sesuai risiko.
 - [ ] Tinjau kompatibilitas rollback backend/frontend dan data terkini sebelum rilis; titik rollback dan urutan rilis tercatat di operasional/PANDUAN-RILIS.md, belum diuji di produksi.
 
@@ -46,4 +46,4 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 - [ ] UAT rilis PR #20–24 pada laptop/HP: navigasi, katalog, kalender, filter/detail/cetak buku tamu, tema slate, cache header Surat, pratinjau BOS dan Mutu, serta Transparansi. CI gabungan sudah lulus; jangan ulang implementasi tanpa temuan baru.
 - [ ] Uji privat unggah PDF asli bulan nihil Januari/Februari serta bulan bertransaksi, RKAS dan XLSX Rapor Pendidikan; cek penyimpanan, cakupan dan publikasi sesuai kewenangan.
 - [ ] Ukur latensi perpindahan menu pada koneksi pengguna nyata; optimasi D1/timeout telah dirilis, dampak produksi belum terukur.
-- [ ] Jadikan repositori privat melalui pengaturan GitHub oleh pemilik; periksa kembali konektor, integrasi Cloudflare dan kuota/biaya Actions sebelum menjalankan beban tambahan. Konektor yang tersedia belum mendukung perubahan visibilitas.
+- [ ] Jadikan repositori privat melalui pengaturan GitHub oleh pemilik; periksa kembali konektor dan integrasi Cloudflare; biaya baru memerlukan persetujuan pemilik. Konektor yang tersedia belum mendukung perubahan visibilitas.

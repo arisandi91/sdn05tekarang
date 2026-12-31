@@ -29,7 +29,7 @@ Ubah token utama di [tema bersama](web/tema-bersama.css) pada cabang terpisah. P
 
 Jika tampilan rusak setelah rilis, catat commit dan aplikasi terdampak. Di Cloudflare Pages pilih proyek yang tepat, buka riwayat deployment produksi dan pilih versi sukses terakhir yang sudah diverifikasi. Periksa kompatibilitas aset portal bersama dengan Surat dan BMD sebelum rollback. Setelah rollback, periksa status deployment dan buat PR pembalik perubahan bermasalah agar rilis berikutnya tidak membawanya kembali.
 
-Rollback Pages tidak memulihkan database atau Worker. Untuk Worker, periksa versi aktif, binding, perubahan skema dan kompatibilitas data bersama pemilik sebelum memilih versi yang diketahui baik. Jangan menimpa D1 atau R2 untuk memperbaiki tampilan. Pastikan kuota Worker tersedia sebelum uji aplikasi produksi.
+Rollback Pages tidak memulihkan database atau Worker. Untuk Worker, periksa versi aktif, binding, perubahan skema dan kompatibilitas data bersama pemilik sebelum memilih versi yang diketahui baik. Jangan menimpa D1 atau R2 untuk memperbaiki tampilan. Uji aplikasi produksi sesuai kebutuhan dan laporkan limit aktual bila terjadi.
 
 ## Akses aplikasi mandiri
 Belutmetik pada domain belutmetik.sdn05tekarang.sch.id hanya untuk Super Admin. Akun dan Hak Akses memberikan Tidak Ada/Pemantau/Pengelola pada Humas, Pelayanan Publik, Surat, BMD, BOS, Mutu. Kepala sekolah masuk menggunakan akun pegawai sendiri dan pindah antar aplikasi berizin; Belutmetik tidak tersedia. Super Admin dapat pindah ke semua aplikasi dan kembali melalui verifikasi ulang tanpa akun tambahan. Gunakan prosedur aktif sesuai izin; jangan mengubah akun atau sandi nyata tanpa izin. Smoke GET domain dan verifikasi metadata rilis rutin diizinkan menurut AGENTS.md.
