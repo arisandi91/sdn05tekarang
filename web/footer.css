@@ -1,0 +1,7 @@
+/* Kredit bersama: ringkas, responsif, tidak ikut cetak dokumen. */
+.sdn05-footer-identitas{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;width:100%;max-width:100%;min-width:0;font:500 12px/1.5 var(--ui-font,Inter,system-ui,sans-serif);text-align:center;overflow-wrap:anywhere}
+.sdn05-footer-mandiri{padding:14px 12px;background:var(--warna-utama,#b91c1c);color:#fff;border-top:2px solid var(--panel-aksen,#d4a72c)}
+#slot-footer .sdn05-footer-identitas{color:#fff}
+.lp-footer .sdn05-footer-identitas{flex:1 0 100%;padding:10px 0 0;border-top:1px solid var(--panel-garis,#e2e8f0);color:var(--panel-muted,#475569)}
+@media(max-width:520px){.sdn05-footer-identitas{flex-direction:column;gap:3px}}
+@media print{.sdn05-footer-identitas,.sdn05-footer-mandiri{display:none!important}}

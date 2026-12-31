@@ -325,6 +325,9 @@ with sync_playwright() as p:
                 page.evaluate("key=>sessionStorage.setItem(key,'uji')", key)
                 page.reload()
                 page.locator(".pn-masuk").wait_for(state="hidden")
+                expect(page.locator("[data-footer-ekosistem]")).to_have_count(1)
+                expect(page.locator("[data-footer-kredit]")).to_have_text("Dirancang dan dikembangkan oleh Ari Sandi")
+                expect(page.locator("[data-footer-ekosistem]")).to_be_visible()
                 page.locator(".pn-menu button").first.wait_for(state="attached")
                 page.locator(".pn-profil-btn").click()
                 page.locator(".pn-buka-profil").click()
@@ -479,6 +482,10 @@ with sync_playwright() as p:
             app = f.name
             page.goto("https://" + f.parent.name + ".test/" + f.name)
             check(app)
+            if f.name not in ("maintenance.html", "survei.html"):
+                expect(page.locator("[data-footer-ekosistem]")).to_have_count(1)
+                expect(page.locator("[data-footer-kredit]")).to_have_text("Dirancang dan dikembangkan oleh Ari Sandi")
+                assert page.locator("[data-footer-tahun]").text_content() == page.evaluate("() => `© ${window.SDN05Footer.tahunWIB()} SDN 05 Tekarang`")
             expect(page.locator("main details,main summary")).to_have_count(0)
             if f.parent.name=="layanan":
                 expect(page.locator(".lp-service-card")).not_to_have_count(0)

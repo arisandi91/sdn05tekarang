@@ -19,7 +19,7 @@
     document.querySelectorAll('[data-sekolah-teks]').forEach(n=>{n.textContent=d[n.dataset.sekolahTeks]??'';});
     document.querySelectorAll('[data-sekolah-logo]').forEach(n=>{n.alt='Logo '+d.namaSekolah;});
     document.querySelectorAll('[data-sekolah-akreditasi]').forEach(n=>{n.textContent='NPSN: '+d.npsn+' · Terakreditasi '+d.nilaiAkreditasi;});
-    document.querySelectorAll('[data-sekolah-hakcipta]').forEach(n=>{n.textContent='© 2026 '+d.namaSekolah+' · '+d.lokasiSingkat;});
+    window.SDN05Footer?.perbarui();
     document.querySelectorAll('[data-sekolah-sosial]').forEach(n=>{const k=n.dataset.sekolahSosial, url=d['link'+k];n.hidden=!url;if(url)n.href=url;else n.removeAttribute('href');if(n.hasAttribute('data-sekolah-handle'))n.textContent=k+(d['handle'+k]?' ('+d['handle'+k]+')':'');});
   }
   function renderHeader(d, halamanAktif) {
@@ -162,8 +162,7 @@
 
         <div class="border-t border-white/10">
           <div class="max-w-6xl mx-auto px-4 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-200/70">
-            <div data-sekolah-hakcipta>© 2026 ${d.namaSekolah} · ${d.lokasiSingkat}</div>
-            <div>Portal Resmi Informasi &amp; Pelayanan Publik</div>
+            <div data-footer-ekosistem></div>
           </div>
         </div>
       </footer>
