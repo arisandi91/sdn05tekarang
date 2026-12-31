@@ -1,5 +1,5 @@
 # Arsitektur ekosistem SDN 05 Tekarang
-Arsitektur aktif per 29 Desember 2026: delapan proyek Pages telah diterbitkan melalui Direct Upload, satu Worker bersama. Status deployment, hasil uji dan batas penerimaan pengguna tercatat di PROGRESS.md; spesifikasi adalah kontrak fungsi, bukan bukti bahwa semua fitur sudah teruji.
+Arsitektur aktif per 31 Desember 2026: delapan proyek Pages telah diterbitkan melalui Direct Upload pada rilis sebelumnya dan kini memakai deployment otomatis produksi main; satu Worker bersama. Status deployment, hasil uji dan batas penerimaan pengguna tercatat di PROGRESS.md; spesifikasi adalah kontrak fungsi, bukan bukti bahwa semua fitur sudah teruji.
 
 ## Topologi
 | Produk | Direktori sumber | Domain | Fungsi |
@@ -13,7 +13,7 @@ Arsitektur aktif per 29 Desember 2026: delapan proyek Pages telah diterbitkan me
 | Kelola BOS | bos/ | bos.sdn05tekarang.sch.id | Anggaran, penerimaan, realisasi |
 | Kelola Mutu | mutu/ | mutu.sdn05tekarang.sch.id | Rapor Pendidikan, PBD dan tindak lanjut |
 
-Tujuh frontend aplikasi dan satu portal; satu backend Worker modular, D1, R2, integrasi Google yang sudah ada. Tidak menambah database/Worker per aplikasi tanpa alasan. DASI independen, tidak diintegrasikan. Delapan proyek Pages aktif memakai root repositori, build operasional/build-rilis.sh dan output dist/{web,belutmetik,humas,layanan,surat,bmd,bos,mutu}; deployment otomatis dan preview nonaktif. Surat bersumber tunggal surat/; identifier sesi/API esurat tetap dipertahankan untuk kompatibilitas. Cek batas paket gratis sebelum provisioning baru. Gunakan tema, logo, panel dan kontrak API bersama. Jangan deploy dari branch kerja.
+Tujuh frontend aplikasi dan satu portal; satu backend Worker modular, D1, R2, integrasi Google yang sudah ada. Tidak menambah database/Worker per aplikasi tanpa alasan. DASI independen, tidak diintegrasikan. Delapan proyek Pages aktif memakai root repositori, build operasional/build-rilis.sh dan output dist/{web,belutmetik,humas,layanan,surat,bmd,bos,mutu}; deployment otomatis produksi main aktif; pengaturan preview publik mengikuti keputusan pemilik, bukan pembatasan sepihak. Surat bersumber tunggal surat/; identifier sesi/API esurat tetap dipertahankan untuk kompatibilitas. Cek batas paket gratis sebelum provisioning baru. Gunakan tema, logo, panel dan kontrak API bersama. Jangan deploy produksi dari branch kerja.
 
 ## Identitas dan akses
 - Belutmetik hanya untuk satu peran Super Admin yang ditetapkan pemilik. Tidak ada akses Belutmetik untuk kepala sekolah, pengawas, operator atau pegawai, termasuk melalui URL/API langsung. Tidak tersedia sebagai aplikasi yang dapat diberikan kepada pegawai. Tidak ada pendaftaran Super Admin publik, akun admin bersama atau akun admin kedua. Tetapkan prosedur pemulihan resmi dengan otorisasi pemilik.
