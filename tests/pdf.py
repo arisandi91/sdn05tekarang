@@ -26,7 +26,14 @@ def respond(r):
         b=r.request.post_data_json if r.request.method=="POST" else {}
         if b.get("action")=="laporan_simpan":
             saved.append(b["data"])
-        ringkasan=dict(pagu=1000,bulan=[]) if saved else None
+        if b.get("sumber")=="BOS Kinerja":
+            ringkasan=dict(pagu=1000,bulan=[dict(bulan=3,realisasi=100),dict(bulan=4,realisasi=0),dict(bulan=5,realisasi=50)])
+        else:
+            bulan={}
+            for data in saved:
+                for doc in data.get("bulanan",[]):
+                    bulan[doc["bulan"]]=doc["totalTercetak"] if doc["totalTercetak"] is not None else 0
+            ringkasan=dict(pagu=1000,bulan=[dict(bulan=k,realisasi=v) for k,v in bulan.items()]) if saved else None
         return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=len(saved),ringkasan=ringkasan,profil=dict(izin=1,nama="Uji",peran=["Pengelola"],aplikasi=[])))
     r.abort()
 
@@ -39,6 +46,21 @@ with sync_playwright() as p:
     page.goto("https://panel.test/index.html")
     page.get_by_role("button",name="Unggah Pembelanjaan",exact=True).click()
     expect(page.get_by_text("Anggaran belum tersedia")).to_be_visible()
+    status=page.locator(".pn-bos-status")
+    expect(status.locator("[data-bulan]")).to_have_count(12)
+    expect(status.locator("[data-status=belum]")).to_have_count(12)
+    expect(status).to_contain_text("0 dari 12 bulan tersimpan")
+    page.select_option('[name=sumber]',"BOS Kinerja")
+    expect(status).to_contain_text("3 dari 12 bulan tersimpan")
+    expect(status.locator("[data-bulan='3']")).to_contain_text("Sudah tersimpan")
+    expect(status.locator("[data-bulan='4']")).to_contain_text("Nihil · tersimpan")
+    expect(status.locator("[data-bulan='5']")).to_contain_text("Rp50")
+    expect(status.locator("[data-status=belum]")).to_have_count(9)
+    page.set_viewport_size(dict(width=390,height=844))
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size(dict(width=1280,height=800))
+    page.select_option('[name=sumber]',"BOS Reguler")
+    expect(status).to_contain_text("0 dari 12 bulan tersimpan")
     page.get_by_role("button",name="Buka Unggah ARKAS").click()
     expect(page.locator("[name=bulanan]")).to_have_count(0)
     year=page.input_value('[name=tahun]')
@@ -66,11 +88,14 @@ with sync_playwright() as p:
         "05-01-"+year+" B1 Privat 250 250 750","Total Realisasi 250","1/1"]))
     page.get_by_text("Periksa dokumen").click()
     expect(page.locator('.pn-preview')).to_contain_text("Rp250")
+    expect(status.locator("[data-bulan='1']")).to_contain_text("Belum diunggah")
     page.check('[name=konfirmasi]')
     page.get_by_role("button",name="Simpan",exact=True).click()
     expect(page.get_by_role("button",name="Simpan",exact=True)).to_be_disabled()
     expect(page.locator('.pn-preview')).to_be_empty()
     assert len(saved)==2 and saved[1]["rkas"] is None and len(saved[1]["bulanan"])==1
+    expect(status).to_contain_text("1 dari 12 bulan tersimpan")
+    expect(status.locator("[data-bulan='1']")).to_contain_text("Sudah tersimpan")
     page.set_input_files('[name=bulanan]',make(["BUKU PEMBANTU RINCIAN OBJEK BELANJA",
         "Bulan Februari Tahun "+year,*ident,"Anggaran Belanja : Rp 1.000",
         "Tanggal No BKU Uraian Realisasi Jumlah Sisa Anggaran",
@@ -83,6 +108,10 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Simpan",exact=True).click()
     expect(page.locator('.pn-preview')).to_be_empty()
     assert len(saved)==3 and saved[2]["bulanan"][0]["baris"]==[] and saved[2]["bulanan"][0]["totalTercetak"] is None
+    expect(status).to_contain_text("2 dari 12 bulan tersimpan")
+    expect(status.locator("[data-bulan='1']")).to_contain_text("Rp250")
+    expect(status.locator("[data-bulan='2']")).to_contain_text("Nihil · tersimpan")
+    expect(status.locator("[data-status=belum]")).to_have_count(10)
     page.get_by_role("button",name="Input Penerimaan Dana",exact=True).click()
     expect(page.locator("[name=rkas],[name=bulanan]")).to_have_count(0)
     browser.close()

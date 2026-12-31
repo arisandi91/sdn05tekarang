@@ -2,8 +2,27 @@ import { halaman, rkasPdf, rincianPdf } from './ekstrak.mjs';
 import { rekapBelanja, gabungRekap } from './validasi-rincian-belanja.mjs';
 const uang=n=>n==null?'Belum tersedia':'Rp'+n.toLocaleString('id-ID');
 const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function kelengkapan(parent,el,r,tahun,sumber){
+  const panel=el(parent,'section','',{className:'pn-section-card pn-bos-status'});
+  el(panel,'h2','Status laporan bulanan');
+  const tersimpan=new Map((r?.bulan||[]).filter(x=>x.realisasi!=null).map(x=>[x.bulan,x.realisasi]));
+  const jumlah=bulan.filter((_,i)=>tersimpan.has(i+1)).length;
+  el(panel,'p',tahun+' · '+sumber+' · '+jumlah+' dari 12 bulan tersimpan.',{className:'pn-intro'});
+  const grid=el(panel,'div','',{className:'pn-month-grid'});
+  for(const [i,nama] of bulan.entries()){
+    const ada=tersimpan.has(i+1),nilai=tersimpan.get(i+1);
+    const card=el(grid,'div','',{className:'pn-month-cell'});
+    card.dataset.bulan=String(i+1);
+    card.dataset.status=ada?(nilai===0?'nihil':'tersimpan'):'belum';
+    el(card,'span',nama);
+    el(card,'strong',ada?(nilai===0?'Nihil · tersimpan':'Sudah tersimpan'):'Belum diunggah',{className:ada?'pn-ok':''});
+    if(ada)el(card,'span',uang(nilai));
+  }
+  el(panel,'p','Bulan yang sudah tersimpan dapat diperbarui. Status berubah setelah penyimpanan berhasil.');
+}
 export function impor({ box, el, field, sumber, tahun, versi, r, call, baca, mode }) {
   const planMode=mode==='rkas';
+  if(!planMode)kelengkapan(box,el,r,tahun,sumber);
   if(!planMode&&r?.pagu==null){
     const empty=el(box,'article','',{className:'pn-empty'});
     el(empty,'h2','Anggaran belum tersedia');
