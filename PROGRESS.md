@@ -34,3 +34,6 @@ Ikuti roadmap dan hasil evaluasi pemilik. Untuk bug/fitur baru: implementasi dan
 
 ## Kandidat penyatuan Pelayanan Publik 31 Desember 2026
 Pemilik menyetujui implementasi semua sepuluh layanan sekarang dan dokumen SP ditandatangani menyusul. Audit D1 sebelumnya: survei dan respons_skm masing-masing 0; tetap pertahankan seluruh arsip. Kandidat mengonsolidasikan portal, buku tamu, pengaduan, SKM, katalog berversi, maklumat dan QR. Perubahan Worker memerlukan rilis terkoordinasi dan verifikasi CI/produksi; pengesahan SK tambahan belum terjadi. Jangan menganggap kandidat sudah tayang sebelum verifikasi.
+
+## Kandidat footer ekosistem 31 Desember 2026
+Pemilik menyetujui tahun hak cipta otomatis menurut kalender WIB dan kredit Ari Sandi pada portal serta seluruh aplikasi. Komponen bersama dihasilkan pada delapan Pages; tidak mengubah Worker, D1, autentikasi, data, atau paket. Uji batas tahun 2026/2027 dan tampilan browser. Status produksi mengikuti CI dan canonical deployment.

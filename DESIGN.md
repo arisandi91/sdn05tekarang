@@ -140,3 +140,6 @@ Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produks
 - Portal publik pada zoom 100% memakai judul 26–32px, isi 14–16px, jarak vertikal sekitar 12–26px, hero foto lebih rendah, kalender desktop dengan bar bulan/filter ringkas dan sel tanggal minimum 52px pada desktop dan 58px pada HP. Kartu Rapor Pendidikan 3 kolom desktop, 2 kolom tablet/HP (1 jika sangat sempit), nomor versi internal tidak ditampilkan. Jangan mengecilkan zoom/transform atau mengurangi area baca/cetak. Formulir layanan mandiri yang sudah ringkas tetap dipertahankan.
 
 - Sidebar bersama memakai slate gelap (#253244), teks terang, menu aktif campuran tema dan slate dengan aksen emas; area kerja tetap terang. Tema dikelola terpusat, tidak memengaruhi format cetak. Kontras navigasi diuji minimal 4,5:1.
+
+## Footer ekosistem — keputusan pemilik 31 Desember 2026
+Portal dan tujuh aplikasi memakai satu sumber `web/footer.js` dan `web/footer.css` melalui build `operasional/pasang-footer.mjs`. Hak cipta © tahun kalender WIB SDN 05 Tekarang; kredit: Dirancang dan dikembangkan oleh Ari Sandi. Jangan hardcode tahun, jangan duplikasi footer, pertahankan identitas sekolah dan tema merah, serta sembunyikan kredit pada cetak resmi. Halaman pengalihan/pemeliharaan bukan layar aplikasi normal.
