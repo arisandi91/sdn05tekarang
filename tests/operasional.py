@@ -82,6 +82,9 @@ with sync_playwright() as p:
             assert conflicts[-1]["versi"]=="versi-awal"
             assert conflicts[-1]["data"]["judul"]=="Draf judul lokal"
         if app=="layanan":
+            page.locator("nav").get_by_text("Standar Pelayanan",exact=True).click()
+            expect(page.locator("main article")).to_have_count(10)
+            page.locator("nav").get_by_text("Buku Tamu Umum",exact=True).click()
             page.get_by_role("button",name="Detail",exact=True).click()
             expect(page.get_by_text("Detail kunjungan",exact=True)).to_be_visible()
             page.get_by_role("button",name="Kembali ke buku tamu").click()
@@ -92,8 +95,8 @@ with sync_playwright() as p:
             page.evaluate("() => { window.print=()=>{window.cetakUji=document.querySelector('.pn-cetak-tamu').textContent;}; }")
             page.get_by_role("button",name="Cetak buku tamu").click()
             page.wait_for_function("window.cetakUji?.includes('Tamu Uji')")
-            page.get_by_text("Rekap SKM",exact=True).click()
-            expect(page.locator("main article")).to_contain_text("Belum ada respons")
+            page.get_by_text("Rekap IKM",exact=True).click()
+            expect(page.locator("main [role=status]")).to_contain_text("Belum ada respons")
         if app=="bos":
             page.locator("nav button").last.click()
             page.get_by_text("Tambah pencairan").click()

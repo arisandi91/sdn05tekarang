@@ -107,3 +107,16 @@ test('Pengelola mengatur SKM dan mengecualikan respons tanpa mengubah nilai asli
  assert.equal((await call({...q,action:'skm_respons'})).ok,false);
  assert.equal((await call({...b,versi:2,permintaan:crypto.randomUUID()})).ok,false);
 });
+
+test('katalog sepuluh layanan, pengesahan terpisah, SKM baru dan arsip lama tidak menerima kiriman',async t=>{
+ const {call,sql,verify,env,login}=await sekolah(t);
+ const daftar=await call('standar_info');assert.equal(daftar.katalog.length,10);assert.equal(daftar.katalog.filter(x=>x.disahkan).length,5);
+ const pin=await login('layanan');const data={...daftar.katalog[5],waktu:'Uji waktu'};
+ const b={action:'standar_simpan',scope:'layanan',pin,objek:'5',versi:0,permintaan:crypto.randomUUID(),konfirmasi:true,data};
+ assert.equal((await call(b)).ok,true);assert.equal((await call(b)).ok,true);assert.equal((await call('standar_info')).katalog[5].waktu,'Uji waktu');
+ assert.equal((await call({...b,permintaan:crypto.randomUUID(),data:{...data,disahkan:true}})).ok,false);
+ sql.exec("UPDATE akun_pegawai SET layanan=2 WHERE id='p'");assert.equal((await call({...b,permintaan:crypto.randomUUID(),versi:1})).ok,false);
+ Object.assign(env,{SKM_AKTIF:'1',TURNSTILE_SITEKEY:'uji'});verify('layanan','skm_kirim');const respons=await call({action:'skm_kirim',id:crypto.randomUUID(),perangkat:crypto.randomUUID(),layanan:9,nilai:Array(9).fill(4),turnstile:'uji'});assert.equal(respons.ok,true,respons.error);
+ verify('sdn05','layanan_simpan');assert.equal((await call({action:'simpan',tabel:'survei',permintaan:crypto.randomUUID(),data:{jenis_kelamin:'Laki-laki',pendidikan:'S1',pekerjaan:'Guru',jenis_layanan:'Administrasi / Surat Keterangan',...Object.fromEntries(Array.from({length:9},(_,i)=>['u'+(i+1),'4']))},turnstile:'uji'})).ok,false);
+ assert.equal(sql.prepare('SELECT count(*) n FROM survei').get().n,0);
+});

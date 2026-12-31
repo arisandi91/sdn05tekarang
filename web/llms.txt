@@ -10,9 +10,9 @@
 - [Kontak & Lokasi](https://sdn05tekarang.sch.id/kontak.html): Alamat lengkap di Desa Tekarang, jam operasional pelayanan, dan peta lokasi.
 
 ## Layanan Publik Daring
-- [Buku Tamu Umum](https://sdn05tekarang.sch.id/btu.html): Formulir kunjungan daring untuk orang tua murid dan tamu umum.
-- [Buku Tamu Khusus](https://sdn05tekarang.sch.id/btk.html): Formulir kunjungan untuk tamu dinas dan instansi mitra.
-- [Buku Tamu Pengawas](https://sdn05tekarang.sch.id/btkp.html): Formulir kunjungan supervisi dan pembinaan pengawas sekolah.
-- [Pengaduan & Aspirasi](https://sdn05tekarang.sch.id/pengaduan.html): Kanal penyampaian masukan dan laporan dengan nomor tiket pantauan.
-- [Lacak Status Pengaduan](https://sdn05tekarang.sch.id/lacak.html): Pemantauan tindak lanjut pengaduan menggunakan nomor tiket.
-- [Survei Kepuasan Masyarakat (SKM)](https://sdn05tekarang.sch.id/survei.html): Penilaian mutu pelayanan publik SDN 05 Tekarang.
+- [Buku Tamu Umum](https://layanan.sdn05tekarang.sch.id/btu.html): Formulir kunjungan daring untuk orang tua murid dan tamu umum.
+- [Buku Tamu Khusus](https://layanan.sdn05tekarang.sch.id/btk.html): Formulir kunjungan untuk tamu dinas dan instansi mitra.
+- [Buku Tamu Pengawas](https://layanan.sdn05tekarang.sch.id/btkp.html): Formulir kunjungan supervisi dan pembinaan pengawas sekolah.
+- [Pengaduan & Aspirasi](https://layanan.sdn05tekarang.sch.id/pengaduan.html): Kanal penyampaian masukan dan laporan dengan nomor tiket pantauan.
+- [Lacak Status Pengaduan](https://layanan.sdn05tekarang.sch.id/lacak.html): Pemantauan tindak lanjut pengaduan menggunakan nomor tiket.
+- [Survei Kepuasan Masyarakat (SKM)](https://layanan.sdn05tekarang.sch.id/#survei): Penilaian mutu pelayanan publik SDN 05 Tekarang.

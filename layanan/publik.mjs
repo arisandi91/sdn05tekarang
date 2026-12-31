@@ -1,4 +1,5 @@
-import { standar, unsur } from './skm.mjs';
+import { unsur } from './skm.mjs';
+import { defaultKatalog } from './katalog.mjs';
 const api = 'https://api.sdn05tekarang.sch.id/';
 const add = (p, tag, text = '', props = {}) => {
   const n = Object.assign(document.createElement(tag), { textContent: text }, props);
@@ -31,7 +32,7 @@ async function buka() {
   const f = add(q('isi'), 'form');
   const pilih = add(add(f, 'label', 'Layanan yang diterima '), 'select', '', { required: true });
   add(pilih, 'option', 'Pilih layanan', { value: '' });
-  standar.forEach(([nama], i) => add(pilih, 'option', nama, { value: String(i) }));
+  (Array.isArray(r.katalog)?r.katalog:defaultKatalog().slice(0,5)).forEach(x=>add(pilih,'option',x.nama,{value:String(x.id)}));
   unsur.forEach(([, pertanyaan, pilihan], i) => {
     const box = add(f, 'fieldset');
     add(box, 'legend', pertanyaan);
@@ -102,30 +103,28 @@ async function buka() {
     }
   };
 }
-// Standar tidak bergantung pada koneksi atau status penerimaan survei.
-add(q('standar'), 'h2', 'Informasi standar pelayanan');
-add(q('standar'), 'p', 'Acuan: SK Nomor 400.3.11/09/SDN.05/2026 tanggal 5 Januari 2026. Konfirmasi ketentuan yang berlaku kepada sekolah.');
-const ringkas=[
- ['Pemilik ijazah atau penerima kuasa membawa identitas, ijazah asli, formulir dan paling banyak 10 lembar fotokopi.','Petugas memeriksa persyaratan, memproses pengesahan dan menyerahkan hasil.','Fotokopi ijazah yang disahkan.'],
- ['Bawa rapor asli serta fotokopi KK dan akta kelahiran untuk permohonan surat keterangan siswa aktif.','Sampaikan maksud permohonan; petugas memeriksa kelengkapan dan menyiapkan surat.','Surat keterangan.'],
- ['Sampaikan permohonan kepada operator, data yang perlu diperbaiki dan dokumen pendukung.','Operator memeriksa, memvalidasi, memperbarui, menyinkronkan, lalu menyampaikan hasil.','Data Dapodik yang diperbarui sesuai ketentuan.'],
- ['Surat permohonan pindah orang tua/wali, surat diterima dari sekolah tujuan, dan dokumen siswa.','Petugas memeriksa data dan menyiapkan rekomendasi pindah; sekolah menyerahkan dokumen dan menyinkronkan Dapodik.','Surat keterangan atau rekomendasi pindah.'],
- ['Orang tua/wali membawa undangan pengambilan rapor.','Datang sesuai jadwal, tunjukkan undangan, verifikasi data dan terima rapor dari wali kelas.','Rapor hasil belajar.']
-];
-const cards=add(q('standar'),'div','',{className:'lp-service-grid'});
-for(const [i,[nama,waktu]] of standar.entries()){
- const card=add(cards,'article','',{className:'lp-service-card'});
- const meta=add(card,'div','',{className:'lp-meta'});add(meta,'span','Gratis',{className:'lp-tag'});add(meta,'span',waktu);
- add(card,'h3',nama);
- add(card,'p',ringkas[i][2],{className:'lp-description'});
- const button=add(card,'button','Lihat persyaratan dan alur',{type:'button'});button.dataset.aksi='sekunder';
- const id='layanan-detail-'+i;
- const panel=add(card,'div','',{id,hidden:true,className:'lp-service-detail'});
- button.setAttribute('aria-controls',id);button.setAttribute('aria-expanded','false');
- button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));button.textContent=panel.hidden?'Lihat persyaratan dan alur':'Tutup rincian layanan';};
- for(const [j,label] of ['Persyaratan','Alur layanan','Produk layanan'].entries()){add(panel,'h4',label);add(panel,'p',ringkas[i][j]);}
+// Seluruh layanan tersedia; pengesahan dokumen adalah status terpisah.
+function tampil(katalog,maklumat){
+ const target=q('standar');target.replaceChildren();
+ add(target,'h2','Standar Pelayanan');
+ add(target,'p','Sepuluh jenis layanan sekolah. Informasi pengesahan tersedia pada rincian masing-masing layanan.');
+ const cards=add(target,'div','',{className:'lp-service-grid'});
+ for(const x of katalog){
+  const card=add(cards,'article','',{className:'lp-service-card'});
+  card.dataset.layanan=String(x.id);
+  const meta=add(card,'div','',{className:'lp-meta'});
+  add(meta,'span',x.disahkan?'Standar disahkan':'Pengesahan menyusul',{className:x.disahkan?'lp-tag':'lp-pending'});
+  add(card,'h3',x.nama);add(card,'p',x.produk,{className:'lp-description'});
+  const button=add(card,'button','Lihat persyaratan dan alur',{type:'button'});button.dataset.aksi='sekunder';
+  const panel=add(card,'div','',{id:'layanan-detail-'+x.id,hidden:true,className:'lp-service-detail'});
+  button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
+  button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));button.textContent=panel.hidden?'Lihat persyaratan dan alur':'Tutup rincian layanan';};
+  for(const [label,value] of [['Persyaratan',x.persyaratan],['Alur layanan',x.alur],['Produk layanan',x.produk],['Waktu',x.waktu],['Biaya',x.biaya],['Dasar standar',x.disahkan?x.nomor+' · '+x.tanggal:'Dokumen menunggu pengesahan; konfirmasi kepada sekolah.']]){add(panel,'h4',label);add(panel,'p',value);}
+ }
+ const m=q('maklumat');m.replaceChildren();add(m,'h2','Maklumat Pelayanan');
+ if(maklumat?.disahkan){add(m,'p',maklumat.nomor+' · '+maklumat.tanggal);add(m,'p',maklumat.isi,{className:'lp-maklumat'});}
+ else add(m,'p','Maklumat yang telah ditandatangani belum tersedia.');
 }
-add(q('standar'),'p','Ringkasan informasi dari lampiran SK, bukan dokumen SOP atau maklumat baru. Konfirmasi kepada sekolah jika diperlukan.');
-add(q('standar'),'p','Menurut SK, tanggapan pengaduan paling lambat tiga hari kerja sejak pengaduan diterima. Gunakan kanal pengaduan sekolah atau kanal resmi yang tercantum dalam SK.');
-add(q('standar'),'p','Maklumat yang sudah ditandatangani belum tersedia di halaman ini.');
+tampil(defaultKatalog(),null);
+fetch(api+'?action=standar_info',{signal:AbortSignal.timeout(15000)}).then(r=>r.json()).then(r=>{if(r.ok&&Array.isArray(r.katalog)&&r.katalog.length===10)tampil(r.katalog,r.maklumat);else throw Error();}).catch(()=>add(q('standar'),'p','Informasi terbaru dari server belum dapat dimuat. Konfirmasikan rincian kepada sekolah.'));
 buka().catch(() => (msg.textContent = 'Survei dan hasil IKM belum dapat dimuat. Silakan coba kembali.'));

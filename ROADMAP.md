@@ -50,3 +50,5 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 - [ ] Uji privat unggah PDF asli bulan nihil Januari/Februari serta bulan bertransaksi, RKAS dan XLSX Rapor Pendidikan; cek penyimpanan, cakupan dan publikasi sesuai kewenangan.
 - [ ] Ukur latensi perpindahan menu pada koneksi pengguna nyata; optimasi D1/timeout telah dirilis, dampak produksi belum terukur.
 - [ ] Jadikan repositori privat melalui pengaturan GitHub oleh pemilik; periksa kembali konektor dan integrasi Cloudflare; biaya baru memerlukan persetujuan pemilik. Konektor yang tersedia belum mendukung perubahan visibilitas.
+
+- [ ] UAT penyatuan Pelayanan Publik: 10 layanan, SKM tunggal, seluruh formulir, QR, pengelolaan standar/maklumat dan dokumen pengesahan SP yang ditandatangani Kepsek.

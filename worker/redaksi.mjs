@@ -12,6 +12,10 @@ const tanggal = (s) =>
   new Date(s).toISOString().slice(0, 10) === s;
 export async function redaksi(db, actor, b, { K, sha, waktu, foto, cetakTandaTangan }) {
   const { scope, tabel: t, action } = b;
+  if(actor?.layanan&&scope==='layanan'&&action==='operasi_baca'&&t==='ringkasan'){
+    const data=await db.prepare('SELECT (SELECT count(*) FROM buku_tamu) buku_tamu,(SELECT count(*) FROM btk) btk,(SELECT count(*) FROM btkp) btkp,(SELECT count(*) FROM pengaduan) pengaduan,(SELECT count(*) FROM respons_skm) skm').first();
+    return {ok:true,data};
+  }
   if (actor && scope === 'humas' && action === 'operasi_baca' && t === 'ringkasan') {
     const data = await db
       .prepare(

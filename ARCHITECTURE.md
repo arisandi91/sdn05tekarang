@@ -36,3 +36,6 @@ Pisahkan modul Worker secara bertahap dengan kontrak dan pengujian regresi; hind
 
 ## Kepemilikan data portal
 Belutmetik memiliki data induk sekolah, legalitas, Dapodik, personel, sarana prasarana, alamat, kontak, koordinat dan akun media sosial. Kelola Mutu memiliki visi dan misi sekolah; kepala sekolah berizin Pengelola Mutu menerbitkan langsung. Humas memiliki konten berita, pengumuman, kalender dan dokumentasi. Pelayanan Publik memiliki standar dan jam pelayanan, buku tamu, pengaduan serta SKM. Portal membaca data publik tervalidasi dengan daftar bidang yang diizinkan, versi, cache dan fallback; bukan salinan yang diedit secara terpisah. Gunakan D1 dan Worker yang sudah ada, tanpa polling atau layanan baru. Pertahankan sumber statis selama migrasi sampai publikasi dan pengujian lulus.
+
+## Pelayanan Publik terpusat
+Portal web menyediakan pintasan. Subdomain layanan memuat katalog sepuluh layanan, seluruh formulir buku tamu/pengaduan/lacak dan satu SKM. Katalog dan maklumat menggunakan versi_data scope standar_layanan pada D1 bersama, dengan ID layanan tetap. Arsip survei lama dipertahankan tanpa penerimaan baru. Referensi: SPEC-LAYANAN.md.
