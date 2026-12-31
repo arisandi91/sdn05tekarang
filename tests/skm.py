@@ -12,7 +12,7 @@ def respond(r):
             return r.fulfill(path=path)
     if url.hostname=="challenges.cloudflare.com":
         return r.fulfill(content_type="application/javascript",body="window.turnstile={render:()=>1,getResponse:()=>'uji'}")
-    if url.hostname=="sdn05-api.arisandi91.workers.dev":
+    if url.hostname=="api.sdn05tekarang.sch.id":
         if r.request.method=="POST":
             assert r.request.post_data_json['nilai']==[4]*9
         return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,aktif=aktif,data=[],sitekey="uji"))

@@ -69,7 +69,7 @@ def route(r):
     headers = {"Access-Control-Allow-Origin": "*"}
     if migrasi and u.hostname == "challenges.cloudflare.com":
         return r.fulfill(content_type="application/javascript", body="window.turnstile={render:()=>1}")
-    if u.hostname == "sdn05-api.arisandi91.workers.dev":
+    if u.hostname == "api.sdn05tekarang.sch.id":
         if migrasi and u.query == "action=skm_info":
             return r.fulfill(headers=headers, json={"ok": True, "aktif": True, "sitekey": "uji", "data": []})
         if "tema_css" in u.query:

@@ -81,6 +81,28 @@ for(const app of ['belutmetik','humas','surat','bmd','bos','mutu','layanan']){
 }
 JS
 
+# Cache bust aset yang memuat alamat API: hash sumber yang sama untuk referensi lokal/pusat.
+node --input-type=module <<'JS'
+import {readdir,readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const sumber={'app.js':'web/app.js','data-sekolah.js':'web/data-sekolah.js','jembatan.js':'web/jembatan.js','panel.js':'web/panel.js','panel-tugas.js':'operasional/panel-tugas.js','publik.mjs':'layanan/publik.mjs'};
+const versi={};
+for(const [nama,path] of Object.entries(sumber)) versi[nama]=createHash('sha256').update(await readFile(path)).digest('hex').slice(0,16);
+const bersama=createHash('sha256');
+for(const nama of ['tema-bersama.css','panel-ui.css','panel.js']) bersama.update(await readFile('web/'+nama));
+versi['panel.js']=bersama.digest('hex').slice(0,16);
+for(const app of ['web','belutmetik','humas','layanan','surat','bmd','bos','mutu']){
+  const dir='dist/'+app+'/';
+  for(const nama of await readdir(dir)){
+    if(!nama.endsWith('.html'))continue;
+    const path=dir+nama;
+    let html=await readFile(path,'utf8');
+    const baru=html.replace(/(<script\b[^>]*\bsrc=")((?:https:\/\/sdn05tekarang\.sch\.id\/)?)(app\.js|data-sekolah\.js|jembatan\.js|panel\.js|panel-tugas\.js|publik\.mjs)(?:\?[^"]*)?(")/g,(_,a,b,n,z)=>a+b+n+'?v='+versi[n]+z);
+    if(baru!==html)await writeFile(path,baru);
+  }
+}
+JS
+
 # Marker publik hanya berisi identitas aplikasi dan commit (bukan kredensial).
 export SDN05_RELEASE_SHA="${SDN05_RELEASE_SHA:-$(git rev-parse HEAD)}"
 node --input-type=module <<'JS'

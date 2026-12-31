@@ -22,7 +22,7 @@ def respond(r):
         path=(root/u.path.strip("/")).resolve()
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
-    if u.hostname=="sdn05-api.arisandi91.workers.dev":
+    if u.hostname=="api.sdn05tekarang.sch.id":
         b=r.request.post_data_json if r.request.method=="POST" else {}
         if b.get("action")=="laporan_simpan":
             saved.append(b["data"])

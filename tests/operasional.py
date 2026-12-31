@@ -34,7 +34,7 @@ def respond(r):
         path=(root/u.path.strip("/")).resolve()
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
-    if u.hostname=="sdn05-api.arisandi91.workers.dev" and r.request.method=="POST":
+    if u.hostname=="api.sdn05tekarang.sch.id" and r.request.method=="POST":
         b=r.request.post_data_json
         if b["action"]=="operasi_baca" and b.get("tabel")=="berita":
             return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,n=1,rows=[dict(id="uji-konflik",judul="Berita lama",isi="Isi awal",status="Draf",versi="versi-awal")]))

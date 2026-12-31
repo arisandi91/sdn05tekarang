@@ -4,7 +4,7 @@
    ===================================================================== */
 
 window.DATA_SEKOLAH = {
-  apiLink: "https://sdn05-api.arisandi91.workers.dev/", // tempel alamat Worker di sini
+  apiLink: "https://api.sdn05tekarang.sch.id/", // tempel alamat Worker di sini
   namaSekolah: "SDN 05 Tekarang",
   subjudul: "Kabupaten Sambas · Kalimantan Barat",
   lokasiSingkat: "Desa Tekarang, Kec. Tekarang, Kab. Sambas",
