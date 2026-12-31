@@ -19,3 +19,9 @@ test('sumber runtime memakai domain API sekolah, bukan workers.dev lama',()=>{
  for(const p of runtime)assert.ok(!readFileSync(p,'utf8').includes('sdn05-api.arisandi91.workers.dev'),p);
  for(const p of ['web/app.js','web/jembatan.js','web/panel.js','web/data-sekolah.js','web/cek.html','web/tema-bersama.css','surat/api.js','bmd/index.html','operasional/panel-tugas.js','operasional/smoke-produksi.mjs','layanan/publik.mjs'])assert.ok(readFileSync(p,'utf8').includes('https://api.sdn05tekarang.sch.id/'),p);
 });
+
+test('portal tidak lagi menautkan formulir SKM lama dan build layanan memakai satu sumber',()=>{
+ for(const p of ['web/index.html','web/layanan.html']){const html=readFileSync(p,'utf8');assert.doesNotMatch(html,/href="survei.html"/);assert.ok(html.includes('https://layanan.sdn05tekarang.sch.id/#survei'));}
+ assert.doesNotMatch(readFileSync('web/survei.html','utf8'),/<form\b/);assert.match(readFileSync('web/_redirects','utf8'),/survei.html https:\/\/layanan.sdn05tekarang.sch.id\/#survei/);
+ assert.match(readFileSync('operasional/bangun.mjs','utf8'),/dist\/layanan\//);
+});

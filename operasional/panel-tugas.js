@@ -80,6 +80,7 @@ function buka(tabel, offset = 0, filter) {
     status.textContent=err.message;
     el(status,'button','Coba lagi',{aksi:'sekunder',onclick:ulang});
   };
+  if(scope==='layanan'&&['ringkasan','standar','maklumat','qr'].includes(tabel))return import('./kelola-layanan.mjs').then(m=>m.kelola(ui)).catch(onError);
   if (tabel === 'skm')
     return import('./skm.mjs').then((m) => m.panelIKM(ui)).catch(onError);
   if (['humas', 'layanan'].includes(scope)) {

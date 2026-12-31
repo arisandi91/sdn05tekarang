@@ -1,5 +1,6 @@
 import {catatAgenda} from './agenda.mjs';
 import {info,kirim,rekap} from './skm.mjs';
+import {bacaKatalog,kelolaKatalog} from './katalog.mjs';
 import {redaksi} from './redaksi.mjs';
 import {pusat} from './pusat.mjs';
 import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
@@ -367,7 +368,7 @@ async function mediaPrivat(url,jenis){
 async function verifikasiLayanan(b,action,ip){
   if(!env.TURNSTILE_SECRET||typeof b.turnstile!=='string'||!b.turnstile||b.turnstile.length>2048)return false;
   const check=await (await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET,response:b.turnstile,remoteip:ip||''})})).json();
-  return check.success===true&&check.action===action&&['sdn05tekarang.sch.id','www.sdn05tekarang.sch.id','sdn05tekarang-site.pages.dev','sdn05tekarang.pages.dev'].includes(check.hostname);
+  return check.success===true&&check.action===action&&['sdn05tekarang.sch.id','www.sdn05tekarang.sch.id','sdn05tekarang-site.pages.dev','sdn05tekarang.pages.dev','layanan.sdn05tekarang.sch.id'].includes(check.hostname);
 }
 async function aksi(b, asal) {
   const a = b.action;
@@ -1003,6 +1004,7 @@ return {
         return req.headers.get('If-None-Match')===etag?new Response(null,{status:304,headers}):new Response(body,{headers});
       }
       if(req.method==='GET'&&q.action==='skm_info')return out(await info(e));
+      if(req.method==='GET'&&q.action==='standar_info')return out(await bacaKatalog(db));
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');
@@ -1011,6 +1013,8 @@ return {
         if(['simpan','lacak'].includes(a)&&!await verifikasiLayanan(b,a==='simpan'?'layanan_simpan':'layanan_lacak',req.headers.get('CF-Connecting-IP')))return out(gagal('Verifikasi keamanan diperlukan.'));
         if(a==='operasi_media'){const actor=b.scope==='humas'?await akunPribadi(b.pin,'humas'):null;return out(actor?.humas===1?await mediaPrivat(b.url,'humas'):gagal('Akses ditolak.'));}
         if(a==='operasi_tanda_tangan'){const actor=b.scope==='layanan'?await akunPribadi(b.pin,'layanan'):null;return out(actor?.layanan===1?await bacaTandaTangan(b.tabel,b.id):gagal('Akses ditolak.'));}
+        if(a==='simpan'&&b.tabel==='survei')return out(gagal('Gunakan survei resmi di layanan.sdn05tekarang.sch.id/#survei.'));
+        if(['standar_baca','standar_simpan'].includes(a))return out(await kelolaKatalog(db,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(a==='skm_kirim')return out(await kirim(e,b,sha));
         if(['skm_rekap','skm_terbit','skm_tindak','skm_atur','skm_respons','skm_kecualikan'].includes(a))return out(await rekap(e,await akunPribadi(b.pin,b.scope),b,await sha('pegawai:layanan:'+b.pin)));
         if(['operasi_baca','operasi_simpan','operasi_hapus'].includes(a)){

@@ -31,3 +31,6 @@ Pemilik meminta status 12 bulan tersedia langsung di menu Unggah Pembelanjaan ag
 
 ## Langkah berikutnya
 Ikuti roadmap dan hasil evaluasi pemilik. Untuk bug/fitur baru: implementasi dan tes mandiri pada branch, laporkan kandidat untuk satu persetujuan, kemudian merge dan deployment komponen terdampak serta verifikasi tanpa persetujuan kedua. Pertanyaan aturan bisnis/risiko material ditanyakan sebelum tindakan terkait. Jangan mengulang audit yang sudah lulus tanpa regresi baru.
+
+## Kandidat penyatuan Pelayanan Publik 31 Desember 2026
+Pemilik menyetujui implementasi semua sepuluh layanan sekarang dan dokumen SP ditandatangani menyusul. Audit D1 sebelumnya: survei dan respons_skm masing-masing 0; tetap pertahankan seluruh arsip. Kandidat mengonsolidasikan portal, buku tamu, pengaduan, SKM, katalog berversi, maklumat dan QR. Perubahan Worker memerlukan rilis terkoordinasi dan verifikasi CI/produksi; pengesahan SK tambahan belum terjadi. Jangan menganggap kandidat sudah tayang sebelum verifikasi.

@@ -1,5 +1,6 @@
 import { ikm, periodeWIB, standar, validNilai } from '../layanan/skm.mjs';
 import { audit, penjagaMutasi } from './kendali.mjs';
+import {bacaKatalog} from './katalog.mjs';
 const gagal = (error) => ({ ok: false, error });
 const uuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(v);
 const siap=e=>!!e.TURNSTILE_SITEKEY&&!!e.TURNSTILE_SECRET;
@@ -17,6 +18,7 @@ export async function info(e) {
   return {
     ok: true,
     aktif: dibuka,
+    katalog:(await bacaKatalog(e.DB)).katalog,
     ...(dibuka ? { sitekey: e.TURNSTILE_SITEKEY } : {}),
     data: results
       .map((x) => {

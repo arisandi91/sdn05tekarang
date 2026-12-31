@@ -33,5 +33,13 @@ for (const [scope, nama] of Object.entries({
       .replace('<!--deps-->', scope === 'mutu' ? '<script src="jszip.min.js"></script>' : ''),
   );
 }
-for (const name of ['skm.mjs', 'publik.mjs', 'index.html'])
+for (const name of ['skm.mjs', 'publik.mjs', 'index.html', 'katalog.mjs', 'kelola-layanan.mjs'])
   await copyFile('layanan/' + name, 'dist/layanan/' + name);
+
+// Formulir publik satu sumber, dibangun pada domain resmi Pelayanan Publik.
+for(const name of ['btu.html','btk.html','btkp.html','pengaduan.html','lacak.html']){
+ let html=await readFile('web/'+name,'utf8');
+ html=html.replaceAll('img/logo.webp','https://sdn05tekarang.sch.id/img/logo.webp').replaceAll('Buku Tamu Khusus Pengawas','Buku Tamu Kepala Sekolah').replaceAll('Buku Tamu Pengawas','Buku Tamu Kepala Sekolah').replaceAll('BUKU TAMU KHUSUS PENGAWAS','BUKU TAMU KEPALA SEKOLAH').replaceAll('Buku Tamu Khusus','Buku Tamu Kedinasan').replaceAll('BUKU TAMU KHUSUS','BUKU TAMU KEDINASAN');
+ await writeFile('dist/layanan/'+name,html);
+}
+for(const name of ['app.js','style.css'])await copyFile('web/'+name,'dist/layanan/'+name);

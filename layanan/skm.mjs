@@ -2,21 +2,9 @@
 export function wajib(ok, pesan = 'Format data tidak didukung.') {
   if (!ok) throw new Error(pesan);
 }
+import {layananNama,defaultKatalog} from './katalog.mjs';
 export const npsn = '30100630';
-export const standar = [
-  ['Legalisasi ijazah', 'Hari kerja 07.30–15.30 WIB (jam pelayanan)'],
-  ['Surat keterangan', 'Hari kerja 07.30–15.30 WIB (jam pelayanan)'],
-  ['Dapodik', '1 × 24 jam'],
-  ['Mutasi siswa', '30 menit'],
-  ['Pengambilan rapor', '60 menit'],
-];
-export const usulan = [
-  'SPMB',
-  'Informasi dan konsultasi pendidikan',
-  'Penggantian dokumen sesuai kewenangan',
-  'Administrasi PIP (tanpa jaminan bantuan)',
-  'Pengaduan, kritik dan saran',
-];
+export const standar=defaultKatalog().map(x=>[x.nama,x.waktu]);
 export const unsur = [
   [
     'Persyaratan',
@@ -117,7 +105,7 @@ export async function panelIKM({ area, status, edit, call, el, field }) {
         if(!r.rows.length)el(daftar,'p','Belum ada respons.');
         for(const row of r.rows){
           const item=el(daftar,'article');
-          el(item,'strong',(standar[row.layanan]?.[0]||'Layanan')+' · '+row.periode);
+          el(item,'strong',(layananNama[row.layanan]||'Layanan')+' · '+row.periode);
           el(item,'p',new Date(row.ms).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB');
           el(item,'p','Nilai asli: '+row.nilai.join(', '));
           if(row.saran)el(item,'p',row.saran);

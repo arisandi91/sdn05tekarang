@@ -15,7 +15,7 @@ def respond(r):
     if url.hostname=="api.sdn05tekarang.sch.id":
         if r.request.method=="POST":
             assert r.request.post_data_json['nilai']==[4]*9
-        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,aktif=aktif,data=[],sitekey="uji"))
+        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,aktif=aktif,data=[],sitekey="uji",katalog=[dict(id=i,nama="Layanan "+str(i),disahkan=i<5,produk="Uji",waktu="Uji",biaya="Gratis",persyaratan="Uji",alur="Uji",nomor="Uji",tanggal="2026-01-05") for i in range(10)]))
     r.abort()
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=which("chromium"))
@@ -28,7 +28,9 @@ with sync_playwright() as p:
     expect(page.locator("form")).to_have_count(0)
     aktif=True
     page.reload()
-    page.select_option("select","0")
+    expect(page.locator("#standar [data-layanan]")).to_have_count(10)
+    expect(page.locator("select option")).to_have_count(11)
+    page.select_option("select","9")
     expect(page.locator("fieldset")).to_have_count(9)
     for i in range(9):
         page.check(f'input[name=u{i}][value="4"]')
