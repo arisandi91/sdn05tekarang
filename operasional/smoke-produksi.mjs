@@ -2,7 +2,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 export const aplikasi=Object.freeze(['web','belutmetik','humas','layanan','surat','bmd','bos','mutu']);
 const host=app=>app==='web'?'sdn05tekarang.sch.id':app+'.sdn05tekarang.sch.id';
-const api='https://sdn05-api.arisandi91.workers.dev/';
+const api='https://api.sdn05tekarang.sch.id/';
 export async function smoke({sha,fetcher=fetch,log=console.log}){
  if(!/^[a-f0-9]{40}$/.test(sha||''))throw Error('SHA rilis wajib lengkap.');
  async function get(url,origin){

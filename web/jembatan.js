@@ -32,7 +32,7 @@
     return;
   }
   document.documentElement.inert = true;
-  fetch('https://sdn05-api.arisandi91.workers.dev/', {
+  fetch('https://api.sdn05tekarang.sch.id/', {
     method: 'POST',
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),

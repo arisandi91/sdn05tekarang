@@ -1,7 +1,7 @@
 import { menu, render } from './tugas.mjs';
 const scope = document.body.dataset.tugas,
   key = scope + '_session',
-  api = 'https://sdn05-api.arisandi91.workers.dev/';
+  api = 'https://api.sdn05tekarang.sch.id/';
 const q = (id) => document.getElementById(id),
   main = document.querySelector('main'),
   nav = document.querySelector('nav');

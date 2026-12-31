@@ -23,7 +23,7 @@ def respond(r):
             return r.fulfill(path=path)
     if app=="challenges":
         return r.fulfill(content_type="application/javascript",body="window.turnstile={render:()=>1,getResponse:()=>'uji',reset:()=>{}}")
-    if app=="sdn05-api":
+    if u.hostname=="api.sdn05tekarang.sch.id":
         b=r.request.post_data_json if r.request.method=="POST" else {}
         a=b.get("action",b.get("aksi",""))
         calls.append(a)

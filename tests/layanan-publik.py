@@ -13,7 +13,7 @@ def route(r):
         if path.is_relative_to(web) and path.is_file(): return r.fulfill(path=path)
     if u.hostname=="challenges.cloudflare.com":
         return r.fulfill(content_type="application/javascript",body="window.turnstile={render:(e,c)=>{e.dataset.mock=c.action;return 1},getResponse:()=>window.token||'',reset:()=>{window.token=''}}")
-    if u.hostname=="sdn05-api.arisandi91.workers.dev":
+    if u.hostname=="api.sdn05tekarang.sch.id":
         h={"Access-Control-Allow-Origin":"*"}
         if u.query=="action=turnstile_config":return r.fulfill(headers=h,json={"sitekey":"uji"})
         if r.request.method=="POST":

@@ -1,5 +1,5 @@
 import { standar, unsur } from './skm.mjs';
-const api = 'https://sdn05-api.arisandi91.workers.dev/';
+const api = 'https://api.sdn05tekarang.sch.id/';
 const add = (p, tag, text = '', props = {}) => {
   const n = Object.assign(document.createElement(tag), { textContent: text }, props);
   p.append(n);

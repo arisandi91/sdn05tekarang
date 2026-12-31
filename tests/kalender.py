@@ -17,7 +17,7 @@ def respond(route):
         path = (web / url.path.lstrip('/')).resolve()
         if path.is_relative_to(web) and path.is_file():
             return route.fulfill(path=path)
-    if url.hostname == 'sdn05-api.arisandi91.workers.dev':
+    if url.hostname == 'api.sdn05tekarang.sch.id':
         action = parse_qs(url.query).get('action',[''])[0]
         calls[action] += 1
         if action == 'kalender_list' and calls[action] == 1:

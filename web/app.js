@@ -1,4 +1,4 @@
-const WEB_APP_URL = 'https://sdn05-api.arisandi91.workers.dev/';
+const WEB_APP_URL = 'https://api.sdn05tekarang.sch.id/';
 
 async function kirimKeSheets(payload) {
   const respon = await fetch(WEB_APP_URL, {

@@ -1,0 +1,3 @@
+# Domain API produksi
+
+Keputusan pemilik 31 Desember 2026: frontend delapan Pages menggunakan `https://api.sdn05tekarang.sch.id/` pada Worker `sdn05-api` yang sama. Custom domain telah dikaitkan melalui Cloudflare; status sertifikat dan respons publik harus diverifikasi. Endpoint workers.dev lama tetap aktif untuk kompatibilitas. Tidak mengubah binding D1/R2, secrets, Turnstile, pembatasan izin, maupun paket Cloudflare. Pengujian browser memakai respons sintetis pada hostname baru; smoke produksi menggunakan GET dan tidak melakukan transaksi. Jangan mengklaim login berhasil sebelum uji nyata oleh pemilik.

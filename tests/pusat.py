@@ -10,7 +10,7 @@ def route(r):
         path=(root/(url.path.strip("/") or "index.html")).resolve()
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
-    if url.hostname=="sdn05-api.arisandi91.workers.dev":
+    if url.hostname=="api.sdn05tekarang.sch.id":
         return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,profil=dict(superAdmin=True,pribadi=False,nama="Super Admin",aplikasi=[],peran=["Super Admin"]),akun=3,aduan=2,data=[],aplikasi=[dict(scope="mutu",versi=0,sesi=1)]))
     r.abort()
 
@@ -47,7 +47,7 @@ with sync_playwright() as p:
             path=(web/(u.path.strip("/") or "belutmetik.html")).resolve()
             if path.is_relative_to(web) and path.is_file():
                 return r.fulfill(path=path)
-        if u.hostname=="sdn05-api.arisandi91.workers.dev":
+        if u.hostname=="api.sdn05tekarang.sch.id":
             b=r.request.post_data_json if r.request.method=="POST" else {}
             b=b or {}
             action=b.get("action")

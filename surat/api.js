@@ -1,5 +1,5 @@
 // Pengganti google.script.run: mengirim permintaan ke Worker
-const API = 'https://sdn05-api.arisandi91.workers.dev/';
+const API = 'https://api.sdn05tekarang.sch.id/';
 const aman = v => typeof v === 'string' ? v.replace(/[<>"]/g, c => `&#${c.charCodeAt(0)};`) : v;
 window.google = { script: { get run() {
   let ok = () => {}, gagal = e => alert(e.message);
