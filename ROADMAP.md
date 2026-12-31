@@ -2,6 +2,9 @@
 
 Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkasan keadaan terbaru, sedangkan bukti historis tersedia di Git dan PR; jangan mengulang pekerjaan yang telah lulus kecuali ada perubahan relevan atau regresi baru. Gunakan AGENTS.md, ARCHITECTURE.md, DESIGN.md dan SPEC terkait sebagai persyaratan tetap. Lihat PROGRESS.md dan riwayat Git untuk bukti lokal; pekerjaan terbuka dikelola hanya di roadmap ini. Jangan anggap bukti simulasi sebagai penerimaan produksi.
 
+## Verifikasi insiden koneksi API
+- [ ] Verifikasi seluruh delapan Pages canonical pada rilis PR #29 atau turunan yang memuat perbaikan, smoke GET domain resmi, dan UAT login/pindah melalui jaringan pengguna. Pemilik sudah mengonfirmasi endpoint API baru bisa dibuka; CI lulus dan PR #29 merge. Tutup setelah bukti cukup; ikuti operasional/API-DOMAIN.md untuk aplikasi berikutnya.
+
 ## 1. Keamanan dan integritas data
 - [ ] Tinjau sisa jalur mutasi, autentikasi, pemulihan, revokasi, expiry, rate limit, bypass, retry/idempotensi dan kegagalan parsial. Gunakan bukti CI yang sudah ada; tambah tes hanya untuk celah yang belum tercakup.
 - [ ] Audit jalur lama Surat/BMD, nomor surat, mutasi aset, unggahan eksternal, serta perlindungan konflik dan pemulihan draf yang belum teruji.
