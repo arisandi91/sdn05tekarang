@@ -161,7 +161,7 @@ def check(label):
         errors.append((label, issue))
     geometry=page.evaluate("""()=>{
       const masalah=[];
-      for(const g of document.querySelectorAll('.pn-kpi-grid,.pn-month-grid,.pn-bos-bulan,.pusat-metrik,.trans-bos .trans-metrics')){
+      for(const g of document.querySelectorAll('.pn-kpi-grid,.pn-month-grid,.pn-bos-bulan,.pusat-metrik,.trans-bos .trans-metrics,#angka')){
         if(!g.getClientRects().length||getComputedStyle(g).display!=='grid')continue;
         const cells=[...g.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
         const b=g.getBoundingClientRect();
@@ -172,6 +172,10 @@ def check(label):
             if(Math.abs(x.top-y.top)<1&&(Math.abs(x.width-y.width)>1||Math.abs(x.height-y.height)>1))masalah.push(g.className+': kartu tidak seimbang');
           }
         }
+      }
+      for(const e of document.querySelectorAll('.pn-kpi>strong,.trans-bos .trans-metric strong,#angka .aset-kartu>b')){
+        if(!e.getClientRects().length||!/^Rp\\s?[\\d.]+$/.test(e.textContent)||e.textContent.replace(/\\D/g,'').length>9)continue;
+        const r=document.createRange();r.selectNodeContents(e);if(r.getClientRects().length>1)masalah.push('Nominal terpecah: '+e.textContent);
       }
       return [...new Set(masalah)];
     }""")
@@ -436,7 +440,17 @@ with sync_playwright() as p:
                         page.locator(".pusat-metrik-kartu").first.wait_for()
                         assert page.locator(".pusat-metrik").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == (2 if width == 390 else (4 if width == 1366 and scale == 1 else 2))
                     if i == 0:
+                        if app=="bmd":
+                            # Uji ukuran angka besar tanpa mengubah data fixture maupun database.
+                            value=page.locator("#angka .aset-kartu b").first
+                            lama=value.text_content()
+                            value.evaluate("e=>e.textContent='Rp 987.654.321'")
+                            check(label+" nominal aset")
+                            screenshot(app,"nominal-aset",width,scale)
+                            value.evaluate("(e,t)=>e.textContent=t",lama)
                         screenshot(app, "ringkasan", width, scale)
+                    else:
+                        screenshot(app, f"menu-{i+1:02d}", width, scale)
                     if app == "humas" and b.inner_text().strip() == "Berita" and preview:
                         page.locator(".pn-entri").first.wait_for()
                         assert page.locator(".pn-entri").count() == 3
@@ -444,6 +458,7 @@ with sync_playwright() as p:
                         screenshot(app, "daftar-berita", width, scale)
                     if app == "humas" and page.get_by_text("Tambah", exact=True).count():
                         page.get_by_text("Tambah", exact=True).first.click()
+                        expect(page.locator(".pn-tambah-entri")).to_be_hidden()
                         if b.inner_text().strip() == "Berita":
                             if preview:
                                 assert page.locator(".pn-isi form").evaluate("e=>!!(e.compareDocumentPosition(document.querySelector('.pn-entri'))&4)")
@@ -453,6 +468,8 @@ with sync_playwright() as p:
                             "e=>e.prepend('Keterangan panjang '.repeat(16))"
                         )
                         check(label + " formulir")
+                        page.locator("form.pn-form-compact").get_by_role("button",name="Batal",exact=True).click()
+                        expect(page.locator(".pn-tambah-entri")).to_be_visible()
                     assert page.locator(".pn-isi").inner_text().strip(), label
                 print(width, scale, app, len(seen), style(".pn-atas")[0], flush=True)
                 assert len(seen) == menu.count() and seen, seen
@@ -516,6 +533,8 @@ with sync_playwright() as p:
                 toggle.click()
                 expect(page.locator(".lp-service-detail").first).to_be_hidden()
                 screenshot("layanan","publik",width,scale)
+            if f.parent.name=="web" and f.name not in ("maintenance.html","survei.html","belutmetik.html"):
+                screenshot("portal",f.stem,width,scale)
             if app in ("btu.html", "btk.html", "btkp.html", "cek.html", "pengaduan.html", "lacak.html", "survei.html"):
                 page.mouse.move(0, 0)
                 assert_actions(app, "rgb(185, 28, 28)", "button[data-aksi]:visible")

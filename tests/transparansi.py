@@ -38,6 +38,7 @@ with sync_playwright() as p:
         page.set_viewport_size(dict(width=w,height=844 if w==390 else 800))
         sizes=page.locator(".trans-bos .trans-metric").evaluate_all("es=>es.map(e=>{const r=e.getBoundingClientRect();return [r.width,r.height]})")
         assert all(abs(x[0]-sizes[0][0])<1 and abs(x[1]-sizes[0][1])<1 for x in sizes), (w,sizes)
+        assert page.locator(".trans-bos .trans-metric strong").evaluate_all("""es=>es.every(e=>{if(!e.textContent.startsWith('Rp'))return true;const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1})"""), w
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), w
         assert len(page.locator(".trans-indikator").evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ')")) == (3 if w>=800 else 2)
         assert float(page.locator("main h1").evaluate("e=>getComputedStyle(e).fontSize").removesuffix("px")) <= 32

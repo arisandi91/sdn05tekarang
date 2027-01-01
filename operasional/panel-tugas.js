@@ -181,9 +181,10 @@ function buka(tabel, offset = 0, filter) {
           finally{btn.disabled=false;}
         }});
       }
-      if (edit && scope === 'humas') el(area, 'button', 'Tambah', { className:'a', aksi:'utama', onclick: () => form({}) });
+      const tambah=edit&&scope==='humas'?el(area,'button','Tambah',{className:'a pn-tambah-entri',aksi:'utama',onclick:()=>form({})}):null;
       function form(row, kembali) {
         area.querySelector('form.pn-form-compact')?.remove();
+        if(tambah)tambah.hidden=true;
         const f = el(area, 'form', '', { className:'pn-form-compact' });
         const first = area.querySelector('article');
         if (first) area.insertBefore(f, first);
@@ -192,7 +193,7 @@ function buka(tabel, offset = 0, filter) {
           el(f,'p',[row.nama,row.created_at,row.asal,row.jabatan,row.permasalahan||row.maksud].filter(Boolean).join(' · '));
           el(f,'button','Kembali ke buku tamu',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();kembali?.focus();}});
           el(f,'p','Catatan ini untuk dokumentasi petugas; data asli kunjungan tidak diubah.');
-        }else el(f,'button','Batal',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();kembali?.focus();}});
+        }else el(f,'button','Batal',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();if(tambah)tambah.hidden=false;(kembali||tambah)?.focus();}});
         const inputs = render({ ...ui, f, row });
         const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });

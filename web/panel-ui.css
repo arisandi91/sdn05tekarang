@@ -1577,3 +1577,16 @@
  }
 }
 @media print{.pn-notif-simpan{display:none!important}}
+
+/* Ukuran nominal mengikuti ruang kartu, bukan lebar viewport. */
+@media screen {
+ .pn-admin .pn-isi article.pn-kpi,.pn-bmd #angka .aset-kartu{container-type:inline-size}
+ .pn-admin[data-tugas] .pn-isi article.pn-kpi>strong,.pn-bmd #angka .aset-kartu>b{font-size:clamp(16px,1.6vw,22px);font-variant-numeric:tabular-nums}
+ @supports (font-size:1cqi){
+  .pn-admin[data-tugas] .pn-isi article.pn-kpi>strong,.pn-bmd #angka .aset-kartu>b{font-size:clamp(16px,9.3cqi,24px)}
+ }
+ .pn-bmd #angka{align-items:stretch;grid-auto-rows:1fr}
+ .pn-bmd #angka .aset-kartu .aset-label{min-width:0;overflow-wrap:anywhere}
+ .pn-bmd #angka .aset-kartu>b{margin-top:auto}
+ .pn-admin .pn-isi button.pn-tambah-entri[hidden]{display:none!important}
+}
