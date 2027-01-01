@@ -310,7 +310,7 @@
         const msg=tambah(f,'p','');msg.setAttribute('role','status');
         let versi=p.versi||0,permintaan=crypto.randomUUID();
         f.oninput=()=>{permintaan=crypto.randomUUID();};
-        f.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const hasil=await api('admin_periode',{tahunAjaran:ta.value,semester:Number(semester.value),tahunBOS:Number(bos.value),tahunRapor:Number(rapor.value),versi,permintaan});versi=hasil.versi;permintaan=crypto.randomUUID();msg.textContent='Periode tersimpan.';}catch(e){msg.textContent=e.message;}finally{save.disabled=false;}};
+        f.onsubmit=async e=>{e.preventDefault();save.disabled=true;try{const hasil=await api('admin_periode',{tahunAjaran:ta.value,semester:Number(semester.value),tahunBOS:Number(bos.value),tahunRapor:Number(rapor.value),versi,permintaan});versi=hasil.versi;permintaan=crypto.randomUUID();msg.dataset.simpan='berhasil';msg.textContent='Periode berhasil disimpan.';}catch(e){msg.dataset.simpan='gagal';msg.textContent=e.message;}finally{save.disabled=false;}};
       }
     } catch (err) {
       if (id === seq) {

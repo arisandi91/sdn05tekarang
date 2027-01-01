@@ -90,6 +90,7 @@ sessionStorage.removeItem('esurat_pin_sdn05tekarang');
           : 'bg-emerald-50 border-emerald-300 text-emerald-800');
       el.textContent = pesan;
       el.classList.remove('hidden');
+      if (tipe === 'sukses') window.pnNotifikasi?.(pesan);
       if (tipe !== 'error') {
         timerAlert = setTimeout(() => el.classList.add('hidden'), 6000);
       }

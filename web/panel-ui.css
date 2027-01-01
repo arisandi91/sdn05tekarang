@@ -1550,3 +1550,43 @@
 
 /* Katalog layanan dan QR cetak */
 .lp-pending{color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:650}.lp-link-mark{color:var(--warna-utama);font-size:22px;font-weight:700}.lp-maklumat{white-space:pre-wrap}.pn-qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}.pn-qr-card{min-width:0;text-align:center;overflow-wrap:anywhere}.pn-qr-card canvas{display:block;max-width:100%;height:auto;margin:8px auto}.pn-qr-card a{display:block;font-size:12px;margin:8px 0}@media print{.pn-qr-card{break-inside:avoid}.pn-qr-card button{display:none!important}}
+
+/* Umpan balik penyimpanan dan tata letak kartu lintas aplikasi. */
+@media screen {
+ .pn-notif-simpan{position:fixed;z-index:10000;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;box-sizing:border-box;width:min(400px,calc(100vw - 32px));padding:12px;background:#f0fdf4;color:#14532d;border:1px solid #86efac;border-radius:12px;box-shadow:0 6px 24px #0f172a26;font:500 14px/1.45 var(--ui-font,system-ui,sans-serif);pointer-events:none}
+ .pn-notif-simpan[hidden]{display:none!important}
+ .pn-notif-ikon{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:50%;background:#166534;color:#fff;font-size:18px;font-weight:750}
+ .pn-notif-simpan>div{min-width:0;flex:1;overflow-wrap:anywhere}.pn-notif-simpan strong,.pn-notif-detail{display:block}.pn-notif-simpan strong{font-size:15px}
+ .pn-notif-simpan>button{pointer-events:auto;flex:0 0 44px;min-height:44px;border:0;background:transparent;color:#14532d;font:600 22px/1 system-ui;border-radius:8px}
+ .pn-notif-simpan>button:focus-visible{outline:2px solid #166534}
+ .pn-admin .pn-isi [data-simpan=berhasil]{padding:12px;border:1px solid #86efac;border-radius:9px;color:#166534;background:#f0fdf4;font-weight:650}
+ .pn-admin .pn-isi [data-simpan=gagal]{padding:12px;border:1px solid #fecaca;border-radius:9px;color:#991b1b;background:#fef2f2}
+ .pn-admin .pn-isi :is(.pn-kpi-grid,.pn-month-grid,.pn-bos-bulan,.pusat-metrik){align-items:stretch;grid-auto-rows:1fr}
+ .pn-admin .pn-isi article.pn-kpi>strong{margin-top:auto}
+ .pn-admin .pn-isi :is(.pn-kpi-grid,.pn-month-grid,.pn-bos-bulan,.pusat-metrik) > *{min-width:0;max-width:100%}
+ .pn-admin .pn-isi .pn-penerimaan-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pn-admin .pn-isi .pn-penerimaan-actions button{margin:0;min-width:0;width:100%}
+ .lp-quick{align-items:stretch}
+ @media(max-width:640px){
+  .pn-admin .pn-isi .pn-penerimaan-actions{grid-template-columns:1fr}
+  .pn-admin[data-tugas] .pn-isi article.pn-kpi>strong{font-size:clamp(16px,4.35vw,20px)}
+  .pn-admin .pn-isi .pn-receipt-row{grid-template-columns:minmax(0,1fr);align-items:stretch}
+  .pn-admin .pn-isi .pn-receipt-row>button{justify-self:stretch;width:100%}
+  .pn-admin .pn-isi .pn-filter-bar>label{min-width:0;max-width:100%}
+  .pn-admin :is(.pn-isi,.pn-form,.pn-profil) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=color]):not([type=range]):not([type=file]),select,textarea), .layanan-publik :is(select,textarea){font-size:16px}
+ }
+}
+@media print{.pn-notif-simpan{display:none!important}}
+
+/* Ukuran nominal mengikuti ruang kartu, bukan lebar viewport. */
+@media screen {
+ .pn-admin .pn-isi article.pn-kpi,.pn-bmd #angka .aset-kartu{container-type:inline-size}
+ .pn-admin[data-tugas] .pn-isi article.pn-kpi>strong,.pn-bmd #angka .aset-kartu>b{font-size:clamp(16px,1.6vw,22px);font-variant-numeric:tabular-nums}
+ @supports (font-size:1cqi){
+  .pn-admin[data-tugas] .pn-isi article.pn-kpi>strong,.pn-bmd #angka .aset-kartu>b{font-size:clamp(16px,9.3cqi,24px)}
+ }
+ .pn-bmd #angka{align-items:stretch;grid-auto-rows:1fr}
+ .pn-bmd #angka .aset-kartu .aset-label{min-width:0;overflow-wrap:anywhere}
+ .pn-bmd #angka .aset-kartu>b{margin-top:auto}
+ .pn-admin .pn-isi button.pn-tambah-entri[hidden]{display:none!important}
+}

@@ -119,6 +119,7 @@ async function simpanKeServer(){
   if(!Number.isInteger(j.rev)||j.rev!==rev+1)throw Error('Respons penyimpanan tidak valid.');
   data.rev=j.rev;if(u===ubah)data.kotor=0;
   status(data.kotor?'Perubahan baru menunggu disimpan.':'Tersimpan di database.');
+  if(!data.kotor)window.pnNotifikasi?.('Perubahan BMD tersimpan di database.');
   return true;
  }catch(e){
   konflik=/database sudah berubah/i.test(e.message);

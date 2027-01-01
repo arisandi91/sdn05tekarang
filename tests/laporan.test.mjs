@@ -185,4 +185,17 @@ test('BOS: RKAS tanpa realisasi, penerimaan terpisah, laporan bulan bertahap dan
  const revisi=await simpan(3,{rkas,bulanan:[],revisi:{jenis:'Perubahan',tanggal:'2026-06-01'}});
  assert.equal(revisi.ok,true,revisi.error);assert.equal(revisi.ringkasan.realisasi,100);
  assert.equal((await call('transparansi')).data[0].realisasi,100);
+ const data={hanyaPenerimaan:true,penerimaan:[{tanggal:'2026-01-15',tahap:1,nominal:900}]};
+ const privat=await call({...b,versi:4,permintaan:crypto.randomUUID(),data,terbit:false});
+ assert.equal(privat.ok,true,privat.error);
+ assert.equal(privat.ringkasan.penerimaan.total,900);
+ assert.equal((await call('transparansi')).data[0].penerimaan.total,null);
+ const terbit=await call({...b,versi:5,permintaan:crypto.randomUUID(),data,terbit:true});
+ assert.equal(terbit.ok,true,terbit.error);
+ const publik=(await call('transparansi')).data[0];
+ assert.equal(publik.penerimaan.total,900);
+ assert.equal(publik.realisasi,100);
+ assert.equal(publik.pagu,1000);
+ assert.equal(publik.bulan[2].realisasi,100);
+ assert.equal(publik.versi,6);
 });

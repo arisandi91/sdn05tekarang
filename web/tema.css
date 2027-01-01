@@ -264,3 +264,14 @@ body[data-halaman] #main-header .portal-aplikasi-daftar a{display:flex;align-ite
  }
  @media(max-width:767px){body[data-halaman="kalender"] .kalender-intro{align-items:stretch}}
 }
+
+/* Ringkasan transparansi: angka besar tetap rapi pada layar sempit. */
+.trans-bos .trans-metrics{align-items:stretch;grid-auto-rows:1fr}
+.trans-bos .trans-metric{display:flex;flex-direction:column;min-width:0}
+.trans-bos .trans-metric strong{margin-top:auto;overflow-wrap:anywhere}
+@media(max-width:480px){.trans-bos .trans-metric strong{font-size:clamp(16px,4.35vw,20px)}.trans-filter select{font-size:16px;min-height:44px}}
+
+/* Jangan pecah nominal standar menjadi dua baris pada desktop maupun HP. */
+.trans-bos .trans-metric{container-type:inline-size}
+.trans-bos .trans-metric strong{font-size:clamp(16px,1.6vw,22px)}
+@supports(font-size:1cqi){.trans-bos .trans-metric strong{font-size:clamp(16px,9.3cqi,24px)}}

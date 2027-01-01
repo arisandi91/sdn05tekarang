@@ -52,3 +52,5 @@ Daftar ini hanya memuat pekerjaan yang masih terbuka. PROGRESS.md memuat ringkas
 - [ ] Jadikan repositori privat melalui pengaturan GitHub oleh pemilik; periksa kembali konektor dan integrasi Cloudflare; biaya baru memerlukan persetujuan pemilik. Konektor yang tersedia belum mendukung perubahan visibilitas.
 
 - [ ] UAT penyatuan Pelayanan Publik: 10 layanan, SKM tunggal, seluruh formulir, QR, pengelolaan standar/maklumat dan dokumen pengesahan SP yang ditandatangani Kepsek.
+
+- [ ] UAT tiga temuan 1 Januari 2027: notifikasi setelah simpan; penerimaan BOS privat diterbitkan dari formulir; audit seluruh layar iPhone 13 (390×844) dan desktop, termasuk Safari pada perangkat asli.
