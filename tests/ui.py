@@ -76,6 +76,8 @@ def route(r):
             return r.fulfill(body=theme, content_type="text/css", headers=headers)
         if r.request.method == "POST" and (r.request.post_data or "").startswith("{"):
             payload = json.loads(r.request.post_data)
+            if payload.get("action")=="visi_misi_baca":
+                return r.fulfill(headers=headers,json={"ok":True,"versi":0,"data":None,"terbit":False})
             if payload.get("action")=="laporan_baca" and payload.get("scope")=="bos":
                 return r.fulfill(headers=headers,json={"ok":True,"versi":6,"ringkasan":{"pagu":123456789,"penerimaan":{"total":120000000,"rincian":[{"tanggal":str(payload["tahun"])+"-01-15","tahap":1,"nominal":120000000}]},"realisasi":100000000,"sisa":23456789,"bulan":[{"bulan":i,"realisasi":100000000 if i==1 else None} for i in range(1,13)]}})
             if payload.get("action") in ("admin_tema_baca", "admin_tema_simpan"):
@@ -119,6 +121,7 @@ def route(r):
                     ],
                 },
                 "akun": 3,
+                "admin": 1,
                 "aduan": 2,
                 "aplikasi": ([{"scope": "esurat" if k == "surat" else k, "versi": 0, "sesi": i % 3, "ms": 1798354800000} for i,k in enumerate(apps[1:])] if preview else [{"scope": "mutu", "versi": 0, "sesi": 1}]),
                 "barang": [],
@@ -432,6 +435,16 @@ with sync_playwright() as p:
                             "0",
                             "3",
                         ]
+                    if app=="belutmetik" and b.inner_text().strip()=="Log Aktivitas":
+                        form=page.locator(".pusat-filter")
+                        expect(form).to_be_visible()
+                        assert form.bounding_box()["height"] < (260 if width==390 else 160), (label,form.bounding_box())
+                    if app=="mutu" and b.inner_text().strip()=="Visi dan Misi":
+                        expect(page.locator("textarea[name=misi]")).to_be_visible()
+                        assert page.locator("textarea[name=misi]").input_value().strip()
+                        assert "Cannot read" not in page.locator(".pn-isi").inner_text()
+                    if app=="layanan" and b.inner_text().strip()=="Pengaduan":
+                        expect(page.locator(".pn-empty-note")).to_have_text("Belum ada pengaduan.")
                     seen.append(label)
                     page.mouse.move(0, 0)
                     assert_actions(label, "rgb(22, 78, 99)")
@@ -546,6 +559,11 @@ with sync_playwright() as p:
                     )
                     == expected
                 )
+        for name in ("btu.html","btk.html","btkp.html","pengaduan.html","lacak.html"):
+            page.goto("https://layanan.test/"+name)
+            check("layanan resmi "+name)
+            expect(page.locator("[data-footer-ekosistem]")).to_have_count(1)
+            screenshot("layanan","form-"+Path(name).stem,width,scale)
         print("Temuan", width, scale, errors, flush=True)
         page.close()
         browser.close()

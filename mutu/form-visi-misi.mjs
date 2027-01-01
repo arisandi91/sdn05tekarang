@@ -12,7 +12,11 @@ const bawaan = {
 export async function renderVisiMisi({ area, status, edit, call, el, field }) {
   const r = await call('visi_misi_baca');
   let versi = r.versi;
-  const data = r.data || bawaan;
+  let data;
+  try {
+    if(!Number.isSafeInteger(versi)||versi<0)throw Error();
+    data=versi===0&&r.data===null?bawaan:validasiVisiMisi(r.data);
+  }catch{throw Error('Naskah visi dan misi tidak dapat dibaca. Coba lagi.');}
   const labelVersi = () => {
     status.textContent = versi ? 'Versi ' + versi + (r.terbit ? ' · Terbit' : ' · Draf') : 'Naskah awal sekolah · Belum disimpan dalam sistem';
   };

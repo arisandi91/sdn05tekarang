@@ -1132,8 +1132,10 @@
     #dash #tab-sandi:not([hidden]){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
     #dash #tab-sandi>.box-form-berita{width:100%;max-width:none!important;margin:0!important;box-sizing:border-box;background:var(--panel-permukaan,#fff)}
     #dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(3,minmax(0,1fr))}
-    #dash .pusat-panel .pusat-filter{display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding:10px 12px;background:var(--panel-permukaan,#fff);border:1px solid var(--panel-garis,#e2e8f0);border-radius:var(--ui-card-radius);margin-bottom:10px}
-    #dash .pusat-panel .pusat-filter label{flex:1 1 180px;max-width:280px}
+    #dash .pusat-panel .pusat-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:10px;padding:10px 12px;background:var(--panel-permukaan,#fff);border:1px solid var(--panel-garis,#e2e8f0);border-radius:var(--ui-card-radius);margin-bottom:10px}
+    #dash .pusat-panel .pusat-filter label{display:grid;gap:5px;min-width:0;max-width:none;width:100%;margin:0}
+    #dash .pusat-panel .pusat-filter>button{margin:0;justify-self:stretch}
+    @media(max-width:640px){#dash .pusat-panel .pusat-filter{grid-template-columns:minmax(0,1fr);align-items:stretch}}
     @media(max-width:900px){#dash .pusat-panel .pusat-evaluasi,#dash #tab-sandi:not([hidden]){grid-template-columns:1fr}}
     @media(max-width:640px){#dash #akun-pilihan,#dash #tab-sandi #tema-form .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:390px){#dash #akun-pilihan{grid-template-columns:1fr}}
@@ -1590,3 +1592,5 @@
  .pn-bmd #angka .aset-kartu>b{margin-top:auto}
  .pn-admin .pn-isi button.pn-tambah-entri[hidden]{display:none!important}
 }
+
+@media screen{.pn-admin .pn-isi .pn-empty-note{padding:16px;margin:12px 0;background:var(--panel-permukaan,#fff);border:1px dashed var(--panel-border-control,#cbd5e1);border-radius:var(--ui-card-radius,12px);color:var(--panel-muted,#475569);font-size:14px;line-height:1.5}.pn-admin .pn-isi .pn-empty-note[hidden]{display:none!important}}

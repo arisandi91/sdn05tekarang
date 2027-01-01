@@ -246,7 +246,8 @@
       }
       if (i === 5) {
         tulis('Sesi berlaku, termasuk perangkat yang sedang tidak digunakan.');
-        daftar([['Belutmetik', r.admin + ' sesi'], ...r.aplikasi.map(x => [nama[x.scope] || x.scope, x.sesi + ' sesi'])]);
+        const jumlahSesi=n=>Number.isSafeInteger(n)&&n>=0?n+' sesi':'Belum tersedia';
+        daftar([['Belutmetik', jumlahSesi(r.admin)], ...r.aplikasi.map(x => [nama[x.scope] || x.scope, jumlahSesi(x.sesi)])]);
       }
       if (i === 5) {
         const sessions = await api('admin_sesi');
