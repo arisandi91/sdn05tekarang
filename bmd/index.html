@@ -241,7 +241,8 @@ $('#taruh').onclick=()=>{const b=data.barang[$('#rb').value],r=$('#rn').value.tr
  const sisa=b.jumlah-terpakai(b)+((b.ruang||{})[r]||0);if(n>sisa)return info('Hanya '+sisa+' unit yang tersedia untuk ruangan ini.');
  b.ruang={...b.ruang,[r]:n};if(!n)delete b.ruang[r];simpanData();tampil();$('#pr').value=r;kir();info('Penempatan disimpan.')};
 $('#ckir').onclick=async()=>{if(!diRuang().length)return info('Belum ada barang di ruangan ini.');let t;try{t=await segarTtd(false);}catch(e){return info(e.message)}if(!t.kepala)return info('Tetapkan kepala sekolah aktif di Belutmetik.');
- $('#kertas').replaceChildren(el('h2','Kartu Inventaris Ruangan: '+$('#pr').value),el('p','SDN 05 Tekarang, Kecamatan Tekarang'),$('#kir table').cloneNode(true),el('p',t.tempat),el('p','Kepala Sekolah'),el('br'),el('br'),el('p',t.kepala||''),el('p','NIP. '+(t.nipK||'')));print()};
+ let kop=null;try{kop=await (await import('./kop.mjs')).kopCetak();}catch{info('Kop terbaru belum dapat dimuat; memakai kepala laporan sebelumnya.');}
+ $('#kertas').replaceChildren(...(kop?[kop,el('h2','Kartu Inventaris Ruangan: '+$('#pr').value)]:[el('h2','Kartu Inventaris Ruangan: '+$('#pr').value),el('p','SDN 05 Tekarang, Kecamatan Tekarang')]),$('#kir table').cloneNode(true),el('p',t.tempat),el('p','Kepala Sekolah'),el('br'),el('br'),el('p',t.kepala||''),el('p','NIP. '+(t.nipK||'')));print()};
 $('#cstiker').onclick=()=>{const r=$('#pr').value;let no=0;const s=diRuang().flatMap(b=>Array.from({length:b.ruang[r]},()=>{const d=el('div',null,'stiker');d.append(el('b',b.nama),el('div',b.aset.trim()),el('div',`SDN 05 Tekarang, ${r}, tahun ${b.tgl.slice(0,4)}, unit ${++no}`));return d}));
  if(!s.length)return info('Belum ada barang di ruangan ini.');$('#kertas').replaceChildren(...s);print()};
 const hitung=()=>{const v=ambil();$('#total').textContent=v.jumlah>0&&v.harga>0?'Total '+rp(v.jumlah*v.harga):''};

@@ -7,6 +7,8 @@ import {bacaTema,simpanTema,cssPublik} from './tema.mjs';
 import {laporan,publik} from './laporan.mjs';
 import {visiMisi,bacaVisiMisiPublik} from './visi-misi.mjs';
 import {bacaProfil,simpanProfil} from './profil-sekolah.mjs';
+import {bacaKop,simpanKop} from './kop.mjs';
+import {notifPengaduan} from './notif-pengaduan.mjs';
 import {schema,permissions,labels,audit,admin,adminOrigin,logs,pindahAdmin,terbitAdmin,ambilAdmin,penjagaMutasi} from './kendali.mjs';
 const kesiapanDB = new WeakMap();
 // Naikkan versi bila ada perubahan DDL/migrasi, supaya isolate baru tidak mengulang seluruh DDL.
@@ -418,6 +420,7 @@ async function aksi(b, asal) {
       sisipBaris(t,r,'',guard,args)
     ]);
     if(!hasil[0].meta.changes)return await prior()||gagal('Permintaan tidak tersimpan.');
+    if(t==='pengaduan')await notifPengaduan(env);
     const terkirim=t==='pengaduan'?await email(r.kontak,r.tiket,r.status,''):false;
     return {ok:true,id,tiket:r.tiket||'',email_terkirim:terkirim===true};
   }
@@ -449,6 +452,8 @@ async function aksi(b, asal) {
   if (!await sesiValid(b.password)) return gagal('Sesi login tidak berlaku. Silakan masuk kembali.');
   if(['admin_pusat','admin_evaluasi','admin_cadangan_bmd','admin_sesi','admin_cabut_sesi','admin_periode','admin_notifikasi_baca'].includes(a))return pusat(db,b,await sha(b.password));
   if(a==='admin_media')return mediaPrivat(b.url,'semua');
+  if(a==='admin_kop_baca')return bacaKop(db);
+  if(a==='admin_kop_simpan')return simpanKop(db,b,await sha(b.password));
   if(a==='admin_profil_baca')return bacaProfil(db);
   if(a==='admin_profil_simpan')return simpanProfil(db,b,await sha(b.password));
   if(a==='admin_tema_baca')return bacaTema(db,b.scope);
@@ -1005,6 +1010,7 @@ return {
       }
       if(req.method==='GET'&&q.action==='skm_info')return out(await info(e));
       if(req.method==='GET'&&q.action==='standar_info')return out(await bacaKatalog(db));
+      if(req.method==='GET'&&q.action==='kop_info')return out(await bacaKop(db));
       if (req.method === 'POST') {
         const b = JSON.parse(await req.text());
         const a = String(b.action || '');

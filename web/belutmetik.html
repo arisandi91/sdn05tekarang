@@ -452,6 +452,7 @@
     <div class="panel-tab data-sekolah-admin" id="tab-profil" hidden>
       <header class="data-heading"><h2>Profil Sekolah</h2><p>Kelola identitas, alamat, media sosial, dan sarana prasarana yang ditampilkan di website.</p></header>
       <section class="box-form-berita"><button type="button" class="btn" id="profil-muat" data-aksi="sekunder">Muat profil sekolah</button><p id="profil-pesan" role="status"></p><div id="profil-editor" hidden></div></section>
+      <section class="box-form-berita"><h2>Kop Surat Sekolah</h2><p>Atur kop teks dan logo atau gambar utuh, dengan pratinjau sebelum disimpan.</p><button type="button" id="kop-muat" class="btn" data-aksi="sekunder">Muat pengaturan kop</button><p id="kop-pesan" role="status"></p><div id="kop-editor" hidden></div></section>
     </div>
     <div class="panel-tab data-sekolah-admin" id="tab-dapodik" hidden>
       <header class="data-heading"><h2>Impor Dapodik</h2><p>Perbarui data personel dan statistik sekolah dari Excel asli Dapodik.</p></header>
@@ -1680,5 +1681,6 @@ function olahDapodik(sheets){
 <script src="panel.js?v=34"></script>
 <script src="tema-admin.js?v=4"></script>
 <script src="profil-admin.js?v=2"></script>
+<script type="module" src="kop-admin.mjs"></script>
 </body>
 </html>

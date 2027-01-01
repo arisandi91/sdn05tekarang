@@ -51,3 +51,25 @@ test('profil sekolah: akses admin, publikasi, konflik, audit, cache dan sesi dic
   assert.equal((await call({...b,versi:1,permintaan:crypto.randomUUID()})).ok,false);
   assert.equal((await call('profil_sekolah')).versi,1);
 });
+
+import {defaultKop,validasiKop} from '../belutmetik/kop.mjs';
+test('kop berversi, hanya admin berwenang, validasi dan pengulangan aman',async t=>{
+ const {call,login,verify,env,sql}=await sekolah(t);
+ assert.equal((await call('kop_info')).data,null);
+ const data=defaultKop(),pegawai=await login('humas');
+ assert.throws(()=>validasiKop({...data,mode:'gambar'}));
+ assert.throws(()=>validasiKop({...data,logo:'data:image/svg+xml;base64,PHN2Zz4='}));
+ assert.throws(()=>validasiKop({...data,baris:[{...data.baris[0],ukuran:99}]}));
+ env.ADMIN_KEY=crypto.randomUUID();verify('sdn05','admin_login');
+ const {token:password}=await call({action:'admin_login',password:env.ADMIN_KEY,turnstile:'uji'});
+ const b={action:'admin_kop_simpan',password,data,versi:0,permintaan:crypto.randomUUID(),konfirmasi:true};
+ assert.equal((await call({...b,password:pegawai})).ok,false);
+ assert.equal((await call({...b,konfirmasi:false})).ok,false);
+ const pertama=await call(b);assert.equal(pertama.ok,true,pertama.error);
+ assert.deepEqual(await call(b),pertama);
+ assert.equal((await call({...b,permintaan:crypto.randomUUID()})).kode,'KONFLIK_VERSI');
+ assert.deepEqual((await call('kop_info')).data,validasiKop(data));
+ assert.equal(sql.prepare("SELECT count(*) n FROM audit_log WHERE aksi='kop_terbit'").get().n,1);
+ await call({action:'admin_logout',password});
+ assert.equal((await call({...b,versi:1,permintaan:crypto.randomUUID()})).ok,false);
+});

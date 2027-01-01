@@ -43,3 +43,5 @@ for(const name of ['btu.html','btk.html','btkp.html','pengaduan.html','lacak.htm
  await writeFile('dist/layanan/'+name,html);
 }
 for(const name of ['app.js','style.css'])await copyFile('web/'+name,'dist/layanan/'+name);
+
+await copyFile('belutmetik/kop.mjs','dist/layanan/kop.mjs');

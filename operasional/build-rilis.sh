@@ -104,6 +104,8 @@ for(const app of ['web','belutmetik','humas','layanan','surat','bmd','bos','mutu
 JS
 
 node operasional/pasang-footer.mjs
+cp belutmetik/kop.mjs dist/web/kop.mjs
+cp belutmetik/kop.mjs dist/bmd/kop.mjs
 
 # Marker publik hanya berisi identitas aplikasi dan commit (bukan kredensial).
 export SDN05_RELEASE_SHA="${SDN05_RELEASE_SHA:-$(git rev-parse HEAD)}"

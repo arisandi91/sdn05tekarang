@@ -158,7 +158,8 @@ function buka(tabel, offset = 0, filter) {
             }
             if(seq!==id)return;
             report=el(main,'section','',{className:'pn-cetak-tamu'});
-            el(report,'h2','SDN 05 Tekarang');
+            let kop=null;try{kop=await (await import('./kop.mjs')).kopCetak();}catch{status.textContent='Kop terbaru tidak dapat dimuat; memakai kepala laporan sebelumnya.';}
+            if(kop)report.append(kop);else el(report,'h2','SDN 05 Tekarang');
             el(report,'h3',menu[tabel]);
             el(report,'p','Periode: '+bulanNama[fAktif.bulan]+' · '+(fAktif.tahun||'Semua tahun')+(fAktif.cari?' · Pencarian: '+fAktif.cari:''));
             const table=el(report,'table'),head=el(el(table,'thead'),'tr');
