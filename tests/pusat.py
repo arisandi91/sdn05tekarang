@@ -11,6 +11,12 @@ def route(r):
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
     if url.hostname=="api.sdn05tekarang.sch.id":
+        b=r.request.post_data_json if r.request.method=="POST" else {}
+        if (b or {}).get("action")=="admin_kop_baca":
+            return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=0,data=None))
+        if (b or {}).get("action")=="admin_kop_simpan":
+            assert b["konfirmasi"] and b["versi"]==0 and b["data"]["baris"][0]["teks"]=="Kop sekolah uji"
+            return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=1,data=b["data"]))
         return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,profil=dict(superAdmin=True,pribadi=False,nama="Super Admin",aplikasi=[],peran=["Super Admin"]),akun=3,aduan=2,data=[],aplikasi=[dict(scope="mutu",versi=0,sesi=1)]))
     r.abort()
 
@@ -33,6 +39,13 @@ with sync_playwright() as p:
         expect(b.locator('svg')).to_have_count(1)
         b.click()
         expect(page.locator(".panel-tab:visible h2").first).to_have_text(b.inner_text())
+    page.locator('[data-tab="tab-profil"]').click()
+    page.locator("#kop-muat").click()
+    expect(page.locator("#kop-editor .sdn-kop")).to_contain_text("SDN 05 Tekarang")
+    page.locator("#kop-editor").get_by_label("Teks",exact=True).first.fill("Kop sekolah uji")
+    expect(page.locator("#kop-editor .sdn-kop")).to_contain_text("Kop sekolah uji")
+    page.get_by_role("button",name="Simpan kop",exact=True).click()
+    expect(page.locator("#kop-pesan")).to_contain_text("Kop tersimpan")
     assert not errors,errors
     page.close()
     # Panel lama tetap tersedia selama migrasi Humas; semua jaringan dicegat.

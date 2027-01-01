@@ -25,7 +25,7 @@ export function validasiKop(k){
 export function renderKop(k){
  const box=document.createElement('div');box.className='sdn-kop';
  Object.assign(box.style,{boxSizing:'border-box',width:'100%',maxWidth:'100%',margin:'0 0 8px',paddingBottom:'5px',color:'#000',borderBottom:k.mode==='gambar'||k.garis==='tanpa'?'none':k.garis==='ganda'?'3px double #000':'1px solid #000'});
- const img=(src,w)=>{const x=document.createElement(src?'img':'span');if(src){x.src=src;x.alt='';}Object.assign(x.style,{display:'block',width:w,maxWidth:'100%',height:'auto',objectFit:'contain',flexShrink:'0'});return x;};
+ const img=(src,w)=>{const x=document.createElement(src?'img':'span');if(src){x.src=src;x.alt='';}Object.assign(x.style,{display:'block',width:w,maxWidth:'100%',maxHeight:'none',height:'auto',objectFit:'contain',flexShrink:'0'});return x;};
  if(k.mode==='gambar'){if(k.penuh)box.append(img(k.penuh,'100%'));else box.textContent='Unggah gambar kop utuh untuk melihat pratinjau.';return box;}
  const row=document.createElement('div');Object.assign(row.style,{display:'flex',alignItems:'center',gap:'8px'});
  const teks=document.createElement('div');Object.assign(teks.style,{flex:'1 1 auto',minWidth:'0',overflowWrap:'anywhere'});

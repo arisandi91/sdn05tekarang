@@ -34,6 +34,9 @@ def respond(r):
         path=(root/u.path.strip("/")).resolve()
         if path.is_relative_to(root) and path.is_file():
             return r.fulfill(path=path)
+    if u.hostname=="api.sdn05tekarang.sch.id" and u.query=="action=kop_info":
+        data=dict(mode="teks",garis="ganda",ukuranKiri=18,ukuranKanan=18,tempat="Tekarang",logo="",logoKanan="",penuh="",baris=[dict(teks="Kop pusat uji",font="Arial",ukuran=12,jarak=0,rata="center",warna="#000000",bold=True,italic=False,underline=False,kapital=False)])
+        return r.fulfill(headers={"Access-Control-Allow-Origin":"*"},json=dict(ok=True,versi=1,data=data))
     if u.hostname=="api.sdn05tekarang.sch.id" and r.request.method=="POST":
         b=r.request.post_data_json
         if b["action"]=="operasi_baca" and b.get("tabel")=="berita":
@@ -95,6 +98,7 @@ with sync_playwright() as p:
             page.evaluate("() => { window.print=()=>{window.cetakUji=document.querySelector('.pn-cetak-tamu').textContent;}; }")
             page.get_by_role("button",name="Cetak buku tamu").click()
             page.wait_for_function("window.cetakUji?.includes('Tamu Uji')")
+            assert "Kop pusat uji" in page.evaluate("window.cetakUji")
             page.get_by_text("Rekap IKM",exact=True).click()
             expect(page.locator("main [role=status]")).to_contain_text("Belum ada respons")
         if app=="bos":
