@@ -37,3 +37,6 @@ Pemilik menyetujui implementasi semua sepuluh layanan sekarang dan dokumen SP di
 
 ## Kandidat footer ekosistem 31 Desember 2026
 Pemilik menyetujui tahun hak cipta otomatis menurut kalender WIB dan kredit Ari Sandi pada portal serta seluruh aplikasi. Komponen bersama dihasilkan pada delapan Pages; tidak mengubah Worker, D1, autentikasi, data, atau paket. Uji batas tahun 2026/2027 dan tampilan browser. Status produksi mengikuti CI dan canonical deployment.
+
+## Kandidat koreksi 1 Januari 2027
+Temuan pemilik: pesan simpan periode kurang terlihat, penerimaan BOS tersimpan privat sementara publikasi sebelumnya belum memuatnya, dan konsistensi mobile. Kandidat frontend: toast bersama setelah simpan, indikator periode, aksi simpan/terbit eksplisit tanpa input ulang, kartu/field responsif, pengujian 390×844 dengan fixture sintetis dan geometri. Tidak ada perubahan Worker atau data produksi. CI dan persetujuan kandidat diperlukan sebelum rilis; data penerimaan lama diterbitkan oleh pengelola melalui tombol baru. PR #34 sebelumnya CI lulus, rilis masih tertunda; jangan campur kode atau menganggapnya aktif.

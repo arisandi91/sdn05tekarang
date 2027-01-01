@@ -76,6 +76,8 @@ def route(r):
             return r.fulfill(body=theme, content_type="text/css", headers=headers)
         if r.request.method == "POST" and (r.request.post_data or "").startswith("{"):
             payload = json.loads(r.request.post_data)
+            if payload.get("action")=="laporan_baca" and payload.get("scope")=="bos":
+                return r.fulfill(headers=headers,json={"ok":True,"versi":6,"ringkasan":{"pagu":123456789,"penerimaan":{"total":120000000,"rincian":[{"tanggal":str(payload["tahun"])+"-01-15","tahap":1,"nominal":120000000}]},"realisasi":100000000,"sisa":23456789,"bulan":[{"bulan":i,"realisasi":100000000 if i==1 else None} for i in range(1,13)]}})
             if payload.get("action") in ("admin_tema_baca", "admin_tema_simpan"):
                 scope = payload.get("scope")
                 if scope not in theme_state or not payload.get("password"):
@@ -157,6 +159,24 @@ def check(label):
       .slice(0,3).map(e=>e.tagName+'#'+e.id+'.'+e.className).join(',')||'body':''}""")
     if issue:
         errors.append((label, issue))
+    geometry=page.evaluate("""()=>{
+      const masalah=[];
+      for(const g of document.querySelectorAll('.pn-kpi-grid,.pn-month-grid,.pn-bos-bulan,.pusat-metrik,.trans-bos .trans-metrics')){
+        if(!g.getClientRects().length||getComputedStyle(g).display!=='grid')continue;
+        const cells=[...g.children].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+        const b=g.getBoundingClientRect();
+        for(const x of cells){
+          if(x.left<b.left-1||x.right>b.right+1)masalah.push(g.className+': kartu melampaui grid');
+          for(const y of cells){if(x===y)continue;
+            if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1)masalah.push(g.className+': kartu bertumpang tindih');
+            if(Math.abs(x.top-y.top)<1&&(Math.abs(x.width-y.width)>1||Math.abs(x.height-y.height)>1))masalah.push(g.className+': kartu tidak seimbang');
+          }
+        }
+      }
+      return [...new Set(masalah)];
+    }""")
+    if geometry:
+        errors.append((label, geometry))
 
 
 def style(sel):
@@ -254,7 +274,7 @@ with sync_playwright() as p:
         browser = p.chromium.launch_persistent_context(
             profile.name,
             executable_path=which("chromium"),
-            viewport={"width": width, "height": 880},
+            viewport={"width": width, "height": 844 if width==390 else 880},
             service_workers="block",
         )
         page = browser.new_page()

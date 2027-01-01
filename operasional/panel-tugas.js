@@ -42,6 +42,8 @@ async function call(action, extra = {}, navigationSignal) {
   let j;
   try {j=await r.json();} catch {throw Error('Respons server tidak valid (HTTP '+r.status+').');}
   if(!r.ok||!j.ok)throw Error(j.error||'Layanan tidak tersedia (HTTP '+r.status+').');
+  if(action==='laporan_simpan')window.pnNotifikasi?.(extra.terbit?'Ringkasan tersimpan dan diterbitkan di portal.':'Laporan berhasil disimpan secara privat.');
+  else if(/_(?:simpan|terbit|pulihkan|tindak|atur)$/.test(action))window.pnNotifikasi?.();
   return j;
 }
 let widget,

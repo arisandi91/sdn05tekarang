@@ -16,6 +16,7 @@ def make(lines):
     return dict(name="dokumen.pdf",mimeType="application/pdf",buffer=buf.getvalue())
 
 saved=[]
+publikasi=[]
 def respond(r):
     u=urlsplit(r.request.url)
     if u.hostname=="panel.test":
@@ -26,6 +27,7 @@ def respond(r):
         b=r.request.post_data_json if r.request.method=="POST" else {}
         if b.get("action")=="laporan_simpan":
             saved.append(b["data"])
+            publikasi.append(b.get("terbit"))
         if b.get("sumber")=="BOS Kinerja":
             ringkasan=dict(pagu=1000,bulan=[dict(bulan=3,realisasi=100),dict(bulan=4,realisasi=0),dict(bulan=5,realisasi=50)])
         else:
@@ -114,4 +116,16 @@ with sync_playwright() as p:
     expect(status.locator("[data-status=belum]")).to_have_count(10)
     page.get_by_role("button",name="Input Penerimaan Dana",exact=True).click()
     expect(page.locator("[name=rkas],[name=bulanan]")).to_have_count(0)
+    page.set_viewport_size(dict(width=390,height=844))
+    page.get_by_role("button",name="Tambah pencairan",exact=True).click()
+    tahun=page.input_value("[name=tahun]")
+    page.fill("[name=tanggal]",tahun+"-01-15")
+    page.fill("[name=nominal]","800")
+    page.get_by_role("button",name="Simpan dan terbitkan",exact=True).click()
+    expect(page.locator("[name=nominal]")).to_have_count(0)
+    assert publikasi[-1] is True and saved[-1]["hanyaPenerimaan"] is True
+    assert saved[-1]["penerimaan"][0]["nominal"]==800
+    expect(page.locator(".pn-notif-simpan")).to_contain_text("diterbitkan di portal")
+    page.get_by_role("button",name="Tutup notifikasi").click()
+    expect(page.locator(".pn-notif-simpan")).to_be_hidden()
     browser.close()

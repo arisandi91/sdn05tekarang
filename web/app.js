@@ -63,7 +63,10 @@ async function lacakPengaduan(tiket){
 }
 
 async function adminApi(action, payloadTambahan) {
-  return await kirimKeSheets(Object.assign({ action: action }, payloadTambahan || {}));
+  const hasil=await kirimKeSheets(Object.assign({ action: action }, payloadTambahan || {}));
+  if(action==='admin_periode')window.pnNotifikasi?.('Periode administrasi berhasil disimpan.');
+  else if(/^admin_(?:simpan_\w+|\w+_simpan|\w+_set|update|dapodik_tambahan|koreksi_hijriah)$/.test(action))window.pnNotifikasi?.();
+  return hasil;
 }
 
 function ambilKalenderPendidikan(paksaSegar) {

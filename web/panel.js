@@ -1,6 +1,21 @@
 // Kerangka bersama Belutmetik dan Kelola Surat: login penuh, header, dan sidebar
 (() => {
   const dash = document.getElementById('dash');
+  // Tampilkan hanya setelah server mengonfirmasi penyimpanan. Tidak merebut fokus.
+  let timerSimpan,notifikasi;
+  window.pnNotifikasi=(pesan='Perubahan berhasil disimpan.')=>{
+    if(!notifikasi){
+      notifikasi=document.createElement('aside');notifikasi.className='pn-notif-simpan';
+      const ikon=document.createElement('span');ikon.textContent='✓';ikon.className='pn-notif-ikon';ikon.setAttribute('aria-hidden','true');
+      const isi=document.createElement('div');isi.setAttribute('role','status');isi.setAttribute('aria-atomic','true');
+      const judul=document.createElement('strong');judul.textContent='Berhasil';
+      const detail=document.createElement('span');detail.className='pn-notif-detail';isi.append(judul,detail);
+      const tutup=document.createElement('button');tutup.type='button';tutup.textContent='×';tutup.setAttribute('aria-label','Tutup notifikasi');tutup.onclick=()=>{clearTimeout(timerSimpan);notifikasi.hidden=true;};
+      notifikasi.append(ikon,isi,tutup);document.body.append(notifikasi);
+    }
+    clearTimeout(timerSimpan);notifikasi.hidden=false;notifikasi.querySelector('.pn-notif-detail').textContent=pesan;
+    timerSimpan=setTimeout(()=>{notifikasi.hidden=true;},4200);
+  };
   const situs = 'https://sdn05tekarang.sch.id/';
   const buat = (tag, kelas, html = '') => Object.assign(document.createElement(tag), { className: kelas, innerHTML: html });
   document.head.appendChild(buat('link', '')).setAttribute('href', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');

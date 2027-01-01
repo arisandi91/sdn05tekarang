@@ -54,7 +54,7 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
     const form = el(box, 'form','',{className:'pn-section-card'});
     el(form,'h2','Daftar pencairan dana');
     const daftar = el(form, 'div');
-    let permintaan = crypto.randomUUID();
+    let permintaan = crypto.randomUUID(), sidikTerakhir='';
     function tambah(x = {}) {
       const row = el(daftar, 'article','',{className:'pn-receipt-row'});
       for (const [k, type, title] of [
@@ -81,7 +81,11 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
       'p',
       'Catat dana yang benar-benar diterima. Saldo awal dan pemindahan antarrekening tidak dihitung.',
     );
-    const btn = el(form, 'button', 'Simpan privat', {className:'a', aksi:'utama'});
+    const siapTerbit=Number.isSafeInteger(r?.pagu)&&r.pagu>=0;
+    el(form,'p',siapTerbit?'Simpan dan terbitkan memperbarui ringkasan RKAS, penerimaan, dan realisasi pada portal. Pilih Simpan privat jika belum siap diterbitkan.':'Penerimaan dapat disimpan secara privat. Unggah RKAS terlebih dahulu agar ringkasan dapat diterbitkan.',{className:'pn-intro'});
+    const actions=el(form,'div','',{className:'pn-penerimaan-actions'});
+    const publish=el(actions,'button','Simpan dan terbitkan',{aksi:'utama',type:'submit',disabled:!siapTerbit});
+    const btn=el(actions,'button','Simpan privat',{aksi:siapTerbit?'sekunder':'utama',type:'submit'});
     const msg = el(form, 'p', '', { role: 'alert' });
     form.oninput = () => (permintaan = crypto.randomUUID());
     form.onsubmit = async (e) => {
@@ -94,20 +98,25 @@ export async function render({ area, status, tabel, edit, el, field, call }) {
         msg.textContent = 'Tambahkan pencairan terlebih dahulu.';
         return;
       }
-      btn.disabled = true;
+      const terbit=e.submitter===publish;
+      if(terbit&&!siapTerbit){msg.textContent='Lengkapi RKAS sebelum publikasi.';return;}
+      const sidik=JSON.stringify([terbit,penerimaan]);
+      if(sidikTerakhir&&sidikTerakhir!==sidik)permintaan=crypto.randomUUID();
+      sidikTerakhir=sidik;
+      btn.disabled=publish.disabled=true;msg.textContent='';
       try {
         await call('laporan_simpan', {
           tahun,
           sumber,
           versi,
           permintaan,
-          terbit: false,
+          terbit,
           data: { hanyaPenerimaan: true, penerimaan },
         });
         await baca();
       } catch (err) {
         msg.textContent = err.message;
-        btn.disabled = false;
+        btn.disabled = false;publish.disabled=!siapTerbit;
       }
     };
   }

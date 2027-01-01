@@ -143,3 +143,6 @@ Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produks
 
 ## Footer ekosistem — keputusan pemilik 31 Desember 2026
 Portal dan tujuh aplikasi memakai satu sumber `web/footer.js` dan `web/footer.css` melalui build `operasional/pasang-footer.mjs`. Hak cipta © tahun kalender WIB SDN 05 Tekarang; kredit: Dirancang dan dikembangkan oleh Ari Sandi. Jangan hardcode tahun, jangan duplikasi footer, pertahankan identitas sekolah dan tema merah, serta sembunyikan kredit pada cetak resmi. Halaman pengalihan/pemeliharaan bukan layar aplikasi normal.
+
+## Umpan balik simpan dan responsivitas — 1 Januari 2027
+Notifikasi keberhasilan bersama berwarna hijau, teks jelas, tidak mengambil fokus, dapat ditutup, durasi 4,2 detik; tampil setelah respons server berhasil, bukan sebelum penyimpanan. Kesalahan tetap di konteks form. Jangan cetak notifikasi. Audit HP 390 × 844 (iPhone 13), tablet dan desktop, cek lebar/tinggi kartu sebaris, tumpang tindih, overflow halaman, kontrol sentuh, nilai rupiah panjang dan menu semua panel. Tabel yang memang lebar boleh memiliki scroll lokal. Gunakan CSS pusat; jangan menyembunyikan overflow untuk menutupi masalah.

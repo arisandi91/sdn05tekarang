@@ -33,6 +33,15 @@ with sync_playwright() as p:
         expect(b.locator('svg')).to_have_count(1)
         b.click()
         expect(page.locator(".panel-tab:visible h2").first).to_have_text(b.inner_text())
+    page.locator("#dash .pn-menu button").nth(8).click()
+    page.get_by_label("Tahun pelajaran (contoh 2026/2027)").fill("2026/2027")
+    page.get_by_label("Tahun anggaran BOS").fill("2027")
+    page.get_by_label("Tahun Rapor Pendidikan").fill("2027")
+    page.get_by_role("button",name="Simpan periode").click()
+    expect(page.locator("[data-simpan=berhasil]")).to_contain_text("Periode berhasil disimpan")
+    expect(page.locator(".pn-notif-simpan")).to_contain_text("Periode administrasi berhasil disimpan")
+    page.get_by_role("button",name="Tutup notifikasi").click()
+    expect(page.locator(".pn-notif-simpan")).to_be_hidden()
     assert not errors,errors
     page.close()
     # Panel lama tetap tersedia selama migrasi Humas; semua jaringan dicegat.
