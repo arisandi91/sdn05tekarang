@@ -73,3 +73,20 @@ test('media draf dan personel nonaktif tidak publik; akses privat hanya oleh pen
  assert.equal((await call({action:'admin_media',password,url})).data,png);
  assert.equal((await call({action:'admin_media',password,url:'https://local.invalid/?media=berita%2F'+crypto.randomUUID()+'.png'})).ok,false);
 });
+
+test('notifikasi hanya sekali setelah pengaduan tersimpan dan tidak memuat data pribadi',async t=>{
+ const {call,verify,sql,env}=await sekolah(t),sent=[];
+ env.NOTIF_EMAIL_TO='admin@example.invalid';env.NOTIF_EMAIL_FROM='noreply@example.invalid';
+ env.NOTIF_EMAIL={async send(x){assert.equal(sql.prepare('SELECT count(*) n FROM pengaduan').get().n,1);sent.push(x);return {messageId:'uji'};}};
+ verify('sdn05','layanan_simpan');
+ const b={action:'simpan',tabel:'pengaduan',permintaan:crypto.randomUUID(),turnstile:'uji',data:{nama:'Nama privat',kategori:'Lainnya',kontak:'pelapor@example.invalid',isi:'Isi privat'}};
+ assert.equal((await call({...b,turnstile:''})).ok,false);
+ const r=await call(b);assert.equal(r.ok,true,r.error);
+ assert.equal((await call(b)).tiket,r.tiket);assert.equal(sent.length,1);
+ assert.equal(sent[0].to,env.NOTIF_EMAIL_TO);
+ assert.doesNotMatch(JSON.stringify(sent[0]),/Nama privat|Isi privat|pelapor@example|ADU-/);
+ assert.match(sent[0].text,/layanan\.sdn05tekarang\.sch\.id\/petugas\.html/);
+ env.NOTIF_EMAIL={async send(){throw Error('Gagal kirim');}};
+ assert.equal((await call({...b,permintaan:crypto.randomUUID()})).ok,true);
+ assert.equal(sql.prepare('SELECT count(*) n FROM pengaduan').get().n,2);
+});

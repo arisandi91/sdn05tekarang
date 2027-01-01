@@ -9,6 +9,7 @@ for (const name of [
   'tema-bersama.css',
   'tema-admin.js',
   'profil-admin.js',
+  'kop-admin.mjs',
   'app.js',
   'data-sekolah.js',
   'img/logo.webp',
@@ -24,3 +25,5 @@ const html = (await readFile('web/belutmetik.html', 'utf8'))
   <link rel="stylesheet" media="screen" href="https://sdn05tekarang.sch.id/panel-ui.css" onerror="this.onerror=null;this.href='panel-ui.css'">`)
   .replace('</body>', '<script src="pusat.js"></script></body>');
 await writeFile(dir + 'index.html', html);
+
+await copyFile('belutmetik/kop.mjs',dir+'kop.mjs');

@@ -143,3 +143,6 @@ Pemilik menyetujui kandidat PR #13; digabung ke main 4aedf42. Deployment produks
 
 ## Footer ekosistem — keputusan pemilik 31 Desember 2026
 Portal dan tujuh aplikasi memakai satu sumber `web/footer.js` dan `web/footer.css` melalui build `operasional/pasang-footer.mjs`. Hak cipta © tahun kalender WIB SDN 05 Tekarang; kredit: Dirancang dan dikembangkan oleh Ari Sandi. Jangan hardcode tahun, jangan duplikasi footer, pertahankan identitas sekolah dan tema merah, serta sembunyikan kredit pada cetak resmi. Halaman pengalihan/pemeliharaan bukan layar aplikasi normal.
+
+## Pengaturan kop sekolah — 1 Januari 2027
+Belutmetik > Profil Sekolah > Kop Surat Sekolah: pola DASI Guru (teks/logo atau gambar utuh, maksimal 8 baris, font, ukuran pt, warna, perataan, tebal/miring/garis bawah/kapital, jarak, urutan, garis bawah, logo kiri/kanan, tempat, pratinjau). Hanya Super Admin menyimpan melalui versi_data scope kop. Cetak buku tamu dan KIR menggunakan kop pusat bila tersedia; stiker, templat XLSX dan Google Docs Surat tidak diubah otomatis. Sebelum kop disimpan, pertahankan kepala laporan sebelumnya. Hindari mencetak data yang tidak diperlukan.
