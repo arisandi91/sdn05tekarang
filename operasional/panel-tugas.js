@@ -116,6 +116,7 @@ function buka(tabel, offset = 0, filter) {
       }
       if (tabel === 'dokumentasi') {
         status.textContent = 'Media berita dan tayangan foto · ' + r.data.length + ' foto';
+        if(!r.data.length)el(area,'p','Belum ada foto dalam dokumentasi.',{className:'pn-empty-note'});
         for (const x of r.data) {
           const item = el(area, 'article');
           el(item, 'p', x.asal + ' · ' + x.judul);
@@ -182,9 +183,11 @@ function buka(tabel, offset = 0, filter) {
         }});
       }
       const tambah=edit&&scope==='humas'?el(area,'button','Tambah',{className:'a pn-tambah-entri',aksi:'utama',onclick:()=>form({})}):null;
+      const kosong=r.rows.length===0?el(area,'p',tamu?'Tidak ada kunjungan pada filter ini.':tabel==='pengaduan'?'Belum ada pengaduan.':'Belum ada entri. Gunakan Tambah untuk membuat entri baru.',{className:'pn-empty-note'}):null;
+      if(kosong&&!tambah&&scope==='humas')kosong.textContent='Belum ada entri.';
       function form(row, kembali) {
         area.querySelector('form.pn-form-compact')?.remove();
-        if(tambah)tambah.hidden=true;
+        if(tambah)tambah.hidden=true;if(kosong)kosong.hidden=true;
         const f = el(area, 'form', '', { className:'pn-form-compact' });
         const first = area.querySelector('article');
         if (first) area.insertBefore(f, first);
@@ -193,7 +196,7 @@ function buka(tabel, offset = 0, filter) {
           el(f,'p',[row.nama,row.created_at,row.asal,row.jabatan,row.permasalahan||row.maksud].filter(Boolean).join(' · '));
           el(f,'button','Kembali ke buku tamu',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();kembali?.focus();}});
           el(f,'p','Catatan ini untuk dokumentasi petugas; data asli kunjungan tidak diubah.');
-        }else el(f,'button','Batal',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();if(tambah)tambah.hidden=false;(kembali||tambah)?.focus();}});
+        }else el(f,'button','Batal',{type:'button',aksi:'sekunder',onclick:()=>{f.remove();if(tambah)tambah.hidden=false;if(kosong)kosong.hidden=false;(kembali||tambah)?.focus();}});
         const inputs = render({ ...ui, f, row });
         const save = el(f, 'button', 'Simpan', { type: 'submit', aksi:'utama' });
         const msg = el(f, 'p', '', { role: 'alert' });
